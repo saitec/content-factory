@@ -1,46 +1,33 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
-import { services, why } from "../_content/site";
-import { connectHref } from "./paths";
+import { useEffect, useRef } from "react";
 import { MASCOT_READY } from "./transition-mask";
 
 /**
- * The whole home page in one scroll, over one unbroken CGI camera move.
+ * The top of the home page: one unbroken CGI camera move, played by the scroll.
  *
- * The film (design/herdunherd-sheep/film) starts over a packed flock of white sheep, searches across
- * it, slips in between them and stops face to face with the one pink sheep. It is cut into still
- * frames, and the scroll plays them forward and back on a canvas, cross-fading between neighbours so
- * the move stays smooth however fast you scroll. Once we've found the one, the camera keeps a slow
- * push-in while the copy says what makes it different, then what we make.
+ * The film (design/herdunherd-sheep/film) starts over a packed flock of white sheep, pushes in and
+ * stops face to face with the one pink sheep. It is cut into still frames, and the scroll plays them
+ * forward and back on a canvas, cross-fading between neighbours so the move stays smooth however fast
+ * you scroll. Only two lines of copy sit on it: the hero, and the find. The rest of the story is in the
+ * sections after it.
  */
 
 /** Frames in each set, from public/herdunherd/home/film/{d,m}/NNN.jpg. d is 16:9, m a 9:16 centre cut. */
 const FRAMES = 145;
 const BASE = "/herdunherd/home/film";
 
-/** Scroll progress (0 to 1 through the section) the film runs over. After it, we hold on the pink sheep. */
-const FILM_FROM = 0.03;
-const FILM_TO = 0.56;
+/** Scroll progress (0 to 1 through the section) the film runs over. After it, a slow push-in on the one. */
+const FILM_FROM = 0.02;
+const FILM_TO = 0.8;
 
-/** Where each piece of copy is on screen. Find the one first, then why it's different, then what we make. */
+/** Where each line of copy is on screen: the hero going in, the find at the end. */
 type Beat = { key: string; from: number; to: number };
-const WHY_AT = 0.6;
-const WHY_STEP = 0.046;
-const SVC_AT = 0.86;
-const SVC_STEP = 0.024;
 const BEATS: Beat[] = [
-  { key: "hero", from: -1, to: 0.035 },
-  { key: "cue", from: -1, to: 0.02 },
-  { key: "feed", from: 0.07, to: 0.17 },
-  { key: "closer", from: 0.24, to: 0.35 },
-  { key: "one", from: 0.46, to: 0.57 },
-  ...why.map((_, i) => ({ key: `why-${i}`, from: WHY_AT + i * WHY_STEP, to: WHY_AT + i * WHY_STEP + 0.04 })),
-  { key: "make", from: 0.83, to: 2 },
-  ...services.map((_, i) => ({ key: `svc-${i}`, from: SVC_AT + i * SVC_STEP, to: 2 })),
-  { key: "talk", from: 0.96, to: 2 },
+  { key: "hero", from: -1, to: 0.1 },
+  { key: "cue", from: -1, to: 0.04 },
+  { key: "found", from: 0.72, to: 2 },
 ];
 
 /** Where the pink sheep's face sits in the last frame, as a share of the frame. We push in around it. */
@@ -64,8 +51,6 @@ export function FlockFilm() {
     let disposed = false;
     const ready = () => window.dispatchEvent(new Event(MASCOT_READY));
     const beats = BEATS.map((b) => ({ ...b, el: root.querySelector<HTMLElement>(`[data-beat="${b.key}"]`) }));
-    const veilLow = root.querySelector<HTMLElement>(".veil-low")!;
-    const veilSide = root.querySelector<HTMLElement>(".veil-side")!;
 
     const progress = () => {
       const r = root.getBoundingClientRect();
@@ -116,15 +101,15 @@ export function FlockFilm() {
       drawn = -1;
     };
 
-    /** Draw a frame to cover the canvas, pushed in by zoom around FOCUS and slid by (sx, sy). */
-    const paint = (img: HTMLImageElement, zoom: number, sx: number, sy: number) => {
+    /** Draw a frame to cover the canvas, pushed in by zoom around FOCUS. */
+    const paint = (img: HTMLImageElement, zoom: number) => {
       const iw = img.naturalWidth;
       const ih = img.naturalHeight;
       const s1 = Math.max(W / iw, H / ih);
       const fx = (W - iw * s1) / 2 + FOCUS.x * iw * s1;
       const fy = (H - ih * s1) / 2 + FOCUS.y * ih * s1;
       const s = s1 * zoom;
-      ctx.drawImage(img, fx - FOCUS.x * iw * s + sx, fy - FOCUS.y * ih * s + sy, iw * s, ih * s);
+      ctx.drawImage(img, fx - FOCUS.x * iw * s, fy - FOCUS.y * ih * s, iw * s, ih * s);
     };
 
     let cur = 0;
@@ -134,8 +119,6 @@ export function FlockFilm() {
     let visible = true;
     const copy = (p: number) => {
       for (const b of beats) b.el?.classList.toggle("is-on", p >= b.from && p < b.to);
-      veilLow.style.opacity = String(span(p, 0.58, 0.61) * (1 - span(p, 0.8, 0.83)));
-      veilSide.style.opacity = String(span(p, 0.82, 0.86));
     };
 
     const frame = (now: number) => {
@@ -150,14 +133,9 @@ export function FlockFilm() {
       cur += (goal - cur) * (1 - Math.exp(-dt * 9));
       if (Math.abs(goal - cur) < 0.002) cur = goal;
 
-      // After the film: a slow push-in on the pink sheep, then it slides clear of the services copy.
-      const hold = span(p, FILM_TO, 1);
-      const zoom = 1 + 0.1 * smooth(hold);
-      const slide = smooth(span(p, 0.82, 0.88));
-      const tall = W / H < 0.8;
-      const sx = tall ? 0 : W * 0.2 * slide;
-      const sy = tall ? -H * 0.2 * slide : 0;
-      const key = cur * 1e4 + zoom * 1e3 + slide * 1e2 + W + H;
+      // After the film: a slow push-in on the pink sheep while the find line holds.
+      const zoom = 1 + 0.08 * smooth(span(p, FILM_TO, 1));
+      const key = cur * 1e4 + zoom * 1e3 + W + H;
       if (key === drawn) return;
 
       const a = near(Math.floor(cur), -1);
@@ -165,11 +143,11 @@ export function FlockFilm() {
       if (a < 0 && b < 0) return;
       drawn = key;
       ctx.globalAlpha = 1;
-      paint(frames[a >= 0 ? a : b]!, zoom, sx, sy);
+      paint(frames[a >= 0 ? a : b]!, zoom);
       // Cross-fade into the next frame by how far between them we are.
       if (a >= 0 && b > a) {
         ctx.globalAlpha = (cur - a) / (b - a);
-        paint(frames[b]!, zoom, sx, sy);
+        paint(frames[b]!, zoom);
         ctx.globalAlpha = 1;
       }
     };
@@ -219,12 +197,15 @@ export function FlockFilm() {
         />
         <canvas ref={canvas} className="scene-canvas" data-mascot aria-hidden="true" />
         <div className="veil veil-top" aria-hidden="true" />
-        <div className="veil veil-low" aria-hidden="true" />
-        <div className="veil veil-side" aria-hidden="true" />
 
         <div className="beat at-top is-on" data-beat="hero">
-          <h1 id="hu-hero" className="mk">
-            <span>A creative studio for a post-slop world.</span>
+          <h1 id="hu-hero" className="hero-lines" aria-label="A creative studio for a post-slop world.">
+            <span className="mk" aria-hidden="true">
+              <span>A creative studio</span>
+            </span>
+            <span className="mk" aria-hidden="true">
+              <span>for a post-slop world.</span>
+            </span>
           </h1>
           <p className="mk sub">
             <span>Everyone&apos;s making the same thing now.</span>
@@ -236,68 +217,17 @@ export function FlockFilm() {
           </p>
         </div>
 
-        <div className="beat at-top" data-beat="feed">
-          <h2 className="mk">
-            <span>The feed is full of sheep.</span>
-          </h2>
-          <p className="mk sub">
-            <span>AI made content cheap, so now it all looks the same.</span>
-          </p>
-        </div>
-        <div className="beat at-top" data-beat="closer">
-          <p className="mk big">
-            <span>Look closer.</span>
-          </p>
-        </div>
-        <div className="beat at-top" data-beat="one">
-          <p className="mk big">
-            <span>There&apos;s always one.</span>
-          </p>
-        </div>
-
-        <h2 className="sr-only">What makes it the one</h2>
-        {why.map((w, i) => (
-          <div key={w.name} className="beat at-card" data-beat={`why-${i}`}>
-            <p className="mk mono kicker">
-              <span>
-                What makes it the one · {String(i + 1).padStart(2, "0")}/{String(why.length).padStart(2, "0")}
-              </span>
-            </p>
-            <h3 className="mk">
-              <span>{w.name}</span>
-            </h3>
-            <p className="mk line">
-              <span>{w.line}</span>
-            </p>
-          </div>
-        ))}
-
-        <div className="beat at-side" data-beat="make">
-          <p className="mk mono kicker">
-            <span>What we do</span>
-          </p>
-          <h2 className="mk">
-            <span>We make that one.</span>
-          </h2>
-          <ol className="svc-list">
-            {services.map((sv, i) => (
-              <li key={sv.n} className="beat-item" data-beat={`svc-${i}`} style={{ "--k": i } as CSSProperties}>
-                <span className="mk">
-                  <span>
-                    <b>{sv.title}</b>
-                    <em>{sv.short}</em>
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <div className="beat-item" data-beat="talk">
-            <span className="mk">
-              <Link href={connectHref} className="talk-link">
-                Talk to us →
-              </Link>
+        <div className="beat at-top" data-beat="found">
+          <h2 className="hero-lines" aria-label="There's always one. We make that one.">
+            <span className="mk" aria-hidden="true">
+              <span>There&apos;s always one.</span>
             </span>
-          </div>
+            <span className="mk" aria-hidden="true">
+              <span>
+                We make <em className="pink">that one.</em>
+              </span>
+            </span>
+          </h2>
         </div>
       </div>
     </section>
