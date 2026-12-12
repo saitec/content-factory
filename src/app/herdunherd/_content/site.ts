@@ -3,7 +3,6 @@
  * Like the projects, every client and number here is a placeholder for the prototype.
  */
 import type { Motif } from "../_components/pixel-art";
-import { BASE } from "../_components/paths";
 
 export type Service = {
   n: string;
@@ -220,14 +219,6 @@ export const articles: Article[] = [
   },
 ];
 
-export const latest = [
-  { tag: "Open Position", tone: "yellow", text: "Motion Designer", href: `${BASE}/careers/motion-designer` },
-  { tag: "Open Position", tone: "yellow", text: "Social Producer", href: `${BASE}/careers/social-producer` },
-  { tag: "Notes", tone: "peach", text: articles[0].short, href: `${BASE}/news/${articles[0].slug}` },
-  { tag: "Studio", tone: "peach", text: articles[1].short, href: `${BASE}/news/${articles[1].slug}` },
-  { tag: "New Work", tone: "lav", text: "Fernway: The Decaf Detective", href: `${BASE}/work/fernway-coffee-decaf-detective` },
-] as const;
-
 export const privacy = [
   { id: "general", h: "General Use", p: ["By using this site, you agree to this privacy policy. This is a prototype; the policy below describes how the finished site is meant to work and will be reviewed before launch."] },
   {
@@ -254,8 +245,8 @@ export const testimonials: Testimonial[] = [
   { quote: "Real client words coming soon.", name: "Priya Nair", role: "Marketing Lead", client: "Hush Audio" },
 ];
 
-/** How the work gets made, on the home page: real craft first, AI where it earns a place. */
-export const stack = [
+/** Why the one sheep stands out, on the home page: real craft first, AI where it earns a place. */
+export const why = [
   { name: "Brand memory", line: "Your rules, references and every past post in one place. Nothing gets made without it." },
   { name: "Feed read", line: "A running read of what your category posts, every week, so we can make the other thing." },
   { name: "Hybrid shoots", line: "Real sets, real crews, real people. The part AI can't fake." },
