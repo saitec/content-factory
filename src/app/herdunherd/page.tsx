@@ -1,37 +1,17 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { SlotStage } from "./_components/slot-stage";
+import { FlockStory } from "./_components/flock-story";
+import { HerdGame } from "./_components/herd-game";
 import { BASE } from "./_components/paths";
 import { Chips, Lines, Rise } from "./_components/reveal";
 import { getProject, thumbOf } from "./_content/projects";
-import { latest, testimonials } from "./_content/site";
-
-const cards = [
-  { slug: "halden-oat-milk-explained-badly", line: "Milk, Explained Badly" },
-  { slug: "koto-ramen-nine-second-menu", line: "The Nine-Second Menu" },
-].map((c) => ({ ...c, p: getProject(c.slug)! }));
+import { latest, stack, testimonials } from "./_content/site";
 
 export default function HerdunherdHome() {
   return (
     <>
-      <section className="hero" aria-labelledby="hu-hero">
-        <SlotStage />
-        <Chips
-          as="h1"
-          id="hu-hero"
-          size="xl"
-          align="center"
-          label="The Feed-Fluent, Herd-Breaking Creative Studio"
-          words={[
-            "The",
-            "Feed-Fluent,",
-            { t: "Herd-Breaking", tone: "pink" },
-            "Creative",
-            "Studio",
-          ]}
-        />
-      </section>
+      <FlockStory />
 
       <section className="intro" aria-labelledby="hu-intro">
         <Chips
@@ -39,8 +19,8 @@ export default function HerdunherdHome() {
           id="hu-intro"
           size="lg"
           className="intro-title"
-          label="We read what the herd watches. Then we make something else."
-          words={[..."We Read What the Herd Watches. Then We Make".split(" "), { t: "Something", tone: "pink" }, { t: "Else.", tone: "pink" }]}
+          label="Everyone's posting the same thing. We make the other thing."
+          words={"Everyone's posting the same thing. We make the other thing.".split(" ")}
         />
         <div className="intro-grid">
           <Lines className="serif-m">
@@ -49,10 +29,10 @@ export default function HerdunherdHome() {
             format, plus the occasional film.
           </Lines>
           <Rise>
-            <Link href={`${BASE}/work`} className="reel" aria-label="See the work">
+            <Link href={`${BASE}/work`} className="reel" aria-label="Watch the reel">
               <Image src={thumbOf(getProject("hush-audio-silent-commute")!)} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
               <span className="play" aria-hidden="true">
-                <span>▶ Play Reel</span>
+                <span>▶ Watch the reel</span>
                 <span>01:12</span>
               </span>
             </Link>
@@ -60,26 +40,53 @@ export default function HerdunherdHome() {
         </div>
       </section>
 
-      <section className="links" aria-label="Featured work and latest news">
-        {cards.map(({ p, line }, i) => (
-          <Rise key={p.slug} delay={i * 90}>
-            <Link href={`${BASE}/work/${p.slug}`} className="card">
-              <div className="media">
-                <Image src={thumbOf(p)} alt={`${p.client}: ${p.title}`} fill sizes="(max-width: 760px) 100vw, 34vw" />
-              </div>
-              <div className="meta">
-                <Chips size="sm" words={[{ t: p.client, shape: "box" }, { t: p.pillar, shape: "pill" }]} />
-                <Chips size="xs" words={[{ t: line, shape: "box" }]} />
-                <div className="tags">
-                  <span className="tag">{p.format}</span>
-                  <span className="tag">{p.ratio}</span>
-                </div>
-              </div>
-            </Link>
-          </Rise>
-        ))}
+      <section className="craft" aria-labelledby="hu-craft">
+        <div className="craft-head">
+          <Chips as="h2" id="hu-craft" size="lg" words={["Real", "craft,", "mixed", "with", { t: "AI.", tone: "pink" }]} />
+          <Lines className="serif-m">
+            Hybrid shoots: a real set, real people and a real crew, then AI and mixed media where they earn a place. That
+            is how brand films and production come out looking like nobody else&apos;s.
+          </Lines>
+        </div>
+        <Rise className="split" aria-hidden="true">
+          <Image src={thumbOf(getProject("sora-cycling-commute-diaries")!)} alt="" fill sizes="100vw" />
+          <span className="ai">
+            <Image src={thumbOf(getProject("sora-cycling-commute-diaries")!)} alt="" fill sizes="100vw" />
+          </span>
+          <span className="seam" />
+          <span className="lab l mono">Shot on set</span>
+          <span className="lab r mono">Finished with AI</span>
+        </Rise>
+        <Rise as="ol" className="stack stagger">
+          {stack.map((s, k) => (
+            <li key={s.name} style={{ "--k": k } as CSSProperties}>
+              <span className="mono">{String(k + 1).padStart(2, "0")}</span>
+              <h3>{s.name}</h3>
+              <p>{s.line}</p>
+            </li>
+          ))}
+        </Rise>
+      </section>
+
+      <section className="herd" aria-labelledby="hu-herd">
+        <div className="herd-head">
+          <Chips as="h2" id="hu-herd" size="lg" words={["Herd", "the", "sheep."]} />
+          <p className="mono">You&apos;re the dog. Push them through the gate.</p>
+        </div>
+        <HerdGame />
+        <Chips
+          as="p"
+          size="lg"
+          align="center"
+          className="payoff"
+          label="Part of the herd? You never stand out."
+          words={["Part", "of", "the", "herd?", { t: "You", tone: "pink" }, { t: "never", tone: "pink" }, { t: "stand", tone: "pink" }, { t: "out.", tone: "pink" }]}
+        />
+      </section>
+
+      <section className="desk" aria-label="Fresh off the desk, and what brands say">
         <div className="latest">
-          <h2>Latest</h2>
+          <h2>Fresh off the desk</h2>
           <Rise as="ul" className="stagger">
             {latest.map((l, k) => (
               <li key={l.href} style={{ "--k": k } as CSSProperties}>
@@ -93,25 +100,24 @@ export default function HerdunherdHome() {
             ))}
           </Rise>
         </div>
-      </section>
-
-      <section className="kind-words" aria-labelledby="hu-kind">
-        <Chips as="h2" id="hu-kind" size="lg" words={["Kind", "Words,", { t: "Unedited", tone: "pink" }]} />
-        <ul>
-          {testimonials.map((t) => (
-            <li key={t.name}>
-              <blockquote>
-                <p>&ldquo;{t.quote}&rdquo;</p>
-              </blockquote>
-              <p className="who">
-                <b>{t.name}</b>
-                <span>
-                  {t.role}, {t.client}
-                </span>
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="kind-words">
+          <h2>What brands say.</h2>
+          <ul>
+            {testimonials.map((t) => (
+              <li key={t.name}>
+                <blockquote>
+                  <p>&ldquo;{t.quote}&rdquo;</p>
+                </blockquote>
+                <p className="who">
+                  <b>{t.name}</b>
+                  <span>
+                    {t.role}, {t.client}
+                  </span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </>
   );

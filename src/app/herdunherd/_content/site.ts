@@ -243,25 +243,22 @@ export const privacy = [
   { id: "links", h: "Third-Party Links", p: ["Some links go to other sites, like social networks. Their privacy policies apply once you're there, not ours."] },
 ];
 
-/** Kind words from clients. Placeholders, like every client on this prototype. */
+/**
+ * Kind words from clients. Placeholders until real quotes come in: we don't fake these.
+ * The names and roles hold the layout and get swapped with the real ones.
+ */
 export type Testimonial = { quote: string; name: string; role: string; client: string };
 export const testimonials: Testimonial[] = [
-  {
-    quote: "They showed us what our whole category was posting, then made the one thing that looked like none of it. Saves tripled in a month.",
-    name: "Mara Lind",
-    role: "Head of Brand",
-    client: "Halden Oat",
-  },
-  {
-    quote: "Every brief comes back with a read on the herd first. It is the most useful slide we get all week.",
-    name: "Kenji Arai",
-    role: "Founder",
-    client: "Koto Ramen",
-  },
-  {
-    quote: "Fast, opinionated, and right more often than we would like to admit.",
-    name: "Priya Nair",
-    role: "Marketing Lead",
-    client: "Hush Audio",
-  },
+  { quote: "Real client words coming soon. We won't fake these.", name: "Mara Lind", role: "Head of Brand", client: "Halden Oat" },
+  { quote: "Real client words coming soon.", name: "Kenji Arai", role: "Founder", client: "Koto Ramen" },
+  { quote: "Real client words coming soon.", name: "Priya Nair", role: "Marketing Lead", client: "Hush Audio" },
+];
+
+/** How the work gets made, on the home page: real craft first, AI where it earns a place. */
+export const stack = [
+  { name: "Brand memory", line: "Your rules, references and every past post in one place. Nothing gets made without it." },
+  { name: "Feed read", line: "A running read of what your category posts, every week, so we can make the other thing." },
+  { name: "Hybrid shoots", line: "Real sets, real crews, real people. The part AI can't fake." },
+  { name: "Mixed media", line: "AI, 3D, collage, type and stop-motion, layered on top of what we shot." },
+  { name: "Taste", line: "A person calls every cut. That's the part you're paying for." },
 ];

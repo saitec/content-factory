@@ -49,7 +49,7 @@ const computerColours = [
 ];
 
 const typeScale = [
-  { name: "Hero headline", spec: "Funnel Display 600 · clamp(42px, 6.2vw, 92px) · 0.94 · -0.04em", el: <Chips as="p" size="xl" words={["The", "Feed-Fluent,", { t: "Herd-Breaking", tone: "pink" }]} /> },
+  { name: "Hero headline", spec: "Funnel Display 600 · clamp(42px, 6.2vw, 92px) · 0.94 · -0.04em", el: <Chips as="p" size="xl" words={["A", "creative", "studio", "for", "a", { t: "post-slop", tone: "pink" }, "world."]} /> },
   { name: "Section headline", spec: "Funnel Display 600 · clamp(32px, 3.3vw, 48px) · two lines max", el: <Chips as="p" size="lg" words={["Kind", "Words,", { t: "Unedited", tone: "pink" }]} /> },
   { name: "Card title", spec: "Funnel Display 600 · clamp(20px, 1.8vw, 26px)", el: <Chips as="p" size="sm" words={["Koto Ramen", "Social"]} /> },
   { name: "Quote", spec: "Funnel Display 500 · clamp(20px, 1.7vw, 26px) · 1.16", el: <p className="ds-quote">&ldquo;Fast, opinionated, and right more often than we would like to admit.&rdquo;</p> },
@@ -285,7 +285,7 @@ export default function DesignSystemPage() {
         <ul className="ds-motion">
           <li>
             <h3>Loading bar</h3>
-            <p>Under the footer links: the ShopOS logo and “Labs”, over a blocky 18-segment bar that fills one segment at a time each time the footer opens. The caption reads “Building at ShopOS Labs…”, then signs off “A product of ShopOS Labs” at 100%. Geist Pixel, ink.</p>
+            <p>Under the footer links: the ShopOS logo and “Labs”, over a blocky 18-segment bar that fills one segment at a time each time the footer opens. The caption reads “Building at ShopOS Labs…”, then signs off “Built at ShopOS Labs” at 100%. Geist Pixel, ink.</p>
           </li>
         </ul>
       </section>
