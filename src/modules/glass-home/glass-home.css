@@ -195,20 +195,6 @@
   pointer-events: none;
 }
 
-/* Frosted dark glass under the caption, soft at its edges, so it reads over a
-   light card too. (The mask is on the blurring layer itself: on a parent it
-   would switch the blur off.) */
-.gh-captions::before {
-  content: '';
-  position: absolute;
-  inset: -60px -40px -36px -36px;
-  background: rgb(4 4 6 / 0.55);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask: radial-gradient(closest-side, #000 62%, transparent);
-  mask: radial-gradient(closest-side, #000 62%, transparent);
-}
-
 .gh-caption {
   position: absolute;
   left: 0;
@@ -262,7 +248,7 @@
   text-wrap: pretty;
 }
 
-/* What the studio covers: soft frosted pills, no outline. */
+/* What the studio covers: soft pills, no outline. */
 .gh-tags {
   display: flex;
   flex-wrap: wrap;
@@ -278,8 +264,6 @@
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.09);
   color: rgb(255 255 255 / 0.82);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
 }
 
 /* ── The white sheet ─────────────────────────────────────────────────────── */
