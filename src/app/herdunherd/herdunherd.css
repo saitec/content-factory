@@ -251,13 +251,24 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 @media (max-width: 760px), (max-height: 760px) { .hu .site-footer { position: relative; } }
 .hu .site-footer ::selection { background: var(--ink); color: var(--pink-ink); }
 .hu .foot-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.24em; margin: 0 0 clamp(48px, 6vw, 80px); font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); font-size: clamp(26px, 3.2vw, 46px); line-height: 1.05; }
-.hu .foot-line .fr { display: inline-block; }
-.hu .foot-cols { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; padding: 24px 0 clamp(40px, 5vw, 64px); border-top: 1px solid rgb(13 13 14 / 0.25); }
-.hu .foot-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 24px; font-size: 15px; }
+.hu .foot-line .cw { display: inline-block; overflow: hidden; padding-bottom: 0.1em; cursor: default; user-select: none; }
+.hu .foot-line .cw.accent { color: #fff; }
+.hu .foot-line .cw > span { display: inline-block; animation: hu-cycle 0.5s var(--rise); }
+@keyframes hu-cycle { from { transform: translateY(105%); } }
+.hu .foot-cols { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; padding-top: 24px; border-top: 1px solid rgb(13 13 14 / 0.25); }
+.hu .foot-cols .about { margin: 0; font-family: var(--f-body); font-size: 18px; line-height: 1.4; letter-spacing: -0.01em; max-width: 24em; }
+.hu .foot-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 24px; font-size: 15px; }
 .hu .foot-links a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.4s var(--rise), color 0.2s; }
 .hu .foot-links a:hover { color: #fff; background-size: 100% 1px; }
 
+/* The giant wordmark, as on Content Factory: edge to edge in a deeper tone of the footer, cropped
+   (--wm-ratio, set from the wordmark's own size), fading off the bottom. */
+.hu .foot-big { position: relative; margin: clamp(40px, 5vw, 72px) calc(var(--gut) * -1) 0; }
+.hu .foot-big .wm { aspect-ratio: var(--wm-ratio); overflow: hidden; color: var(--foot-deep); -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); mask-image: linear-gradient(to bottom, #000 45%, transparent 100%); }
+.hu .foot-big .lk { width: 100%; height: auto; max-width: none; }
+
 /* ShopOS Labs credit: the ShopOS logo over a pixel loading bar, under the footer links. Fills each time the footer opens. */
+.hu .foot-side { display: flex; flex-direction: column; align-items: flex-end; gap: clamp(32px, 3.4vw, 48px); }
 /* Not selectable: a drag across it would paint ink selection blocks over the logo row. */
 .hu .labs-credit { display: flex; flex-direction: column; gap: 10px; width: min(360px, 80vw); color: var(--ink); font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; user-select: none; -webkit-user-select: none; }
 .hu .labs-credit .head { display: flex; align-items: flex-end; gap: 8px; }
@@ -280,6 +291,8 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 }
 @media (max-width: 900px) {
   .hu .foot-cols { flex-direction: column; }
+  .hu .foot-links { justify-content: flex-start; }
+  .hu .foot-side { align-items: flex-start; }
 }
 
 
@@ -287,11 +300,13 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 
 /* The home page opens on a tall section with a sticky stage: flock-film.tsx plays the film with the
    scroll and switches .is-on on the two lines of copy. The why and what-we-make sections follow it. */
-.hu .scene { position: relative; height: 560svh; }
+.hu .scene { position: relative; height: 460svh; }
 .hu .scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); }
 .hu .scene-poster { object-fit: cover; object-position: 50% 47%; }
 .hu .scene-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
 .hu .scene.is-live .scene-canvas { opacity: 1; }
+.hu .scene-deep { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; }
+.hu .scene.is-deep .scene-deep { opacity: 1; }
 
 /* Cream haze behind the copy at the top. No boxes behind text. */
 .hu .veil-top { position: absolute; z-index: 1; inset: 0 0 auto 0; height: 56%; pointer-events: none; background: linear-gradient(to bottom, rgb(250 246 239 / 0.94), rgb(250 246 239 / 0.72) 48%, rgb(250 246 239 / 0)); }
@@ -321,24 +336,49 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 .hu .offer { background: var(--ink); color: var(--soft); --line: rgb(241 237 231 / 0.18); --muted: rgb(241 237 231 / 0.6); }
 .hu .kicker { margin: 0 0 18px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 .hu .why-lede { max-width: 34em; margin-top: clamp(28px, 3vw, 44px); }
-.hu .why-list, .hu .offer-list { list-style: none; margin: clamp(48px, 6vw, 88px) 0 0; padding: 0; }
-.hu .why-list li, .hu .offer-list a { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); }
-.hu .why-list li:last-child, .hu .offer-list li:last-child a { border-bottom: 1px solid var(--line); }
-.hu .why-list .mono, .hu .offer-list .mono { font-size: 12px; color: var(--muted); }
-.hu .why-list h3, .hu .offer-list h3 { margin: 0; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); font-size: clamp(26px, 2.8vw, 44px); line-height: 1; transition: color 0.25s; }
-.hu .why-list p, .hu .offer-list p { margin: 0; font-size: 16px; max-width: 34em; color: var(--muted); }
-.hu .why-list li:hover h3, .hu .offer-list a:hover h3 { color: var(--pink-ink); }
-.hu .offer-list a { transition: padding 0.4s var(--ease); }
-.hu .offer-list a:hover { padding-left: 8px; }
+.hu .why-list { list-style: none; margin: clamp(48px, 6vw, 88px) 0 0; padding: 0; }
+.hu .why-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); }
+.hu .why-list li:last-child { border-bottom: 1px solid var(--line); }
+.hu .why-list .mono { font-size: 12px; color: var(--muted); }
+.hu .why-list h3 { margin: 0; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); font-size: clamp(26px, 2.8vw, 44px); line-height: 1; transition: color 0.25s; }
+.hu .why-list p { margin: 0; font-size: 16px; max-width: 34em; color: var(--muted); }
+.hu .why-list li:hover h3 { color: var(--pink-ink); }
+
+/* What we make, as terminal lines. Pointing at one brings its picture up beside the pointer, surfacing
+   from ASCII (ascii-services.tsx). On touch screens each line carries its picture. */
+.hu .al-wrap { position: relative; margin-top: clamp(48px, 6vw, 88px); }
+.hu .ascii-list { list-style: none; margin: 0; padding: 0; border-top: 1px dashed var(--line); }
+.hu .ascii-list a { display: block; padding: clamp(18px, 2.2vw, 28px) 0; border-bottom: 1px dashed var(--line); }
+.hu .al-row { display: flex; align-items: baseline; gap: clamp(12px, 1.6vw, 24px); text-transform: uppercase; font-size: clamp(22px, 2.9vw, 46px); line-height: 1; letter-spacing: 0.01em; }
+.hu .al-n { font-size: 0.42em; color: var(--muted); transform: translateY(-0.5em); }
+.hu .al-t { white-space: nowrap; transition: color 0.25s; }
+.hu .al-dots { flex: 1; min-width: 2em; overflow: hidden; white-space: nowrap; font-size: 0.5em; color: var(--muted); letter-spacing: 0.3em; }
+.hu .al-go { transition: transform 0.4s var(--rise), color 0.25s; }
+.hu .al-d { display: block; margin: 10px 0 0 calc(0.42 * clamp(22px, 2.9vw, 46px) * 2.6 + clamp(12px, 1.6vw, 24px)); font-size: 15px; color: var(--muted); max-width: 40em; }
+.hu .ascii-list a:hover .al-t, .hu .ascii-list a:focus-visible .al-t, .hu .ascii-list a:hover .al-go { color: var(--pink); }
+.hu .ascii-list a:hover .al-go { transform: translateX(4px); }
+.hu .ascii-list a:hover .al-dots { animation: hu-march 1.2s steps(6) infinite; }
+@keyframes hu-march { to { text-indent: -1.2em; } }
+
+.hu .apic { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+.hu .apic img, .hu .apic canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hu .al-card { position: absolute; left: 0; top: 0; z-index: 3; width: clamp(220px, 21vw, 320px); aspect-ratio: 4 / 5; pointer-events: none; opacity: 0; scale: 0.92; transition: opacity 0.25s, scale 0.4s var(--rise); will-change: transform; }
+.hu .al-card.is-on { opacity: 1; scale: 1; }
+.hu .al-inline { display: none; }
+@media (hover: none) {
+  .hu .al-card { display: none; }
+  .hu .al-inline { display: block; margin-top: 16px; width: min(100%, 420px); aspect-ratio: 4 / 5; }
+}
 .hu .talk-link { display: inline-block; margin-top: clamp(48px, 6vw, 80px); font-family: var(--f-head); font-weight: var(--head-wght); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.02em; border-bottom: 2px solid currentColor; }
 .hu .talk-link:hover { color: var(--pink-ink); }
 .hu .offer .talk-link:hover { color: var(--pink); }
 
 @media (max-width: 760px) {
-  .hu .scene { height: 500svh; }
+  .hu .scene { height: 400svh; }
   .hu .hero-lines { font-size: clamp(26px, 8.4vw, 40px); }
-  .hu .why-list li, .hu .offer-list a { grid-template-columns: 40px 1fr; }
-  .hu .why-list p, .hu .offer-list p { grid-column: 2; }
+  .hu .why-list li { grid-template-columns: 40px 1fr; }
+  .hu .why-list p { grid-column: 2; }
+  .hu .al-d { margin-left: 0; }
 }
 
 /* ---------- Connect ---------- */
