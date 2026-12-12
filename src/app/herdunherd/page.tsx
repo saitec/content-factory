@@ -1,9 +1,6 @@
-import { FlockScene } from "./_components/flock-scene";
+import { FlockFilm } from "./_components/flock-film";
 
-/**
- * The home page is one scroll through a 3D flock: the sheep, why it matters and what we make all play
- * over it, then the footer.
- */
+/** The home page is one scroll through a CGI flock: find the one, why it's different, what we make, then the footer. */
 export default function HerdunherdHome() {
-  return <FlockScene />;
+  return <FlockFilm />;
 }
