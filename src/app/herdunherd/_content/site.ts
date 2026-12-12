@@ -9,6 +9,8 @@ export type Service = {
   title: string;
   tags: string[];
   body: string;
+  /** One line for the home page, where the services play over the flock. */
+  short: string;
   /** Project slugs: the first fills the media panel, the rest are listed under WORK. */
   media: string;
   work: string[];
@@ -20,6 +22,7 @@ export const services: Service[] = [
     title: "Herd Reading",
     tags: ["Feed Audits", "Category Reports", "Trend Mapping", "Competitor Teardowns", "Positioning", "Tone of Voice", "Content Pillars"],
     body: "Before we make anything, we read what your category posts. Every brand in your feed, every format, every cliché. You get a map of where the herd is standing, and the empty ground nobody is using yet.",
+    short: "We read what your category posts, then find the empty ground nobody is using.",
     media: "bramble-skin-ingredient-file",
     work: ["bramble-skin-ingredient-file", "nimbus-bank-receipts"],
   },
@@ -28,6 +31,7 @@ export const services: Service[] = [
     title: "Social",
     tags: ["Static Posts", "Carousels", "Reels", "Stories", "Ad Creatives", "Community Replies", "Always-On Plans"],
     body: "Creative for brands that live in the feed. A weekly drop, written and made for each platform, never resized from one master. Built so people stop scrolling, not so it fills a calendar.",
+    short: "A weekly drop made for each platform, never resized from one master.",
     media: "koto-ramen-nine-second-menu",
     work: ["koto-ramen-nine-second-menu", "mallow-dog-food-good-boy-reviews"],
   },
@@ -36,6 +40,7 @@ export const services: Service[] = [
     title: "Film",
     tags: ["Brand Films", "Product Films", "Launch Films", "Hero Spots", "Scripts", "Casting", "Cutdowns"],
     body: "One idea, written and shot properly, with versions for the feed so it doesn't live only on your homepage. We write the joke first and the shot list second.",
+    short: "One idea, written and shot properly, with cuts made for the feed.",
     media: "halden-oat-milk-explained-badly",
     work: ["halden-oat-milk-explained-badly", "pell-running-last-place"],
   },
@@ -44,6 +49,7 @@ export const services: Service[] = [
     title: "Production",
     tags: ["Shoots", "Motion", "Pixel Art", "3D", "Illustration", "Sound", "Edit", "Subtitles"],
     body: "Everything that turns an idea into files. A small crew that shoots, animates, builds in 3D and edits in-house, so the thing you approved is the thing that goes out.",
+    short: "Shoots, motion, 3D and edit in-house, so what you approved is what goes out.",
     media: "hush-audio-silent-commute",
     work: ["hush-audio-silent-commute", "voltine-kettle-the-job"],
   },

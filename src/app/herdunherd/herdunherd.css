@@ -285,54 +285,69 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 
 /* ---------- Home ---------- */
 
-/* The dive: a tall section with a sticky stage. flock-dive.tsx zooms the flock still into the pink sheep,
-   swaps to the close-up, and switches .beat.is-on with the scroll. */
-.hu .dive { position: relative; height: 520svh; }
-.hu .dive-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: rgb(214 220 196); }
-/* Without scripts the flock simply covers the stage; with them, flock-dive.tsx sizes and moves both stills. */
-.hu .dive-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform-origin: 0 0; will-change: transform; user-select: none; pointer-events: none; }
-.hu .dive-inside { opacity: 0; }
-/* The morning haze at the top of the flock, a little stronger, so the headline reads. */
-.hu .dive-veil { position: absolute; inset: 0 0 auto 0; height: 46%; background: linear-gradient(to bottom, rgb(250 246 239 / 0.9), rgb(250 246 239 / 0)); pointer-events: none; }
+/* The home page is one tall section with a sticky 3D stage. flock-scene.tsx moves the camera with the
+   scroll and switches .is-on on each piece of copy. */
+.hu .scene { position: relative; height: 1300svh; }
+.hu .scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); }
+.hu .scene-canvas { position: absolute; inset: 0; }
+.hu .scene-canvas canvas { display: block; width: 100%; height: 100%; }
+.hu .scene-fallback { display: none; object-fit: cover; }
+.hu .scene.no-webgl .scene-fallback { display: block; }
 
-.hu .beat { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); text-align: center; pointer-events: none; }
-.hu .beat .mk { margin: 0 auto; overflow: hidden; padding: 0.06em 0 0.14em; }
-.hu .beat .mk > span { display: block; }
-.hu .beat h1, .hu .beat h2, .hu .beat .big { font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); line-height: 0.96; }
-.hu .beat h1 { font-size: clamp(40px, 5.6vw, 92px); max-width: 15ch; }
-.hu .beat h2, .hu .beat .big { font-size: clamp(38px, 5.4vw, 88px); }
-.hu .beat .sub { margin-top: 10px; font-size: clamp(16px, 1.3vw, 19px); }
-.hu .beat-top { top: clamp(84px, 12svh, 132px); }
-.hu .beat-top .sub { color: var(--muted); }
-.hu .beat-low { bottom: clamp(36px, 9svh, 96px); color: #fff; text-shadow: 0 2px 28px rgb(0 0 0 / 0.28); }
-.hu .beat-cue { bottom: clamp(16px, 3svh, 28px); }
-.hu .beat-cue .mk { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(255 255 255 / 0.9); text-shadow: 0 1px 12px rgb(0 0 0 / 0.35); }
+/* Cream haze behind the copy, faded in and out with it. No boxes behind text. */
+.hu .veil { position: absolute; z-index: 1; pointer-events: none; }
+.hu .veil-top { inset: 0 0 auto 0; height: 44%; background: linear-gradient(to bottom, rgb(250 246 239 / 0.9), rgb(250 246 239 / 0)); }
+.hu .veil-low { inset: auto auto 0 0; width: 70%; height: 46%; opacity: 0; background: radial-gradient(120% 100% at 0% 100%, rgb(250 246 239 / 0.92) 30%, rgb(250 246 239 / 0) 75%); }
+.hu .veil-side { inset: 0 auto 0 0; width: 58%; opacity: 0; background: linear-gradient(to right, rgb(250 246 239 / 0.95) 35%, rgb(250 246 239 / 0)); }
+
+.hu .beat { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); pointer-events: none; }
+.hu .beat .mk { display: block; margin: 0; overflow: hidden; padding: 0.06em 0 0.14em; }
+.hu .beat .mk > * { display: block; }
+.hu .beat h1, .hu .beat h2, .hu .beat h3, .hu .beat .big { font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); line-height: 0.96; }
+.hu .beat .kicker { margin-bottom: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.hu .beat .sub, .hu .beat .line { font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; }
+
+.hu .at-top { top: clamp(84px, 12svh, 132px); text-align: center; }
+.hu .at-top .mk { margin-inline: auto; }
+.hu .at-top h1 { font-size: clamp(40px, 5.6vw, 92px); max-width: 15ch; margin-inline: auto; }
+.hu .at-top h2, .hu .at-top .big { font-size: clamp(38px, 5.2vw, 84px); max-width: 16ch; margin-inline: auto; }
+.hu .at-top .sub { margin-top: 10px; max-width: 34em; margin-inline: auto; color: var(--muted); }
+.hu .at-foot { top: auto; bottom: clamp(16px, 3svh, 28px); text-align: center; }
+.hu .at-foot .cue { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(255 255 255 / 0.92); text-shadow: 0 1px 12px rgb(0 0 0 / 0.35); }
+
+.hu .at-card { right: auto; bottom: clamp(32px, 8svh, 88px); width: min(560px, calc(100% - 2 * var(--gut))); }
+.hu .at-card h3 { font-size: clamp(36px, 4.2vw, 68px); }
+.hu .at-card .line { margin-top: 12px; max-width: 30em; }
+
+.hu .at-side { right: auto; top: 50%; translate: 0 -50%; width: min(520px, 42vw); }
+.hu .at-side h2 { font-size: clamp(38px, 4.4vw, 72px); }
+.hu .svc-list { list-style: none; margin: clamp(20px, 3svh, 36px) 0 0; padding: 0; }
+.hu .svc-list .mk > span { padding: 12px 0; border-top: 1px solid var(--line); }
+.hu .svc-list b { display: block; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: -0.02em; font-size: clamp(20px, 1.8vw, 28px); line-height: 1.05; }
+.hu .svc-list em { display: block; margin-top: 4px; font-style: normal; font-size: 15px; line-height: 1.4; color: var(--muted); }
+.hu .at-side .talk-link { pointer-events: auto; }
+.hu .talk-link { display: inline-block; margin-top: clamp(16px, 2.4svh, 28px); font-family: var(--f-head); font-weight: var(--head-wght); font-size: clamp(24px, 2.2vw, 34px); letter-spacing: -0.02em; border-bottom: 2px solid currentColor; }
+.hu .talk-link:hover { color: var(--pink-ink); }
+
 @media (scripting: enabled) {
-  .hu .beat .mk > span { transform: translateY(105%); transition: transform 0.55s var(--rise); }
-  .hu .beat.is-on .mk > span { transform: none; transition: transform var(--rise-dur) var(--rise); }
-  .hu .beat.is-on .mk:nth-child(2) > span { transition-delay: 90ms; }
+  .hu .beat .mk > * { transform: translateY(105%); transition: transform 0.55s var(--rise); }
+  .hu .beat.is-on > .mk > *, .hu .beat-item.is-on .mk > * { transform: none; transition: transform var(--rise-dur) var(--rise); }
+  .hu .beat.is-on > .mk:nth-child(2) > * { transition-delay: 80ms; }
+  .hu .beat.is-on > .mk:nth-child(3) > * { transition-delay: 160ms; }
+  .hu .scene.no-webgl .beat { display: none; }
+  .hu .scene.no-webgl .beat[data-beat="hero"] { display: block; }
 }
 
-/* Why it matters, then what we do. Numbered rows, one per line. */
-.hu .why, .hu .offer { padding: clamp(96px, 12vw, 168px) var(--gut); }
-.hu .offer { background: var(--ink); color: var(--soft); --line: rgb(241 237 231 / 0.18); --muted: rgb(241 237 231 / 0.6); }
-.hu .kicker { margin: 0 0 18px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-.hu .why-lede { max-width: 34em; margin-top: clamp(28px, 3vw, 44px); }
-.hu .why-list, .hu .offer-list { list-style: none; margin: clamp(48px, 6vw, 88px) 0 0; padding: 0; }
-.hu .why-list li, .hu .offer-list a { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); }
-.hu .why-list li:last-child, .hu .offer-list li:last-child a { border-bottom: 1px solid var(--line); }
-.hu .why-list .mono, .hu .offer-list .mono { font-size: 12px; color: var(--muted); }
-.hu .why-list h3, .hu .offer-list h3 { margin: 0; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); font-size: clamp(26px, 2.8vw, 44px); line-height: 1; transition: color 0.25s; }
-.hu .why-list p, .hu .offer-list p { margin: 0; font-size: 16px; max-width: 34em; color: var(--muted); }
-.hu .why-list li:hover h3, .hu .offer-list a:hover h3 { color: var(--pink-ink); }
-.hu .offer-list a { transition: padding 0.4s var(--ease); }
-.hu .offer-list a:hover { padding-left: 8px; }
-.hu .talk-link { display: inline-block; margin-top: clamp(48px, 6vw, 80px); font-family: var(--f-head); font-weight: var(--head-wght); font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -0.02em; border-bottom: 2px solid currentColor; }
-.hu .talk-link:hover { color: var(--pink-ink); }
 @media (max-width: 760px) {
-  .hu .dive { height: 480svh; }
-  .hu .why-list li, .hu .offer-list a { grid-template-columns: 40px 1fr; }
-  .hu .why-list p, .hu .offer-list p { grid-column: 2; }
+  .hu .scene { height: 1200svh; }
+  .hu .veil-side { inset: auto 0 0 0; width: auto; height: 66%; background: linear-gradient(to top, rgb(250 246 239 / 0.96) 45%, rgb(250 246 239 / 0)); }
+  .hu .at-card { bottom: clamp(24px, 6svh, 56px); }
+  .hu .at-side { top: auto; bottom: clamp(20px, 4svh, 40px); right: var(--gut); translate: none; width: auto; }
+  .hu .at-side h2 { font-size: 36px; }
+  .hu .svc-list { margin-top: 12px; }
+  .hu .svc-list .mk > span { padding: 8px 0; }
+  .hu .svc-list b { font-size: 19px; }
+  .hu .svc-list em { font-size: 13px; }
 }
 
 /* ---------- Connect ---------- */
