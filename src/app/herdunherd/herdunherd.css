@@ -310,7 +310,10 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 .hu .at-top .mk { margin-inline: auto; }
 .hu .at-top h1 { font-size: clamp(40px, 5.6vw, 92px); max-width: 15ch; margin-inline: auto; }
 .hu .at-top h2, .hu .at-top .big { font-size: clamp(38px, 5.2vw, 84px); max-width: 16ch; margin-inline: auto; }
-.hu .at-top .sub { margin-top: 10px; max-width: 34em; margin-inline: auto; color: var(--muted); }
+.hu .at-top .sub { margin-top: 10px; max-width: 34em; margin-inline: auto; }
+/* Copy sits over a busy, bright flock: a soft cream halo keeps every line readable without a box. */
+/* Only on copy that is showing: hidden lines wait just under their masks, and their glow would leak. */
+.hu .beat.is-on > .mk, .hu .beat-item.is-on .mk { text-shadow: 0 0 18px rgb(250 246 239 / 0.95), 0 0 6px rgb(250 246 239 / 0.8); }
 .hu .at-foot { top: auto; bottom: clamp(16px, 3svh, 28px); text-align: center; }
 .hu .at-foot .cue { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(255 255 255 / 0.92); text-shadow: 0 1px 12px rgb(0 0 0 / 0.35); }
 
