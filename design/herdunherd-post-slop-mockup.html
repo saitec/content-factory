@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>herdunherd: post-slop mockup (rough)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600&family=Inter:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: rgb(250 246 239);
+    --ink: rgb(13 13 14);
+    --muted: rgb(13 13 14 / 0.55);
+    --line: rgb(13 13 14 / 0.16);
+    --pink: rgb(232 62 156);
+    --purple: rgb(146 84 255);
+    --wool: rgb(255 253 249);
+    --wool-shade: rgb(226 218 205);
+    --gut: clamp(16px, 2.7vw, 39px);
+    --f-head: "Funnel Display", system-ui, sans-serif;
+    --f-body: "Inter", system-ui, sans-serif;
+    --f-mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.45 var(--f-body); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { font-family: var(--f-head); font-weight: 600; letter-spacing: -0.04em; line-height: 0.96; margin: 0; }
+  .mono { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  /* Mockup notes: dashed, so nobody mistakes them for the design. */
+  .note {
+    position: absolute; z-index: 5; top: 76px; left: var(--gut);
+    font: 500 11px/1.4 var(--f-mono); text-transform: uppercase; letter-spacing: 0.04em;
+    border: 1px dashed currentColor; padding: 6px 9px; border-radius: 4px; max-width: 340px;
+    background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--ink);
+  }
+  .dark .note { background: rgb(13 13 14 / 0.8); color: var(--bg); }
+  .note b { font-weight: 500; color: var(--purple); }
+
+  header {
+    position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+    padding: 18px var(--gut); font-size: 14px; mix-blend-mode: difference; color: #fff;
+  }
+  header .logo { font-weight: 600; letter-spacing: -0.02em; }
+  header nav { display: flex; gap: 22px; }
+
+  section { position: relative; }
+
+  /* 01 Flock hero */
+  .hero { height: 280vh; }
+  .hero .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .flock { position: absolute; inset: 64px 0 31vh 0; }
+  .sheep { position: absolute; display: block; transition: opacity 0.4s; }
+  .sheep svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .hero-copy { position: absolute; left: var(--gut); right: var(--gut); bottom: 5vh; display: flex; justify-content: space-between; align-items: end; gap: 24px; }
+  .hero h1 { font-size: clamp(44px, 6.4vw, 96px); max-width: 11ch; }
+  .hero .aside { max-width: 300px; font-size: 15px; opacity: 0; transform: translateY(10px); transition: opacity 0.5s, transform 0.5s; }
+  .hero .aside.on { opacity: 1; transform: none; }
+  .hero .aside em { font-style: normal; color: var(--purple); }
+  .scroll-hint { position: absolute; right: var(--gut); top: 76px; }
+
+  /* Intro (from the PDF) */
+  .dark { background: var(--ink); color: var(--bg); }
+  .intro { padding: 150px var(--gut) 90px; }
+  .intro h2 { font-size: clamp(32px, 3.6vw, 54px); max-width: 17ch; }
+  .intro .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; margin-top: 120px; align-items: end; }
+  .intro p { max-width: 440px; font-size: 15px; opacity: 0.86; }
+  .reel { position: relative; aspect-ratio: 16/9; background: center/cover; border-radius: 4px; }
+  .reel .play { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 16px; color: #fff; }
+
+  /* 02 The work, big */
+  .work { padding: 140px var(--gut) 60px; }
+  .work .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 36px; }
+  .work h2 { font-size: clamp(40px, 5vw, 76px); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tile { grid-column: span 2; }
+  .tile.half { grid-column: span 1; }
+  .tile .img { aspect-ratio: 21/9; background: center/cover; border-radius: 4px; position: relative; overflow: hidden; }
+  .tile.half .img { aspect-ratio: 4/3; }
+  .tile .img::after { content: "▶"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgb(250 246 239 / 0.9); font-size: 18px; }
+  .tile .cap { display: flex; justify-content: space-between; padding: 12px 2px 26px; }
+  .tile .cap h3 { font-size: clamp(20px, 2vw, 30px); letter-spacing: -0.03em; }
+  .tile .cap .mono { color: var(--muted); align-self: center; }
+
+  /* 03 Craft + AI */
+  .craft { padding: 140px var(--gut); }
+  .craft h2 { font-size: clamp(40px, 5vw, 76px); max-width: 13ch; }
+  .craft .lede { max-width: 520px; margin: 22px 0 60px; opacity: 0.86; }
+  .split { position: relative; aspect-ratio: 21/9; border-radius: 4px; overflow: hidden; background: center/cover; }
+  .split .ai { position: absolute; inset: 0; background: var(--img) center/cover; clip-path: inset(0 0 0 50%);
+    filter: saturate(1.6) hue-rotate(-28deg) contrast(1.1); }
+  .split .ai::before { content: ""; position: absolute; inset: 0 0 0 50%; background-image: linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px); background-size: 22px 22px; }
+  .split .seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #fff; }
+  .split .lab { position: absolute; bottom: 14px; color: #fff; }
+  .split .lab.l { left: 14px; } .split .lab.r { right: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .steps div { border-top: 1px solid rgb(250 246 239 / 0.25); padding-top: 14px; }
+  .steps h3 { font-size: 24px; letter-spacing: -0.03em; margin: 8px 0 6px; }
+  .steps p { margin: 0; font-size: 14px; opacity: 0.75; }
+
+  /* 04 Herd the sheep */
+  .game { padding: 140px var(--gut) 90px; }
+  .game .head { display: flex; justify-content: space-between; align-items: end; margin-bottom: 26px; }
+  .game h2 { font-size: clamp(40px, 5vw, 76px); }
+  .field { position: relative; height: 72vh; min-height: 460px; border-radius: 6px; background: rgb(236 230 218);
+    background-image: radial-gradient(rgb(13 13 14 / 0.12) 1px, transparent 1px); background-size: 24px 24px; overflow: hidden; cursor: crosshair; }
+  .pen { position: absolute; right: 6%; top: 12%; width: 26%; height: 46%; border: 3px solid var(--ink); border-left-style: dashed; border-radius: 10px; }
+  .pen span { position: absolute; top: -26px; left: 0; }
+  .hud { position: absolute; left: 16px; top: 14px; display: flex; gap: 18px; }
+  .gs { position: absolute; width: 54px; translate: -50% -50%; pointer-events: none; }
+  .payoff { margin-top: 90px; text-align: center; font-size: clamp(36px, 4.6vw, 70px); }
+  .payoff em { font-style: normal; color: var(--purple); text-shadow: 0 0 28px rgb(146 84 255 / 0.5); }
+
+  /* From the PDF, not in Sai's order */
+  .extras { padding: 100px var(--gut); display: grid; grid-template-columns: 1fr 1fr; gap: 60px; border-top: 1px solid var(--line); }
+  .extras h2 { font-size: 34px; margin-bottom: 18px; }
+  .extras ul { list-style: none; margin: 0; padding: 0; }
+  .extras li { display: grid; grid-template-columns: 110px 1fr; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .extras li .mono { color: var(--muted); align-self: center; font-size: 10px; }
+  .extras li .mono.pink { color: var(--pink); }
+  .quotes { display: grid; gap: 22px; }
+  .quotes p { margin: 0; font-family: var(--f-head); font-size: 22px; letter-spacing: -0.02em; }
+  .quotes .mono { color: var(--muted); margin-top: 6px; display: block; }
+
+  /* 05 Talk to us */
+  .talk { background: var(--pink); color: var(--ink); padding: 150px var(--gut) 40px; }
+  .talk h2 { font-size: clamp(48px, 7vw, 110px); max-width: 12ch; }
+  .talk .cta { display: inline-flex; gap: 10px; margin-top: 40px; font: 600 22px var(--f-head); border-bottom: 2px solid; padding-bottom: 4px; }
+  .talk .foot { display: flex; justify-content: space-between; align-items: end; margin-top: 140px; padding-top: 18px; border-top: 1px solid rgb(13 13 14 / 0.25); font-size: 14px; }
+  .talk .foot nav { display: flex; gap: 18px; }
+  .badge { width: 200px; text-align: center; }
+  .badge .bar { height: 10px; border: 1px solid var(--ink); margin: 4px 0; }
+
+  @media (max-width: 760px) {
+    .intro .grid, .extras, .steps { grid-template-columns: 1fr; }
+    .tile.half { grid-column: span 2; }
+    .hero-copy { flex-direction: column; align-items: start; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- One sheep, facing right. Wool is a cloud of circles; head and legs are ink. -->
+    <symbol id="sheep" viewBox="0 0 130 100">
+      <g fill="var(--ink)">
+        <rect x="34" y="62" width="7" height="26" rx="3.5" />
+        <rect x="48" y="64" width="7" height="25" rx="3.5" />
+        <rect x="76" y="64" width="7" height="25" rx="3.5" />
+        <rect x="90" y="62" width="7" height="26" rx="3.5" />
+      </g>
+      <g fill="var(--wool-shade)" transform="translate(0 4)">
+        <circle cx="38" cy="46" r="19" /><circle cx="58" cy="37" r="21" /><circle cx="80" cy="39" r="20" />
+        <circle cx="96" cy="50" r="15" /><circle cx="27" cy="57" r="14" /><circle cx="50" cy="59" r="17" />
+        <circle cx="74" cy="59" r="18" /><circle cx="93" cy="61" r="12" />
+      </g>
+      <g fill="var(--wool)">
+        <circle cx="38" cy="46" r="19" /><circle cx="58" cy="37" r="21" /><circle cx="80" cy="39" r="20" />
+        <circle cx="96" cy="50" r="15" /><circle cx="27" cy="57" r="14" /><circle cx="50" cy="59" r="17" />
+        <circle cx="74" cy="59" r="18" /><circle cx="93" cy="61" r="12" />
+      </g>
+      <g fill="var(--ink)">
+        <ellipse cx="111" cy="46" rx="11" ry="15" transform="rotate(-18 111 46)" />
+        <ellipse cx="101" cy="38" rx="8" ry="4" transform="rotate(-30 101 38)" />
+        <ellipse cx="121" cy="36" rx="7" ry="3.5" transform="rotate(20 121 36)" />
+      </g>
+      <circle cx="108" cy="31" r="7" fill="var(--wool)" />
+      <circle cx="115" cy="44" r="1.8" fill="var(--bg)" />
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <span class="logo">✕ herdunherd</span>
+  <nav><a href="#work">Services</a><a href="#work">Work</a><a href="#talk">Connect</a></nav>
+</header>
+
+<!-- 01 -->
+<section class="hero" aria-labelledby="h1">
+  <div class="stage">
+    <div class="note">Rough 01 · Full flock hero. Every sheep full size, none cropped. <b>Scroll</b>: one gets outlined and glows purple.</div>
+    <span class="scroll-hint mono">Scroll ↓</span>
+    <div class="flock" id="flock"></div>
+    <div class="hero-copy">
+      <h1 id="h1">A creative studio for a post-slop world.</h1>
+      <p class="aside" id="aside">Everyone makes the same thing now. <em>It takes a little to stand out from the world.</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- Intro, from PDF screen 2 -->
+<section class="intro dark" aria-labelledby="h-intro">
+  <div class="note">From PDF screen 2 · Kept as the bridge from the flock into the work</div>
+  <h2 id="h-intro">Everyone's posting the same thing. We make the other thing.</h2>
+  <div class="grid">
+    <p>Founded in 2023, herdunherd is a creative studio for brands that live on social. We keep a running read of what your category posts, then make the one thing nobody in your feed is making. Every week, in every format, plus the occasional film.</p>
+    <a class="reel" style="background-image:url(../public/herdunherd/work/hush-audio-silent-commute.jpg)" href="#work">
+      <span class="play mono"><span>▶ Watch the reel</span><span>01:12</span></span>
+    </a>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="work" id="work" aria-labelledby="h-work">
+  <div class="note">Rough 02 · The work, big. A few films and campaigns, shown large. Replaces the long project list.</div>
+  <div class="head" style="margin-top:40px">
+    <h2 id="h-work">The work.</h2>
+    <a class="mono" href="#">All work →</a>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="#"><div class="img" style="background-image:url(../public/herdunherd/work/halden-oat-milk-explained-badly.jpg)"></div>
+      <div class="cap"><h3>Halden Oat · Milk, Explained Badly</h3><span class="mono">Brand film</span></div></a>
+    <a class="tile half" href="#"><div class="img" style="background-image:url(../public/herdunherd/work/pell-running-last-place.jpg)"></div>
+      <div class="cap"><h3>Pell Running · Last Place</h3><span class="mono">Launch film</span></div></a>
+    <a class="tile half" href="#"><div class="img" style="background-image:url(../public/herdunherd/work/voltine-kettle-the-job.jpg)"></div>
+      <div class="cap"><h3>Voltine · The Job</h3><span class="mono">Product film</span></div></a>
+    <a class="tile" href="#"><div class="img" style="background-image:url(../public/herdunherd/work/koto-ramen-nine-second-menu.jpg)"></div>
+      <div class="cap"><h3>Koto Ramen · The 9-Second Menu</h3><span class="mono">Campaign</span></div></a>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="craft dark" aria-labelledby="h-craft">
+  <div class="note">Rough 03 · Craft + AI. How they make things: a real shoot, then AI. Copy is a draft.</div>
+  <h2 id="h-craft" style="margin-top:40px">Real craft, mixed with AI.</h2>
+  <p class="lede">Hybrid shoots: a real set, real people and a real crew, then AI and mixed media where they earn a place. Brand films and production that don't look like the slop.</p>
+  <div class="split" style="--img:url(../public/herdunherd/work/sora-cycling-commute-diaries.jpg); background-image:var(--img)">
+    <div class="ai"></div>
+    <div class="seam"></div>
+    <span class="lab l mono">Shot on set</span>
+    <span class="lab r mono">Finished with AI</span>
+  </div>
+  <div class="steps">
+    <div><span class="mono">01</span><h3>Shoot it for real</h3><p>Production with a crew, a set and people. The taste lives here.</p></div>
+    <div><span class="mono">02</span><h3>Mix the media</h3><p>AI, 3D, collage and type, layered on top of what we shot.</p></div>
+    <div><span class="mono">03</span><h3>Cut it like a film</h3><p>Brand films and campaigns that stand out in any feed.</p></div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="game" aria-labelledby="h-game">
+  <div class="note">Rough 04 · Herd the sheep. Flat 2D stand-in so you can feel it; the real one is three.js.</div>
+  <div class="head" style="margin-top:40px">
+    <h2 id="h-game">Herd the sheep.</h2>
+    <span class="mono">Move your pointer. Push them into the pen.</span>
+  </div>
+  <div class="field" id="field">
+    <div class="pen"><span class="mono">Pen</span></div>
+    <div class="hud mono"><span id="count">In the pen: 0 / 11</span><span>One of them won't go</span></div>
+  </div>
+  <h2 class="payoff">Part of the herd? <em>You never stand out.</em></h2>
+</section>
+
+<!-- From the PDF, placement open -->
+<section class="extras" aria-label="Latest and testimonials">
+  <div class="note" style="top:20px">From PDF screens 3 + 4 · Not in Sai's order. Keep here, move, or drop?</div>
+  <div style="margin-top:40px">
+    <h2>Fresh off the desk</h2>
+    <ul>
+      <li><span class="mono pink">Open position</span><span>Motion Designer</span></li>
+      <li><span class="mono pink">Open position</span><span>Social Producer</span></li>
+      <li><span class="mono">Notes</span><span>Why every oat milk ad looks the same</span></li>
+      <li><span class="mono">Studio</span><span>We built a computer (sort of)</span></li>
+      <li><span class="mono">New work</span><span>Fernway: The Decaf Detective</span></li>
+    </ul>
+  </div>
+  <div style="margin-top:40px">
+    <h2>What brands say.</h2>
+    <div class="quotes">
+      <div><p>"Real client words coming soon. We won't fake these."</p><span class="mono">Mara Lind · Head of Brand, Halden Oat</span></div>
+      <div><p>"Real client words coming soon."</p><span class="mono">Kenji Arai · Founder, Koto Ramen</span></div>
+      <div><p>"Real client words coming soon."</p><span class="mono">Priya Nair · Marketing Lead, Hush Audio</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="talk" id="talk" aria-labelledby="h-talk">
+  <div class="note" style="background:transparent">Rough 05 · Talk to us. Pink footer from PDF screen 4, paragraph and big wordmark removed.</div>
+  <h2 id="h-talk">A creative studio for a post-slop world.</h2>
+  <a class="cta" href="#">Talk to us →</a>
+  <div class="foot">
+    <nav><a href="#">Home</a><a href="#">Services</a><a href="#">Work</a><a href="#">Connect</a><a href="#">Privacy Policy</a></nav>
+    <div class="badge"><div>LABS</div><div class="bar"></div><div class="mono" style="font-size:10px">Built at ShopOS Labs</div></div>
+  </div>
+</section>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  const makeSheep = () => {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 130 100");
+    const use = document.createElementNS(NS, "use");
+    use.setAttribute("href", "#sheep");
+    svg.appendChild(use);
+    return svg;
+  };
+  // Seeded random, so the flock lands the same way on every load.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  /* 01: lay out a full flock. Fixed sheep size; as many as fit, none cut off by an edge. */
+  const flock = document.getElementById("flock");
+  let chosen = null;
+  function layFlock() {
+    flock.innerHTML = "";
+    seed = 7;
+    const W = flock.clientWidth, H = flock.clientHeight;
+    const S = Math.max(92, Math.min(150, W / 9));      // sheep width
+    const sh = S * (100 / 130);                          // sheep height
+    const gut = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gut")) || 24;
+    const stepX = S * 0.98, stepY = sh * 0.62;
+    const cols = Math.floor((W - 2 * gut - S * 0.5) / stepX);
+    const rows = Math.max(1, Math.floor((H - sh) / stepY) + 1);
+    const spareX = W - 2 * gut - (cols - 1) * stepX - S * 0.5 - S;
+    const all = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = gut + spareX / 2 + c * stepX + (r % 2 ? S * 0.5 : 0) + (rnd() - 0.5) * 10;
+        const y = r * stepY + (rnd() - 0.5) * 6;
+        const el = document.createElement("span");
+        el.className = "sheep";
+        el.style.cssText = `left:${Math.max(0, Math.min(W - S, x))}px;top:${Math.max(0, Math.min(H - sh, y))}px;width:${S}px;z-index:${r}`;
+        const s = makeSheep();
+        if (rnd() > 0.55) s.style.transform = "scaleX(-1)";
+        el.appendChild(s);
+        flock.appendChild(el);
+        all.push({ el, r, c });
+      }
+    }
+    // The one: middle-right, front half.
+    const target = all.find((s) => s.r === Math.floor(rows * 0.55) && s.c === Math.floor(cols * 0.62)) || all[Math.floor(all.length / 2)];
+    chosen = target.el;
+    chosen.style.zIndex = 99;
+    onScroll();
+  }
+
+  const hero = document.querySelector(".hero");
+  const aside = document.getElementById("aside");
+  function onScroll() {
+    if (!chosen) return;
+    const p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight)));
+    const outline = Math.min(1, p / 0.45);           // outline grows first
+    const glow = Math.min(1, Math.max(0, (p - 0.3) / 0.5)); // then the glow
+    const o = (outline * 3.2).toFixed(2), g = (glow * 26).toFixed(1), a = (glow * 0.85).toFixed(2);
+    const P = "rgb(146 84 255)";
+    chosen.style.filter = outline > 0
+      ? `drop-shadow(${o}px 0 0 ${P}) drop-shadow(-${o}px 0 0 ${P}) drop-shadow(0 ${o}px 0 ${P}) drop-shadow(0 -${o}px 0 ${P}) drop-shadow(0 0 ${g}px rgb(146 84 255 / ${a}))`
+      : "none";
+    flock.querySelectorAll(".sheep").forEach((s) => { if (s !== chosen) s.style.opacity = 1 - glow * 0.35; });
+    aside.classList.toggle("on", glow > 0.4);
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", layFlock);
+  document.fonts.ready.then(layFlock);
+  layFlock();
+
+  /* 04: a flat stand-in for the herding game. Sheep step away from the pointer; one wanders off the pen. */
+  const field = document.getElementById("field");
+  const countEl = document.getElementById("count");
+  const N = 12;
+  const sheep = [];
+  const pointer = { x: -999, y: -999 };
+  for (let i = 0; i < N; i++) {
+    const el = document.createElement("span");
+    el.className = "gs";
+    const s = makeSheep();
+    el.appendChild(s);
+    if (i === 0) el.style.filter = "drop-shadow(2px 0 0 rgb(146 84 255)) drop-shadow(-2px 0 0 rgb(146 84 255)) drop-shadow(0 2px 0 rgb(146 84 255)) drop-shadow(0 -2px 0 rgb(146 84 255)) drop-shadow(0 0 14px rgb(146 84 255 / .8))";
+    field.appendChild(el);
+    sheep.push({ el, svg: s, x: 80 + rnd() * 360, y: 80 + rnd() * 300, vx: 0, vy: 0, odd: i === 0 });
+  }
+  field.addEventListener("pointermove", (e) => { const b = field.getBoundingClientRect(); pointer.x = e.clientX - b.left; pointer.y = e.clientY - b.top; });
+  field.addEventListener("pointerleave", () => { pointer.x = pointer.y = -999; });
+
+  function tick() {
+    const W = field.clientWidth, H = field.clientHeight;
+    const pen = { x: W * 0.68, y: H * 0.12, w: W * 0.26, h: H * 0.46 };
+    let inPen = 0;
+    for (const s of sheep) {
+      const dx = s.x - pointer.x, dy = s.y - pointer.y, d = Math.hypot(dx, dy);
+      if (d < 140) { s.vx += (dx / d) * 0.9; s.vy += (dy / d) * 0.9; }
+      for (const o of sheep) { if (o === s) continue; const ox = s.x - o.x, oy = s.y - o.y, od = Math.hypot(ox, oy) || 1; if (od < 46) { s.vx += (ox / od) * 0.3; s.vy += (oy / od) * 0.3; } }
+      const inside = s.x > pen.x && s.x < pen.x + pen.w && s.y > pen.y && s.y < pen.y + pen.h;
+      if (s.odd && inside) { s.vx -= 0.6; } // the purple one walks back out
+      s.vx += (rnd() - 0.5) * 0.08; s.vy += (rnd() - 0.5) * 0.08;
+      s.vx *= 0.9; s.vy *= 0.9;
+      s.x = Math.max(30, Math.min(W - 30, s.x + s.vx));
+      s.y = Math.max(30, Math.min(H - 30, s.y + s.vy));
+      if (Math.abs(s.vx) > 0.2) s.svg.style.transform = s.vx < 0 ? "scaleX(-1)" : "";
+      s.el.style.left = s.x + "px"; s.el.style.top = s.y + "px";
+      if (inside && !s.odd) inPen++;
+    }
+    countEl.textContent = `In the pen: ${inPen} / ${N - 1}`;
+    requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+</body>
+</html>
