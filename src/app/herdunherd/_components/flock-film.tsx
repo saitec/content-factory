@@ -16,7 +16,7 @@ import { MASCOT_READY } from "./transition-mask";
  * of the story is in the sections after it.
  */
 
-/** Frames in each set, from public/herdunherd/home/film/{d,m}/NNN.jpg. d is 16:9, m a 9:16 centre cut. */
+/** Frames in each set, from public/herdunherd/home/film/{d,m}/NNN.webp. d is 16:9, m a 9:16 centre cut. */
 const FRAMES = 145;
 const BASE = "/herdunherd/home/film";
 
@@ -33,7 +33,7 @@ const BEATS: Beat[] = [
 ];
 
 /** Where the pink sheep's face sits in the last frame, as a share of the frame. We push in around it. */
-const FOCUS = { x: 0.5, y: 0.47 };
+const FOCUS = { x: 0.5, y: 0.42 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -67,7 +67,7 @@ export function FlockFilm() {
     const load = (i: number) =>
       new Promise<void>((resolve) => {
         const img = new window.Image();
-        img.src = `${BASE}/${set}/${pad(i)}.jpg`;
+        img.src = `${BASE}/${set}/${pad(i)}.webp`;
         img
           .decode()
           .then(() => {
