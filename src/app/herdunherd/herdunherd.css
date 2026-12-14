@@ -161,6 +161,8 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
   mix-blend-mode: difference;
 }
 .hu .site-header:has(.mobile-menu, .palette) { mix-blend-mode: normal; color: var(--ink); }
+.hu-over-film .hu .site-header { mix-blend-mode: normal; color: var(--ink); }
+.hu-over-film .hu .site-header > * { filter: drop-shadow(0 0 5px rgb(250 246 239 / 0.95)) drop-shadow(0 0 12px rgb(250 246 239 / 0.7)); }
 .hu .site-header > * { pointer-events: auto; }
 .hu .site-header .left { display: flex; gap: 14px; align-items: center; }
 /* The logo stays put on hover. */
@@ -309,12 +311,10 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 .hu .scene.is-deep .scene-deep { opacity: 1; }
 
 /* Cream haze behind the copy at the top. No boxes behind text. */
-.hu .veil-top { position: absolute; z-index: 1; inset: 0 0 auto 0; height: 56%; pointer-events: none; background: linear-gradient(to bottom, rgb(250 246 239 / 0.94), rgb(250 246 239 / 0.72) 48%, rgb(250 246 239 / 0)); }
 
 .hu .beat { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); pointer-events: none; text-align: center; }
 .hu .beat .mk { display: block; margin: 0; padding: 0.06em 0 0.14em; }
 .hu .beat .mk > * { display: block; }
-.hu .at-top { top: clamp(84px, 12svh, 132px); }
 /* Two lines, always: each is its own mask and never wraps. */
 .hu .hero-lines { margin: 0; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); line-height: 0.96; font-size: clamp(30px, 6vw, 96px); white-space: nowrap; }
 .hu .hero-lines .pink { font-style: normal; color: var(--pink-ink); }
@@ -323,7 +323,7 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
    is fully transparent, so its halo goes with it. */
 .hu .beat .mk { text-shadow: 0 0 18px rgb(250 246 239 / 0.95), 0 0 6px rgb(250 246 239 / 0.8); }
 
-/* The hero sits in the bottom-left corner, its subline at the right. A cream wash rises behind it
+/* All copy on the film sits in the bottom-left corner (the hero's subline at the right). A cream wash rises behind it
    while it shows, so it reads over the grass and the near sheep. */
 .hu .hero-corner { top: auto; bottom: clamp(64px, 11svh, 112px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; text-align: left; }
 .hu .hero-corner .sub { margin: 0 0 0.5em; text-align: right; white-space: nowrap; }

@@ -193,6 +193,13 @@ export function FlockFilm() {
       }
     });
     window.addEventListener("resize", resize);
+    // While the film is under the header, the header drops its difference blend (muddy over wool) for
+    // ink with a soft cream halo.
+    const under = new IntersectionObserver(
+      ([e]) => document.documentElement.classList.toggle("hu-over-film", e.isIntersecting),
+      { rootMargin: "0px 0px -94% 0px" },
+    );
+    under.observe(root);
 
     (async () => {
       resize();
@@ -220,6 +227,8 @@ export function FlockFilm() {
       disposed = true;
       cancelAnimationFrame(raf);
       io.disconnect();
+      under.disconnect();
+      document.documentElement.classList.remove("hu-over-film");
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);
       deep?.dispose();
@@ -239,7 +248,6 @@ export function FlockFilm() {
         />
         <canvas ref={canvas} className="scene-canvas" data-mascot aria-hidden="true" />
         <canvas ref={deepCanvas} className="scene-deep" aria-hidden="true" />
-        <div className="veil veil-top" aria-hidden="true" />
 
         <div className="beat hero-corner is-on" data-beat="hero">
           <h1 id="hu-hero" className="hero-lines" aria-label="A creative studio for a post-slop world.">
@@ -260,7 +268,7 @@ export function FlockFilm() {
           </p>
         </div>
 
-        <div className="beat at-top" data-beat="found">
+        <div className="beat hero-corner" data-beat="found">
           <h2 className="hero-lines" aria-label="There's always one. We make that one.">
             <span className="mk" aria-hidden="true">
               <span>There&apos;s always one.</span>
