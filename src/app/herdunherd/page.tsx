@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 import { FlockFilm } from "./_components/flock-film";
 import { AsciiServices } from "./_components/ascii-services";
+import { WorkHelix } from "./_components/work-helix";
 import { Chips, Lines, Rise } from "./_components/reveal";
 import { why } from "./_content/site";
 
-/** Find the one in the flock, then why it's the one, then what we make. The footer waits under it. */
+/** Find the one in the flock, then why it's the one, what we make and the work. The footer waits under it. */
 export default function HerdunherdHome() {
   return (
     <>
@@ -35,6 +36,8 @@ export default function HerdunherdHome() {
       </section>
 
       <AsciiServices />
+
+      <WorkHelix />
     </>
   );
 }

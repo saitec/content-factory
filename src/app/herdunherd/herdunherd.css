@@ -764,3 +764,16 @@ html[data-hu-body="instrument"] .hu, .hu [data-body="instrument"] { --f-body: va
   .hu .ds-type > div { grid-template-columns: 1fr; }
   .hu .ds-marks, .hu .ds-imgs { grid-template-columns: 1fr 1fr; }
 }
+
+/* Selected work: the featured projects in a dither helix (work-helix.tsx). The section pins while the
+   page scroll turns it; the heading and the link sit on the helix, nothing under it. */
+.hu .work-helix { position: relative; height: 320svh; background: var(--bg); --background: var(--bg); --foreground: var(--ink); }
+.hu .wh-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.hu .wh-helix { position: absolute; inset: 0; font-family: var(--f-head); }
+.hu .wh-helix canvas { font-family: var(--f-head); }
+.hu .wh-head { position: absolute; left: var(--gutter, clamp(20px, 4vw, 64px)); top: clamp(88px, 12svh, 132px); pointer-events: none; }
+.hu .wh-all { position: absolute; right: var(--gutter, clamp(20px, 4vw, 64px)); bottom: clamp(28px, 5svh, 56px); font-size: 13px; text-transform: uppercase; }
+.hu .wh-all:hover { color: var(--pink-ink); }
+@media (max-width: 760px) {
+  .hu .work-helix { height: 260svh; }
+}
