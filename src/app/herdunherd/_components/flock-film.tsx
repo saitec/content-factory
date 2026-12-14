@@ -241,7 +241,7 @@ export function FlockFilm() {
         <canvas ref={deepCanvas} className="scene-deep" aria-hidden="true" />
         <div className="veil veil-top" aria-hidden="true" />
 
-        <div className="beat at-top is-on" data-beat="hero">
+        <div className="beat hero-corner is-on" data-beat="hero">
           <h1 id="hu-hero" className="hero-lines" aria-label="A creative studio for a post-slop world.">
             <span className="mk" aria-hidden="true">
               <span>A creative studio</span>

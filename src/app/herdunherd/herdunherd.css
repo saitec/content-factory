@@ -299,7 +299,7 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 /* ---------- Home ---------- */
 
 /* The home page opens on a tall section with a sticky stage: flock-film.tsx plays the film with the
-   scroll and switches .is-on on the two lines of copy. The why and what-we-make sections follow it. */
+   scroll and switches .is-on on the two lines of copy. What we make and the work follow it. */
 .hu .scene { position: relative; height: 460svh; }
 .hu .scene-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); }
 .hu .scene-poster { object-fit: cover; object-position: 50% 47%; }
@@ -312,37 +312,39 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 .hu .veil-top { position: absolute; z-index: 1; inset: 0 0 auto 0; height: 56%; pointer-events: none; background: linear-gradient(to bottom, rgb(250 246 239 / 0.94), rgb(250 246 239 / 0.72) 48%, rgb(250 246 239 / 0)); }
 
 .hu .beat { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); pointer-events: none; text-align: center; }
-.hu .beat .mk { display: block; margin: 0; overflow: hidden; padding: 0.06em 0 0.14em; }
+.hu .beat .mk { display: block; margin: 0; padding: 0.06em 0 0.14em; }
 .hu .beat .mk > * { display: block; }
 .hu .at-top { top: clamp(84px, 12svh, 132px); }
 /* Two lines, always: each is its own mask and never wraps. */
 .hu .hero-lines { margin: 0; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); line-height: 0.96; font-size: clamp(30px, 6vw, 96px); white-space: nowrap; }
 .hu .hero-lines .pink { font-style: normal; color: var(--pink-ink); }
 .hu .beat .sub { margin-top: 12px; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; }
-/* Copy sits over a busy, bright flock: a soft cream halo keeps it readable without a box. Only on copy
-   that is showing: hidden lines wait just under their masks, and their glow would leak. */
-.hu .beat.is-on .mk { text-shadow: 0 0 18px rgb(250 246 239 / 0.95), 0 0 6px rgb(250 246 239 / 0.8); }
+/* Copy sits over a busy, bright flock: a soft cream halo keeps it readable without a box. Hidden copy
+   is fully transparent, so its halo goes with it. */
+.hu .beat .mk { text-shadow: 0 0 18px rgb(250 246 239 / 0.95), 0 0 6px rgb(250 246 239 / 0.8); }
+
+/* The hero sits in the bottom-left corner, its subline at the right. A cream wash rises behind it
+   while it shows, so it reads over the grass and the near sheep. */
+.hu .hero-corner { top: auto; bottom: clamp(64px, 11svh, 112px); display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; text-align: left; }
+.hu .hero-corner .sub { margin: 0 0 0.5em; text-align: right; white-space: nowrap; }
+.hu .hero-corner::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--gut)); right: calc(-1 * var(--gut)); bottom: calc(-1 * clamp(64px, 11svh, 112px)); height: 64svh; background: linear-gradient(to top, rgb(250 246 239 / 0.85), rgb(250 246 239 / 0.45) 45%, rgb(250 246 239 / 0)); opacity: 0; transition: opacity 0.8s ease; }
+.hu .hero-corner.is-on::before { opacity: 1; }
 .hu .at-foot { top: auto; bottom: clamp(16px, 3svh, 28px); }
-.hu .at-foot .cue { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: rgb(255 255 255 / 0.92); text-shadow: 0 1px 12px rgb(0 0 0 / 0.35); }
+.hu .at-foot .cue { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 
 @media (scripting: enabled) {
-  .hu .beat .mk > * { transform: translateY(105%); transition: transform 0.55s var(--rise); }
-  .hu .beat.is-on .mk > * { transform: none; transition: transform var(--rise-dur) var(--rise); }
-  .hu .beat.is-on .mk:nth-child(2) > *, .hu .beat.is-on .sub > * { transition-delay: 90ms; }
+  /* Copy on the film comes into focus line by line: out of a blur, settling up into place. It leaves
+     the same way, quicker. */
+  .hu .beat .mk > * { opacity: 0; filter: blur(14px); transform: translateY(0.2em) scale(1.015); transition: opacity 0.4s ease, filter 0.45s ease, transform 0.5s var(--rise); }
+  .hu .beat.is-on .mk > * { opacity: 1; filter: blur(0); transform: none; transition: opacity 0.9s ease, filter 1.1s var(--rise), transform 1.2s var(--rise); }
+  .hu .beat.is-on .mk:nth-child(2) > * { transition-delay: 120ms; }
+  .hu .beat.is-on .sub > * { transition-delay: 260ms; }
 }
 
 /* Why it's the one, then what we make. Numbered rows, one per line. */
-.hu .why, .hu .offer { padding: clamp(96px, 12vw, 168px) var(--gut); }
+.hu .offer { padding: clamp(96px, 12vw, 168px) var(--gut); }
 .hu .offer { background: var(--ink); color: var(--soft); --line: rgb(241 237 231 / 0.18); --muted: rgb(241 237 231 / 0.6); }
 .hu .kicker { margin: 0 0 18px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-.hu .why-lede { max-width: 34em; margin-top: clamp(28px, 3vw, 44px); }
-.hu .why-list { list-style: none; margin: clamp(48px, 6vw, 88px) 0 0; padding: 0; }
-.hu .why-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--line); }
-.hu .why-list li:last-child { border-bottom: 1px solid var(--line); }
-.hu .why-list .mono { font-size: 12px; color: var(--muted); }
-.hu .why-list h3 { margin: 0; font-family: var(--f-head); font-weight: var(--head-wght); letter-spacing: var(--head-track); font-size: clamp(26px, 2.8vw, 44px); line-height: 1; transition: color 0.25s; }
-.hu .why-list p { margin: 0; font-size: 16px; max-width: 34em; color: var(--muted); }
-.hu .why-list li:hover h3 { color: var(--pink-ink); }
 
 /* What we make, as terminal lines. Pointing at one brings its picture up beside the pointer, surfacing
    from ASCII (ascii-services.tsx). On touch screens each line carries its picture. */
@@ -376,9 +378,9 @@ html[data-hu-look="bw"] .hu > * { filter: grayscale(1); }
 @media (max-width: 760px) {
   .hu .scene { height: 400svh; }
   .hu .hero-lines { font-size: clamp(26px, 8.4vw, 40px); }
-  .hu .why-list li { grid-template-columns: 40px 1fr; }
-  .hu .why-list p { grid-column: 2; }
-  .hu .al-d { margin-left: 0; }
+  .hu .hero-corner { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .hu .hero-corner .sub { text-align: left; margin: 0; white-space: normal; }
+      .hu .al-d { margin-left: 0; }
 }
 
 /* ---------- Connect ---------- */
