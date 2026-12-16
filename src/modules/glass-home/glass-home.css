@@ -260,6 +260,116 @@
   color: rgb(255 255 255 / 0.82);
 }
 
+/* ── How we accelerate them: three pillars on the dark room ──────────────── */
+
+.gh-pillars {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: var(--gh-pillars);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Only while it is up: nothing painted or read out under the cards or the white. */
+.gh-track[data-pillars='up'] .gh-pillars {
+  visibility: visible;
+}
+
+.gh-pillar {
+  /* How far this pillar is from the one up: 0 on it, 1 a screen either side. */
+  --d: max(var(--gh-pillar) - var(--i), var(--i) - var(--gh-pillar));
+  --o: clamp(0, 1 - var(--d) * 1.6, 1);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+  padding: 96px var(--gh-pad) 64px;
+  opacity: var(--o);
+}
+
+.gh-pillar-text {
+  max-width: 30rem;
+  /* Coming up from below as the one before goes up and out. */
+  transform: translateY(calc((var(--i) - var(--gh-pillar)) * 72px));
+}
+
+.gh-pillar-count {
+  margin: 0 0 28px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.56;
+}
+
+.gh-h.gh-pillar-title[class] {
+  font-size: calc(clamp(36px, 3.6vw, 58px) * var(--gh-display-scale, 1));
+  line-height: 1;
+  color: #fff;
+}
+
+.gh-pillar-body {
+  margin: 22px 0 0;
+  max-width: 40ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  opacity: 0.88;
+}
+
+.gh-pillar-screen {
+  margin: 0;
+  overflow: hidden;
+  border-radius: clamp(10px, 0.9vw, 16px);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #141414;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+  transform: translateY(calc((var(--i) - var(--gh-pillar)) * 120px));
+}
+
+.gh-pillar-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 200px);
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (max-width: 767px) {
+  .gh-pillar {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 28px;
+    padding: 88px var(--gh-pad) 40px;
+  }
+
+  .gh-pillar-count {
+    margin-bottom: 18px;
+  }
+
+  .gh-h.gh-pillar-title[class] {
+    font-size: 34px;
+  }
+
+  .gh-pillar-body {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .gh-pillar-screen img {
+    max-height: 48svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh-pillar-text,
+  .gh-pillar-screen {
+    transform: none;
+  }
+}
+
 /* ── The white sheet ─────────────────────────────────────────────────────── */
 .gh-sheet {
   position: absolute;

@@ -111,6 +111,39 @@
       "logoAspect": 2.25
     }
   ],
+  "pillars": {
+    "label": "How we accelerate them",
+    "items": [
+      {
+        "id": "in-house",
+        "title": "Built in-house.",
+        "body": "We build the tools our agencies work in: a Warehouse that remembers every brand, and Sloosh, every image and video model in one place.",
+        "screen": "/images/glass-home/product/warehouse-home.webp",
+        "phone": "/images/glass-home/product/warehouse-home-phone.webp",
+        "size": [1800, 1125],
+        "phoneSize": [1091, 1100],
+        "alt": "The Warehouse for Olio Pizza: its folders on shelves, Brand kit, Media, Ads, Moodboards, Reviews and competitors, Rules and Toolkit"
+      },
+      {
+        "id": "together",
+        "title": "Built together.",
+        "body": "Our engineers work inside each agency, building around how their best people already work. Brands brief, review and approve in one place.",
+        "screen": "/images/glass-home/product/studio-home.webp",
+        "phone": "/images/glass-home/product/studio-home-phone.webp",
+        "size": [1800, 1125],
+        "phoneSize": [1100, 790],
+        "alt": "The Studio dashboard a brand works in: what they need, and the plans, statics and reels waiting for their review"
+      },
+      {
+        "id": "where-you-work",
+        "title": "Works where you work.",
+        "body": "The Warehouse plugs into Claude, ChatGPT, Cursor and Codex, so every tool you use knows the brand.",
+        "screen": "/images/glass-home/product/connect.webp",
+        "size": [1786, 1116],
+        "alt": "Connecting the Warehouse to Claude: a connector link and the brand’s Warehouse ID, with tabs for ChatGPT, Claude Code, Cursor and Codex"
+      }
+    ]
+  },
   "cursor": {
     "visit": "Visit",
     "soon": "Soon"

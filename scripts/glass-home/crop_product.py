@@ -18,7 +18,7 @@ CROPS = {
     "warehouse-home-phone": ("warehouse-home", (0.19, 0.0, 0.81, 1.0), 1100),
     "studio-home": ("studio-home", (0, 0, 1, 1), 1800),
     "studio-home-phone": ("studio-home", (0.15, 0.05, 0.89, 0.9), 1100),
-    "connect": ("connect", (0.26, 0.19, 0.74, 0.81), 1400),
+    "connect": ("connect", (0.19, 0.19, 0.81, 0.81), 1800),
     # The story: one each side of the text.
     "warehouse-folder": ("warehouse-folder", (0.0, 0.0, 0.66, 0.79), 1300),
     "warehouse-search": ("warehouse-search", (0.205, 0.095, 0.785, 0.69), 1300),
