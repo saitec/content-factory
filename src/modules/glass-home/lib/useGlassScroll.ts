@@ -110,6 +110,8 @@ export function useGlassScroll(
       set('--gh-hero', st.hero);
       set('--gh-cue', st.cue);
       set('--gh-cards', st.cards);
+      set('--gh-pillars', st.pillars);
+      set('--gh-pillar', st.pillar);
       set('--gh-white', st.white);
       setActive(Math.min(cards - 1, Math.max(0, Math.round(st.index))));
       setSheetUp(st.white > 0.72);
