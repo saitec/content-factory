@@ -2,10 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { brand, inviteHref } from "../_brand";
+import { createLights } from "./lights";
 
 /**
- * The top of the page: the elephant film played by the scroll, with hape-style light streaks and glowing
- * specks drifting round it in 3D, and three blocks of copy that take turns at the sides.
+ * The top of the page: the elephant film played by the scroll, with light tubes and bokeh round it in 3D
+ * (lights.ts, moving with the film's camera), and three blocks of copy that take turns at the sides.
  *
  * The film is cut into still frames (public/unherd/film/{d,m}/NNN.webp; d is 16:9, m a 9:16 centre cut).
  * The scroll draws them on a canvas, blending neighbours so it stays smooth however fast you scroll.
@@ -24,22 +25,6 @@ const BEATS = [
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const pad = (n: number) => String(n + 1).padStart(3, "0");
 
-/** A streak of light: a bar in 3D around the elephant, and a speck: a glowing dot. */
-type Streak = { x: number; y: number; z: number; len: number; tilt: number; spin: number; w: number };
-type Speck = { x: number; y: number; z: number; r: number; tw: number };
-
-function makeLights(seed = 7) {
-  let s = seed;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  const streaks: Streak[] = Array.from({ length: 7 }, (_, i) => {
-    const a = (i / 7) * Math.PI * 2 + rnd() * 0.6;
-    const r = 2.3 + rnd() * 1.3;
-    return { x: Math.cos(a) * r, y: -1 + rnd() * 2, z: Math.sin(a) * r, len: 0.5 + rnd() * 0.9, tilt: -1.2 + rnd() * 2.4, spin: (rnd() - 0.5) * 0.6, w: 3 + rnd() * 5 };
-  });
-  const specks: Speck[] = Array.from({ length: 90 }, () => ({ x: (rnd() - 0.5) * 9, y: (rnd() - 0.5) * 5, z: (rnd() - 0.5) * 9, r: 0.6 + rnd() * 1.8, tw: rnd() * 6.28 }));
-  return { streaks, specks };
-}
-
 export function Stage() {
   const root = useRef<HTMLElement>(null);
   const film = useRef<HTMLCanvasElement>(null);
@@ -50,8 +35,7 @@ export function Stage() {
     const cv = film.current;
     const lc = light.current;
     const ctx = cv?.getContext("2d", { alpha: false });
-    const lx = lc?.getContext("2d");
-    if (!el || !cv || !lc || !ctx || !lx) return;
+    if (!el || !cv || !lc || !ctx) return;
 
     let disposed = false;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -101,12 +85,10 @@ export function Stage() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       W = cv.clientWidth;
       H = cv.clientHeight;
-      for (const c of [cv, lc]) {
-        c.width = Math.round(W * dpr);
-        c.height = Math.round(H * dpr);
-      }
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      lx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lights.resize(W, H, dpr);
       ctx.imageSmoothingQuality = "high";
     };
 
@@ -119,64 +101,16 @@ export function Stage() {
       ctx.globalAlpha = 1;
     };
 
-    const { streaks, specks } = makeLights();
+    const lights = createLights(lc, still);
 
-    /** Draw the lights for a camera turned `yaw` round the elephant, at time t (seconds). */
-    const drawLights = (yaw: number, t: number, lit: number) => {
-      lx.clearRect(0, 0, W, H);
-      const f = Math.min(W, H) * 0.9;
-      const cx = W / 2;
-      const cy = H * 0.48;
-      const cos = Math.cos(yaw);
-      const sin = Math.sin(yaw);
-      const project = (x: number, y: number, z: number) => {
-        const rx = x * cos - z * sin;
-        const rz = x * sin + z * cos + 4.2;
-        if (rz < 0.3) return null;
-        return { x: cx + (rx * f) / rz, y: cy + (y * f) / rz, k: f / rz };
-      };
-
-      lx.globalCompositeOperation = "lighter";
-      for (const p of specks) {
-        const q = project(p.x, p.y + Math.sin(t * 0.3 + p.tw) * 0.08, p.z);
-        if (!q) continue;
-        const a = (0.25 + 0.35 * Math.sin(t * 1.3 + p.tw) ** 2) * (0.35 + 0.65 * lit);
-        const r = p.r * q.k * 0.006 + 0.4;
-        const g = lx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 4);
-        g.addColorStop(0, `rgba(255,214,200,${a})`);
-        g.addColorStop(1, "rgba(255,120,100,0)");
-        lx.fillStyle = g;
-        lx.beginPath();
-        lx.arc(q.x, q.y, r * 4, 0, 6.283);
-        lx.fill();
-      }
-
-      for (const s of streaks) {
-        const tilt = s.tilt + (still ? 0 : t * s.spin * 0.15);
-        const dx = Math.cos(tilt) * s.len * 0.5;
-        const dy = Math.sin(tilt) * s.len * 0.5;
-        const bob = still ? 0 : Math.sin(t * 0.4 + s.x) * 0.06;
-        const a = project(s.x - dx, s.y - dy + bob, s.z);
-        const b = project(s.x + dx, s.y + dy + bob, s.z);
-        if (!a || !b) continue;
-        // Keep the middle clear: streaks fade out as they cross the column the elephant stands in.
-        const mid = Math.abs((a.x + b.x) / 2 - cx) / W;
-        const keep = clamp((mid - 0.12) / 0.12);
-        if (keep <= 0) continue;
-        const w = s.w * ((a.k + b.k) / 2) * 0.003;
-        lx.lineCap = "round";
-        lx.shadowColor = "rgba(255,150,140,0.9)";
-        lx.shadowBlur = w * 6;
-        lx.strokeStyle = `rgba(255,235,230,${(0.5 + 0.45 * lit) * keep})`;
-        lx.lineWidth = w;
-        lx.beginPath();
-        lx.moveTo(a.x, a.y);
-        lx.lineTo(b.x, b.y);
-        lx.stroke();
-        lx.shadowBlur = 0;
-      }
-      lx.globalCompositeOperation = "source-over";
+    // The lights lean a touch toward the pointer, so the space feels deep.
+    const look: [number, number] = [0, 0];
+    const aim: [number, number] = [0, 0];
+    const onPointer = (e: PointerEvent) => {
+      aim[0] = (e.clientX / window.innerWidth) * 2 - 1;
+      aim[1] = (e.clientY / window.innerHeight) * 2 - 1;
     };
+    if (!still) window.addEventListener("pointermove", onPointer, { passive: true });
 
     let cur = progress();
     let raf = 0;
@@ -206,7 +140,10 @@ export function Stage() {
 
       const lit = clamp(p / 0.3);
       el.style.setProperty("--lit", lit.toFixed(3));
-      drawLights(-0.9 + p * 1.8, (performance.now() - t0) / 1000, lit);
+      const k = 1 - Math.exp(-dt * 4);
+      look[0] += (aim[0] - look[0]) * k;
+      look[1] += (aim[1] - look[1]) * k;
+      lights.draw(clamp(p / 0.9), (now - t0) / 1000, lit, look);
       for (const b of beats) b.el?.classList.toggle("is-on", p >= b.from && p < b.to);
     };
 
@@ -221,6 +158,7 @@ export function Stage() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      window.removeEventListener("pointermove", onPointer);
     };
   }, []);
 
