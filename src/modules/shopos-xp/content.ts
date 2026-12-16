@@ -120,11 +120,11 @@ export const studios: Studio[] = [
  */
 const FOCUS: Record<string, { main: [number, number]; detail: [number, number]; paint: [number, number] }> = {
   herdunherd: { main: [0.5, 0.52], detail: [0.2, 0.62], paint: [0.4, 0.66] },
-  'content-factory': { main: [0.5, 0.5], detail: [0.8, 0.4], paint: [0.62, 0.3] },
+  'content-factory': { main: [0.5, 0.5], detail: [0.8, 0.4], paint: [0.3, 0.55] },
   crafeed: { main: [0.5, 0.5], detail: [0.25, 0.35], paint: [0.3, 0.5] },
   '4lunches': { main: [0.5, 0.5], detail: [0.78, 0.6], paint: [0.4, 0.36] },
   ktlg: { main: [0.5, 0.5], detail: [0.22, 0.55], paint: [0.62, 0.6] },
-  sloosh: { main: [0.48, 0.5], detail: [0.8, 0.5], paint: [0.7, 0.42] },
+  sloosh: { main: [0.48, 0.5], detail: [0.8, 0.5], paint: [0.45, 0.68] },
 };
 
 const SCENE_X0 = 3.2;

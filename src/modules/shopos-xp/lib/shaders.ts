@@ -39,8 +39,8 @@ void main() {
   // While it unfolds the sheet is still bowed, like wet paper.
   float k = 1.0 - uCurve;
   float cx = (uv.x - 0.5) * 2.0;
-  p.z -= k * 0.22 * uSize.x * cx * cx;
-  p.z += k * 0.12 * uSize.y * (1.0 - uv.y) * (1.0 - uv.y);
+  p.z -= k * 0.1 * uSize.x * cx * cx;
+  p.z += k * 0.06 * uSize.y * (1.0 - uv.y) * (1.0 - uv.y);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vDepth = -mv.z;
   gl_Position = projectionMatrix * mv;
@@ -57,7 +57,7 @@ uniform vec2 uRes;       // drawing buffer size, for the wet map
 uniform float uAspect;   // sheet width / height
 uniform float uShape;    // 0 sheet, 1 blob
 uniform float uSeed;
-uniform float uReveal;   // 0 → 15
+uniform float uReveal;   // seconds since it appeared, 0 → 6
 uniform float uAlpha;
 uniform float uReal;     // 0 painted → 1 the picture underneath
 uniform float uHoverFx;
@@ -101,10 +101,12 @@ float shapeMask(vec2 uv) {
   return smoothstep(0.04, -0.01, d);
 }
 
-float cover(float l, float n, float w) { return smoothstep(n, n + w, l * (1.0 + w)); }
-float rim(float l, float n, float w) {
-  float x = l * (1.0 + w);
-  return smoothstep(n, n + w, x) * (1.0 - smoothstep(n + w, n + w * 3.5, x));
+// The order in which the sheet takes paint: from the middle outward, along a slow, uneven front.
+float paintOrder(vec2 uv, vec2 a) {
+  float r = length((uv - 0.5) * a) / length(a * 0.5);
+  float n1 = nfbm(uv * a * 1.6 + uSeed * 5.0);
+  float n2 = nfbm(uv * a * 5.0 + uSeed * 9.0);
+  return r * 0.6 + n1 * 0.3 + n2 * 0.1;
 }
 
 void main() {
@@ -113,39 +115,33 @@ void main() {
   float mask = shapeMask(uv);
   if (mask < 0.003) discard;
 
-  float n1 = nfbm(uv * a * 2.2 + uSeed * 5.0);
   float n2 = nfbm(uv * a * 5.0 + uSeed * 9.0);
-  float n3 = nfbm(uv * a * 11.0 + uSeed * 13.0);
+  float order = paintOrder(uv, a);
+  float t = clamp(uReveal / 5.5, 0.0, 1.0);
 
   vec2 suv = gl_FragCoord.xy / uRes;
   float wet = clamp(texture2D(uWet, suv).r, 0.0, 1.0) * uHoverFx;
 
-  float w = 0.09;
-  float l1 = clamp(uReveal / 3.0, 0.0, 1.0);
-  float l2 = clamp((uReveal - 0.8) / 4.5, 0.0, 1.0);
-  float l3 = clamp((uReveal - 2.0) / 7.0, 0.0, 1.0);
-  float c1 = cover(l1, n1, w);
-  float c2 = cover(l2, n2, w);
-  float c3 = max(cover(l3, n3, w), smoothstep(0.12, 0.5, wet) * c1);
+  // One soft wash spreading out; the paper under a cut-out runs a little ahead of the paint.
+  float cov = smoothstep(0.0, 0.32, t * 1.35 - order);
+  float sheet = smoothstep(0.0, 0.22, t * 1.8 - order);
+  cov = max(cov, smoothstep(0.12, 0.5, wet) * sheet);
 
-  vec3 pig = watercolour(uv);
-  vec3 col = PAPER;
-  col = mix(col, mix(PAPER, pig, 0.35), c1);
-  col = mix(col, mix(PAPER, pig, 0.75), c2);
-  col = mix(col, pig, c3);
-  col *= 1.0 - 0.16 * rim(l1, n1, w) - 0.12 * rim(l2, n2, w) - 0.08 * rim(l3, n3, w);
+  vec3 col = mix(PAPER, watercolour(uv), cov);
+  // A faint tide line where the wash is still spreading.
+  col *= 1.0 - 0.05 * cov * (1.0 - cov) * 4.0;
 
   // Wet trail: pigment pools and deepens, darker at the edge of the wet patch.
-  col = mix(col, col * col * 0.92, wet * 0.8 * c1);
+  col = mix(col, col * col * 0.92, wet * 0.8 * sheet);
   float wetEdge = smoothstep(0.04, 0.2, wet) * (1.0 - smoothstep(0.2, 0.55, wet));
-  col *= 1.0 - 0.14 * wetEdge * c1;
+  col *= 1.0 - 0.14 * wetEdge * sheet;
 
   // Held: the picture underneath comes through in a watery dissolve.
   // The noise dips below zero in places, so gate on uReal itself or the poster leaks through at rest.
   float real = uReal > 0.001 ? smoothstep(n2 - 0.08, n2, uReal * 1.12) : 0.0;
   col = mix(col, picture(uv), real);
 
-  float paint = uShape < 0.5 ? 1.0 : max(c1, real);
+  float paint = uShape < 0.5 ? 1.0 : max(sheet, real);
   float alpha = mask * paint * uAlpha;
 
   float far = smoothstep(16.0, 30.0, vDepth);
@@ -186,9 +182,9 @@ void main() {
   float n2 = fbm(vUv * a * 9.0 + uSeed * 2.0);
   float e = length(p * vec2(1.0, 1.15));
   float grass = smoothstep(0.05, -0.05, e - 0.78 + (n1 - 0.47) * 0.9 + (n2 - 0.47) * 0.25);
-  float grow = clamp(uReveal / 4.0, 0.0, 1.0);
-  float n3 = nfbm(vUv * a * 3.0 + uSeed * 7.0);
-  grass *= smoothstep(n3, n3 + 0.1, grow * 1.1);
+  float grow = clamp(uReveal / 3.5, 0.0, 1.0);
+  float n3 = nfbm(vUv * a * 2.0 + uSeed * 7.0);
+  grass *= smoothstep(0.0, 0.3, grow * 1.35 - (e * 0.65 + n3 * 0.35));
 
   vec3 green = mix(vec3(0.62, 0.70, 0.47), vec3(0.545, 0.631, 0.404), n2);
   green = mix(green, vec3(0.8, 0.83, 0.72), smoothstep(0.5, 1.0, e));

@@ -8,18 +8,21 @@ import { cameraAt, isShown } from './xp';
 const BG = new THREE.Vector3(0xe7 / 255, 0xe7 / 255, 0xe2 / 255);
 
 const quartOut = (x: number) => 1 - Math.pow(1 - x, 4);
-const backOut = (x: number) => {
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-};
+const cubicOut = (x: number) => 1 - Math.pow(1 - x, 3);
+const smooth = (x: number) => x * x * (3 - 2 * x);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-/** Reference timings: alpha in at once, unbow over 10 s (quart.out), stand up over 7 s (back.out), paint over 15 s; fade out in 0.5 s. */
-const T_CURVE = 10;
-const T_RISE = 7;
-const T_PAINT = 15;
-const T_HIDE = 0.5;
+/**
+ * A sheet fades in already nearly upright and settles back without overshoot, unbows,
+ * and paints in from the middle; it fades out gently. (The reference lays the paper flat
+ * and springs it up; seen on its own that read as a white crescent flying in.)
+ */
+const T_FADE = 0.9;
+const T_CURVE = 3;
+const T_RISE = 2.4;
+const TILT = 0.45;
+const T_PAINT = 6;
+const T_HIDE = 0.9;
 
 interface Node {
   paper: Paper;
@@ -379,10 +382,10 @@ export class XpEngine {
       return;
     }
     const e = this.opts.reducedMotion ? T_PAINT : now - n.shownAt;
-    let alpha = 1;
+    let alpha = smooth(clamp01(e / T_FADE));
     if (n.hideAt !== null) {
-      alpha = clamp01(1 - (now - n.hideAt) / T_HIDE);
-      if (alpha <= 0) {
+      alpha = Math.min(alpha, smooth(clamp01(1 - (now - n.hideAt) / T_HIDE)));
+      if (now - n.hideAt >= T_HIDE) {
         n.shownAt = null;
         n.hideAt = null;
         n.pivot.visible = false;
@@ -390,8 +393,7 @@ export class XpEngine {
         return;
       }
     }
-    const rise = backOut(clamp01(e / T_RISE));
-    n.pivot.rotation.x = -(Math.PI / 2) * (1 - rise);
+    n.pivot.rotation.x = -TILT * (1 - cubicOut(clamp01(e / T_RISE)));
     n.reveal = Math.min(T_PAINT, e);
     n.alpha = alpha;
     const u = n.mat.uniforms;
@@ -413,8 +415,8 @@ export class XpEngine {
     if (f.openAt === null) return;
     let alpha = 1;
     if (f.closeAt !== null) {
-      alpha = clamp01(1 - (now - f.closeAt) / T_HIDE);
-      if (alpha <= 0) {
+      alpha = smooth(clamp01(1 - (now - f.closeAt) / T_HIDE));
+      if (now - f.closeAt >= T_HIDE) {
         f.openAt = null;
         f.closeAt = null;
         f.mesh.visible = false;
@@ -423,7 +425,7 @@ export class XpEngine {
     }
     const u = f.mat.uniforms;
     u.uAlpha.value = alpha;
-    u.uReveal.value = this.opts.reducedMotion ? T_PAINT : Math.min(T_PAINT, (now - f.openAt) * 1.6);
+    u.uReveal.value = this.opts.reducedMotion ? T_PAINT : Math.min(T_PAINT, (now - f.openAt) * 1.5);
     u.uWet.value = this.wet[0].texture;
     u.uReal.value = this.hoverId === '__full' ? this.real : 0;
   }
