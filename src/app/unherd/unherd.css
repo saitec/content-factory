@@ -185,7 +185,8 @@ html.un-menu .un .top-logo { color: var(--menu-fg); }
 .un .beat > * { opacity: 0; transform: translateY(28px); filter: blur(10px); transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.6s; }
 .un .beat.is-on > * { opacity: 1; transform: none; filter: none; }
 .un .beat.is-on > :nth-child(2) { transition-delay: 0.1s; }
-.un .beat .cap { color: var(--fg); opacity: 0.82; }
+/* Colour, never opacity: opacity here would override the rule that hides a beat that is off. */
+.un .beat .cap { color: rgb(251 241 238 / 0.84); }
 .un .beat.is-on > :nth-child(3) { transition-delay: 0.2s; }
 .un .beat:not(.is-on) { pointer-events: none; }
 .un .beat .btn { text-shadow: none; }

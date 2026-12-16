@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { brand } from "../_brand";
-import { createFilm, WORLDS, type Shot } from "./film";
+import { createFilm, sizeOf, type Layer } from "./film";
 import { createLights } from "./lights";
 
 /**
- * The top of the page: the elephant film, which turns to face you on its own when the page appears and is then
- * played on by the scroll, with light tubes and bokeh round it in 3D (lights.ts, moving with the film's
- * camera), and four blocks of copy that take turns at the sides.
+ * The top of the page. The elephant turns to face you on its own when the page appears, then keeps walking
+ * toward you for as long as you stay: a looping video. The scroll moves only the camera, pulling back from
+ * his face to the full figure and sliding him aside for the copy. Light tubes and bokeh hang round him in
+ * 3D (lights.ts, moving with the same camera), and four blocks of copy take turns at the sides.
  *
- * The film is cut into still frames (public/unherd/film/{d,m}/NNN.webp; d is 16:9, m a 9:16 centre cut).
+ * The opening turn is still frames (public/unherd/film/{d,m}/NNN.webp; d is 16:9, m a 9:16 centre cut).
+ * The walk is public/unherd/film/walk.mp4, a tall 9:16 video, so a close crop of it stays sharp. If the
+ * video can't play (or motion is reduced), the still frames carry on to the full figure, moved by the scroll.
  * Loading progress goes out as a "unherd:progress" event for the loader.
  */
 export const FRAMES = 145;
@@ -34,6 +37,19 @@ const BEATS = [
  */
 const INTRO_AT = 112 / 144;
 const INTRO_S = 4.2;
+/** The last frame of the opening turn, where the walk takes over, and how long the dissolve between them is. */
+const INTRO_FRAME = Math.round(INTRO_AT * (FRAMES - 1));
+const DISSOLVE_S = 0.7;
+
+/**
+ * The walk, and what lines it up with the opening turn: his sunglasses. at is their centre in the video
+ * (as a share of its width and height), wide their width as a share of the video's height.
+ * GLASSES is the same pair of sunglasses in the turn's last frame, in that frame's pixels, per frame set.
+ */
+const WALK = { src: `${BASE}/walk.mp4`, at: [0.3823, 0.1438], wide: 315 / 3060 };
+const GLASSES = { d: { x: 748, y: 245, w: 175 }, m: { x: 241, y: 294, w: 210 } };
+/** How much the turn's frames are enlarged over filling the screen once he faces you. */
+const FACING_ZOOM = 1.08;
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -64,7 +80,7 @@ export function Stage() {
 
     // The film frames, loaded coarse to fine so any scroll position soon has something close by.
     const set = window.matchMedia("(max-aspect-ratio: 4/5)").matches ? "m" : "d";
-    const shots: (Shot | null)[] = Array(FRAMES).fill(null);
+    const shots: (HTMLImageElement | null)[] = Array(FRAMES).fill(null);
     let loaded = 0;
     const tell = () => window.dispatchEvent(new CustomEvent("unherd:progress", { detail: loaded / FRAMES }));
     const fetchImage = (src: string) => {
@@ -75,7 +91,7 @@ export function Stage() {
     const load = (i: number) =>
       fetchImage(`${BASE}/${set}/${pad(i)}.webp`)
         .then((img) => {
-          if (!disposed) shots[i] = { img, matte: null };
+          if (!disposed) shots[i] = img;
         })
         .catch(() => null)
         .finally(() => {
@@ -106,6 +122,18 @@ export function Stage() {
 
     // Nothing follows the pointer: only the scroll moves the camera.
     const look: [number, number] = [0, 0];
+
+    // The walk plays on its own clock from the start, so it is already moving when it takes over.
+    const walk = document.createElement("video");
+    walk.muted = true;
+    walk.loop = true;
+    walk.playsInline = true;
+    walk.preload = "auto";
+    walk.src = WALK.src;
+    const play = () => void walk.play().catch(() => null);
+    if (!still) play();
+    /** How far the walk has taken over from the still frames, 0 to 1. */
+    let mix = 0;
 
     let cur = progress();
     // The opening move waits for the loader to leave, then runs on the clock.
@@ -138,31 +166,63 @@ export function Stage() {
       side += ((beat && intro > 0.6 && W > 760 ? beat.side : 0) - side) * (still ? 1 : 1 - Math.exp(-dt * 2.2));
       el.style.setProperty("--side", side.toFixed(3));
 
-      const at = filmT * (FRAMES - 1);
-      const i = Math.floor(at);
-      const lo = near(i, -1);
-      const hi = near(Math.min(FRAMES - 1, i + 1), 1);
-      const a = shots[lo >= 0 ? lo : hi];
-      const b = lo >= 0 && hi >= 0 && hi !== lo ? shots[hi] : null;
-      if (a) {
-        const s = Math.max(W / a.img.naturalWidth, H / a.img.naturalHeight) * zoom;
-        const w = a.img.naturalWidth * s;
-        const h = a.img.naturalHeight * s;
-        const x = (W - w) / 2 - side * W * 0.19;
-        const y = (H - h) * 0.3;
-        film.draw(a, b, clamp((at - lo) / Math.max(1, hi - lo)), [x, y, w, h], WORLDS.red);
+      const slide = side * W * 0.19;
+      const walking = !still && intro >= 1 && walk.readyState >= 2 && !walk.paused;
+      mix = clamp(mix + ((walking ? 1 : -1) * dt) / DISSOLVE_S);
+      const layers: Layer[] = [];
+
+      // The walk. Close up it sits exactly where the turn's last frame left him (sunglasses on sunglasses);
+      // the scroll then pulls the camera back until the whole figure fills the height of the screen.
+      const facing = shots[INTRO_FRAME];
+      if (mix > 0 && facing) {
+        const [vw, vh] = sizeOf(walk);
+        const G = GLASSES[set];
+        const fs = Math.max(W / facing.naturalWidth, H / facing.naturalHeight) * FACING_ZOOM;
+        const gx = (W - facing.naturalWidth * fs) / 2 + G.x * fs;
+        const gy = (H - facing.naturalHeight * fs) * 0.3 + G.y * fs;
+        const pull = clamp(p / 0.86);
+        const hClose = (G.w * fs) / WALK.wide;
+        const h = hClose * Math.pow(H / hClose, pull);
+        const w = (h * vw) / vh;
+        const ax = gx + (W / 2 + (WALK.at[0] - 0.5) * ((H * vw) / vh) - gx) * pull;
+        const ay = gy + (WALK.at[1] * H - gy) * pull;
+        layers.push({ src: walk, rect: [ax - WALK.at[0] * w - slide, clamp(ay - WALK.at[1] * h, H - h, 0), w, h], alpha: 1 });
       }
+
+      // The still frames: the opening turn, and everything after it when the walk can't play.
+      if (mix < 1) {
+        const at = filmT * (FRAMES - 1);
+        const i = Math.floor(at);
+        const lo = near(i, -1);
+        const hi = near(Math.min(FRAMES - 1, i + 1), 1);
+        const a = shots[lo >= 0 ? lo : hi];
+        const b = lo >= 0 && hi >= 0 && hi !== lo ? shots[hi] : null;
+        if (a) {
+          const sc = Math.max(W / a.naturalWidth, H / a.naturalHeight) * zoom;
+          const w = a.naturalWidth * sc;
+          const h = a.naturalHeight * sc;
+          const rect: Layer["rect"] = [(W - w) / 2 - slide, (H - h) * 0.3, w, h];
+          layers.push({ src: a, rect, alpha: 1 - mix });
+          if (b) layers.push({ src: b, rect, alpha: (1 - mix) * clamp((at - lo) / Math.max(1, hi - lo)) });
+        }
+      }
+      film.draw(layers);
 
       const lit = Math.max(intro, clamp(p / 0.3));
       el.style.setProperty("--lit", lit.toFixed(3));
-      lights.draw(filmT, (now - t0) / 1000, lit, look, -side * W * 0.19);
+      lights.draw(filmT, (now - t0) / 1000, lit, look, -slide);
       for (const bt of beats) bt.el?.classList.toggle("is-on", intro > 0.85 && p >= bt.from && p < bt.to);
     };
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(cv);
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (still) return;
+      if (visible) play();
+      else walk.pause();
+    });
     io.observe(el);
     raf = requestAnimationFrame(tick);
     return () => {
@@ -170,7 +230,9 @@ export function Stage() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      film.dispose();
+      walk.pause();
+      walk.removeAttribute("src");
+      walk.load();
     };
   }, []);
 
