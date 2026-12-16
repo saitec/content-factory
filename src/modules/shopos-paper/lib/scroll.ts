@@ -32,3 +32,14 @@ export function wipeRadius(p: number, w: number, h: number): number {
   const t = smooth((p - WIPE_FROM) / (WIPE_TO - WIPE_FROM));
   return t === 0 ? 0 : t * Math.hypot(w, h) * 1.02;
 }
+
+/**
+ * How far a paragraph has written itself in, as Little Plains' intro does:
+ * nothing while its top is in the lowest fifth of the screen, all of it
+ * once its middle has risen to about the middle of the screen.
+ */
+export function writeProgress(top: number, height: number, vh: number): number {
+  const from = vh * 0.8;
+  const to = vh * 0.5 - height / 2;
+  return clamp01((from - top) / (from - to));
+}

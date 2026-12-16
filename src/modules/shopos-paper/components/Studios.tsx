@@ -127,7 +127,7 @@ function Tile({ s, still }: { s: Studio; still: boolean }) {
     </>
   );
   return (
-    <li ref={ref} className="sp-tile" style={{ gridColumn: `span ${s.span}` }}>
+    <li ref={ref} className="sp-tile">
       {s.link ? (
         <a href={s.link} target="_blank" rel="noreferrer" className="sp-tile-in">
           {body}

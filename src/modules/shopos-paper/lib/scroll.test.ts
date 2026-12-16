@@ -25,3 +25,14 @@ test('the studios are the six companies, in order, without Jammie or the Warehou
     ['herdunherd', 'content-factory', 'crafeed', '4lunches', 'ktlg', 'sloosh']
   );
 });
+
+import { writeProgress } from './scroll.ts';
+
+test('a paragraph writes itself in as it rises from low on the screen to above the middle', () => {
+  // A 300px paragraph on a 900px screen.
+  assert.equal(writeProgress(900, 300, 900), 0);
+  assert.equal(writeProgress(0, 300, 900), 1);
+  const mid = writeProgress(450, 300, 900);
+  assert.ok(mid > 0.2 && mid < 0.8);
+  assert.ok(writeProgress(400, 300, 900) > writeProgress(500, 300, 900));
+});

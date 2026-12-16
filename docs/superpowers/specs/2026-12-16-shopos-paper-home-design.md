@@ -104,3 +104,13 @@ The user found the colours bad: no rainbow, and no blue, grey or brown tints. Th
   - rows of two (7/5, 5/7, 6/6) with every picture in a row the same height;
   - the name, "Visit ↗" and the line sit under the picture, not on a card.
 - **After the footer:** the ShopOS wordmark spans the full width with only its top half showing.
+
+## Revision 2, 2026-12-16
+
+- **Intro:** a human start after the hero. A doodle of someone lying on the grass drawing sits above one paragraph about what ShopOS is. The paragraph writes itself in with the scroll, word by word from faint grey to black, as Little Plains' intro does.
+- **Colour in the doodles:** lines stay mostly black. A few take one of four plain colours: sun yellow, leaf green, sky blue, brick red. The page itself stays black and white.
+- **Why we exist:** the four lines sit in a 2×2 grid on one screen instead of four tall rows.
+- **Studios:** every card is the same size, three to a row at 4:3, captions under each.
+- **Brand world:** three pinned pieces of the Warehouse (the kit, a search, the home) sit beside the words instead of one full screenshot.
+- **Length:** the wipe is shorter (165svh).
+- **Open:** the user named a scroll reference, "Khatul Kola's website". It isn't found yet and is waiting on a link.

@@ -1,18 +1,13 @@
 import { content } from '../content';
 import { Doodle } from './Doodle';
-import { Words } from './Words';
+import { WriteIn } from './WriteIn';
 
-/** What ShopOS is, before anything else. */
+/** The human start: someone drawing on the grass, and what ShopOS is, written in as you scroll. */
 export function Intro() {
-  const { line, tail } = content.intro;
   return (
-    <section className="sp-sec sp-intro" aria-label="What ShopOS is">
-      <p className="sp-rail">{content.labels.intro}</p>
-      <div className="sp-col">
-        <Doodle name="studios" className="sp-intro-art" />
-        <Words as="h2" text={line} className="sp-statement" />
-        <p className="sp-intro-tail">{tail.join(' ')}</p>
-      </div>
+    <section className="sp-intro" aria-label="What ShopOS is">
+      <Doodle name="person" className="sp-intro-art" />
+      <WriteIn text={content.intro.text} className="sp-intro-text" />
     </section>
   );
 }

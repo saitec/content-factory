@@ -1,7 +1,5 @@
 /** Everything the paper home says, in story order. */
 
-/** How many of the grid's twelve columns a studio takes; each row adds to twelve. */
-export type Span = 5 | 6 | 7;
 
 export interface Studio {
   id: string;
@@ -11,7 +9,6 @@ export interface Studio {
   alt: string;
   video?: string;
   link?: string;
-  span: Span;
 }
 
 const CARDS = '/images/glass-home/cards';
@@ -31,8 +28,7 @@ export const content = {
   },
   labels: { intro: 'ShopOS', why: 'Why we exist', studios: 'Studios', world: 'Brand world' },
   intro: {
-    line: 'The best creative studios in the world, under one roof.',
-    tail: ['They get AI.', 'They get outcomes.'],
+    text: 'ShopOS is a collective of the best creative studios in the world, under one roof. They get AI, and they get outcomes: more made, more sold, and all of it still made by people with taste.',
   },
   why: [
     { id: 'bots', text: 'The internet is filling up with bots, talking to bots.', doodle: 'bots' },
@@ -49,7 +45,6 @@ export const content = {
       poster: `${CARDS}/herdunherd-card-v2.webp`,
       alt: 'Herd Unherd’s site, its slot machine spinning',
       link: 'https://content-factory-liard.vercel.app/herdunherd',
-      span: 7,
     },
     {
       id: 'content-factory',
@@ -58,7 +53,6 @@ export const content = {
       poster: `${CARDS}/content-factory-card-v2.webp`,
       alt: 'Content Factory’s clay character at his night kiosk',
       link: 'https://content-factory-liard.vercel.app/',
-      span: 5,
     },
     {
       id: 'crafeed',
@@ -67,7 +61,6 @@ export const content = {
       poster: `${CARDS}/crafeed-card-v2.webp`,
       alt: 'Crafeed: performance marketing, creative and Shopify in one team',
       link: 'https://content-factory-liard.vercel.app/crafeed',
-      span: 5,
     },
     {
       id: '4lunches',
@@ -75,7 +68,6 @@ export const content = {
       line: 'Voice agents that answer every call in your brand’s voice.',
       poster: `${CARDS}/4lunches-card-v2.webp`,
       alt: 'A 4Lunches voice agent on a live call',
-      span: 7,
     },
     {
       id: 'ktlg',
@@ -84,7 +76,6 @@ export const content = {
       poster: `${CARDS}/ktlg-card-v2.webp`,
       alt: 'KTLG’s site: a 3D garment turning on a red sweep',
       link: 'https://katalog-virid.vercel.app/',
-      span: 6,
     },
     // Off for now (Sai, 2026-12-16); keep for when it comes back.
     // {
@@ -94,7 +85,6 @@ export const content = {
     //   poster: `${CARDS}/jammie-card-v2.webp`,
     //   alt: 'Jammie’s feed of ideas beside its waving mascot',
     //   link: 'https://shop-os-feed.vercel.app/app.html',
-    //   span: 6,
     // },
     {
       id: 'sloosh',
@@ -104,17 +94,17 @@ export const content = {
       video: `${CARDS}/sloosh-loop`,
       alt: 'A Sloosh film: a woman in a long black coat and her clones',
       link: 'https://sloosh.ai',
-      span: 6,
     },
   ] satisfies Studio[] as Studio[],
   world: {
     title: 'A brand is a world model.',
-    body: 'A brand is more than a kit. It’s who it talks to, what it’s tried, what worked, and why. Each one gets a Warehouse that remembers it all, and every studio and every AI tool, Claude and ChatGPT included, works from it.',
-    screen: '/images/glass-home/product/warehouse-home.webp',
-    screenSize: [1800, 1125] as const,
-    phone: '/images/glass-home/product/warehouse-home-phone.webp',
-    alt: 'The Warehouse: a brand’s kit, media, ads, moodboards, reviews and rules, in folders',
-    notes: ['who it talks to', 'what it’s tried', 'what worked, and why', 'Claude & ChatGPT read it too'],
+    body: 'Who it talks to, what it’s tried, what worked, and why. Every brand gets a Warehouse that remembers it, and every studio, Claude and ChatGPT included, works from it.',
+    /** A few pieces of the Warehouse, pinned about the words rather than the whole thing. */
+    scraps: [
+      { src: '/images/glass-home/product/warehouse-folder.webp', size: [1300, 972], alt: 'A brand kit in the Warehouse: logos, colours and type', note: 'the kit' },
+      { src: '/images/glass-home/product/warehouse-search.webp', size: [1300, 833], alt: 'Searching the Warehouse for “friday”: folders, media and routines', note: 'what it’s tried' },
+      { src: '/images/glass-home/product/warehouse-home-phone.webp', size: [1091, 1100], alt: 'The Warehouse home: a brand’s folders on shelves', note: 'all of it, kept' },
+    ],
   },
   footer: {
     title: 'Tell us what you’re building.',

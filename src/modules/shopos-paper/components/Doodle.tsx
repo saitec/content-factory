@@ -43,6 +43,7 @@ export function Doodle({
           key={i}
           d={s.d}
           pathLength={1}
+          className={'c' in s && s.c ? `sp-c-${s.c}` : undefined}
           style={{ '--i': i * step, strokeWidth: ('w' in s && s.w ? s.w : 3) * LINE } as CSSProperties}
         />
       ))}
