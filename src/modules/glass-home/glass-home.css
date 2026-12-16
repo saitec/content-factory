@@ -113,18 +113,12 @@
   font-weight: 400;
   letter-spacing: -0.02em;
   padding-right: 0.06em;
-  background: linear-gradient(90deg, #ffffff, #aeb3ba 40%, #f3f4f6 68%, #a2a7ae);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
 }
 
-/* The same quiet silver for the page's other big words on black. */
+/* The page's other big words on black: plain white, like the hero. */
 .gh-silver {
-  background: linear-gradient(180deg, #ffffff 25%, #b9bdc3);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
   padding-bottom: 0.08em;
 }
 

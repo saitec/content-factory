@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Prototype · Glass home"
+    "title": "ShopOS · We acquire agencies & accelerate them with AI"
   },
   "wordmarkAlt": "ShopOS",
   "home": "/shopos-website",
@@ -8,6 +8,10 @@
     {
       "label": "Studios",
       "href": "/shopos-website#studios"
+    },
+    {
+      "label": "Product",
+      "href": "/shopos-website#product"
     },
     {
       "label": "What we do",
@@ -19,7 +23,7 @@
     "href": "/shopos-website/contact"
   },
   "hero": {
-    "line": ["We roll up *taste.*"],
+    "line": ["We acquire agencies &", "*accelerate* them with AI."],
     "scroll": "Scroll to explore"
   },
   "cards": [
@@ -123,26 +127,26 @@
       {
         "id": "acquire",
         "before": "So ShopOS ",
-        "key": "acquires creative agencies",
-        "after": " with taste, and supercharges them."
+        "key": "acquires agencies with taste",
+        "after": ", and accelerates them with AI."
       },
       {
         "id": "memory",
         "before": "Every agency gets ",
-        "key": "a memory",
+        "key": "a Warehouse",
         "after": ", so nothing a client has taught them is lost."
       },
       {
         "id": "models",
         "before": "",
         "key": "Every model",
-        "after": " in one place, the best one for each job."
+        "after": " in one place, in Sloosh, the best one for each job."
       },
       {
         "id": "harness",
         "before": "And ",
-        "key": "a harness",
-        "after": " that puts their taste into everything the models make."
+        "key": "it works inside Claude and ChatGPT",
+        "after": ", with the brand’s taste built in."
       },
       {
         "id": "human",
@@ -176,11 +180,15 @@
         "href": "https://x.com/shoposai"
       }
     ],
-    "about": "ShopOS acquires creative agencies with taste, and gives them every model in one place and a harness that runs on how they work.",
+    "about": "ShopOS acquires agencies with taste and accelerates them with AI: a Warehouse for every brand, every model in Sloosh, and all of it inside Claude and ChatGPT.",
     "links": [
       {
         "label": "Studios",
         "href": "/shopos-website#studios"
+      },
+      {
+        "label": "Product",
+        "href": "/shopos-website#product"
       },
       {
         "label": "What we do",
