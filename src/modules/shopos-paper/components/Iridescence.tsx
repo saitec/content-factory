@@ -43,62 +43,109 @@ export function Iridescence() {
     const c = canvas.current;
     const gl = c?.getContext('webgl', { antialias: false, premultipliedAlpha: false });
     if (!c || !gl) return;
-    const make = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return s;
-    };
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, make(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAG));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uR = gl.getUniformLocation(prog, 'r');
-    const uT = gl.getUniformLocation(prog, 't');
 
+    let raf = 0;
+    let on = false;
+    let gpu: { prog: WebGLProgram; shaders: WebGLShader[]; buf: WebGLBuffer; uR: WebGLUniformLocation | null; uT: WebGLUniformLocation | null } | null =
+      null;
+    const t0 = performance.now();
+
+    const release = () => {
+      if (!gpu) return;
+      gpu.shaders.forEach((sh) => gl.deleteShader(sh));
+      gl.deleteProgram(gpu.prog);
+      gl.deleteBuffer(gpu.buf);
+      gpu = null;
+    };
+    // Everything the GPU holds, built again after a lost context comes back.
+    const setup = () => {
+      if (gl.isContextLost()) return false;
+      const make = (type: number, src: string) => {
+        const sh = gl.createShader(type);
+        if (!sh) return null;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        return sh;
+      };
+      const vs = make(gl.VERTEX_SHADER, VERT);
+      const fs = make(gl.FRAGMENT_SHADER, FRAG);
+      const prog = gl.createProgram();
+      const buf = gl.createBuffer();
+      if (!vs || !fs || !prog || !buf) return false;
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      gpu = { prog, shaders: [vs, fs], buf, uR: null, uT: null };
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        release();
+        return false;
+      }
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'p');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gpu.uR = gl.getUniformLocation(prog, 'r');
+      gpu.uT = gl.getUniformLocation(prog, 't');
+      return true;
+    };
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       c.width = Math.round(c.clientWidth * dpr);
       c.height = Math.round(c.clientHeight * dpr);
+      if (!gpu) return;
       gl.viewport(0, 0, c.width, c.height);
-      gl.uniform2f(uR, c.width, c.height);
+      gl.uniform2f(gpu.uR, c.width, c.height);
     };
-    const t0 = performance.now();
     const draw = (now: number) => {
-      gl.uniform1f(uT, still ? 12 : (now - t0) / 1000 + 12);
+      if (!gpu) return;
+      gl.uniform1f(gpu.uT, still ? 12 : (now - t0) / 1000 + 12);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    let raf = 0;
-    let on = false;
     const loop = (now: number) => {
       draw(now);
       raf = requestAnimationFrame(loop);
     };
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (on && !still && gpu) raf = requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (!setup()) return;
+      size();
+      draw(performance.now());
+      c.setAttribute('data-ready', '');
+      run();
+    };
+    // A lost context shows the CSS pearl behind until it is given back.
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      gpu = null;
+      c.removeAttribute('data-ready');
+    };
     const io = new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
-      cancelAnimationFrame(raf);
-      if (on && !still) raf = requestAnimationFrame(loop);
+      run();
     });
     const onResize = () => {
       size();
       draw(performance.now());
     };
-    size();
-    draw(t0);
-    c.setAttribute('data-ready', '');
+
+    start();
     io.observe(c);
     window.addEventListener('resize', onResize);
+    c.addEventListener('webglcontextlost', onLost);
+    c.addEventListener('webglcontextrestored', start);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('resize', onResize);
+      c.removeEventListener('webglcontextlost', onLost);
+      c.removeEventListener('webglcontextrestored', start);
+      release();
     };
   }, [still]);
 

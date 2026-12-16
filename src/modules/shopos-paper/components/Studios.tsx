@@ -90,7 +90,7 @@ export function Studios() {
         </h2>
         <ul className="sp-bento">
           {content.studios.map((s) => (
-            <Tile key={s.id} s={s} />
+            <Tile key={s.id} s={s} still={still} />
           ))}
         </ul>
       </div>
@@ -98,28 +98,35 @@ export function Studios() {
   );
 }
 
-function Tile({ s }: { s: Studio }) {
+function Tile({ s, still }: { s: Studio; still: boolean }) {
   const ref = useReveal<HTMLLIElement>(0.2);
+  // Inside a link the name and line say it; the picture would only repeat it.
+  const alt = s.link ? '' : s.alt;
   const body = (
     <>
       <span className="sp-tile-pic">
-        {s.video ? (
-          <video autoPlay muted loop playsInline preload="metadata" poster={s.poster} aria-label={s.alt}>
+        {s.video && !still ? (
+          <video autoPlay muted loop playsInline preload="metadata" poster={s.poster} aria-hidden={s.link ? true : undefined} aria-label={s.link ? undefined : s.alt}>
             <source src={`${s.video}.webm`} type="video/webm" />
             <source src={`${s.video}.mp4`} type="video/mp4" />
           </video>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={s.poster} alt={s.alt} loading="lazy" decoding="async" />
+          <img src={s.poster} alt={alt} loading="lazy" decoding="async" />
         )}
       </span>
       <span className="sp-tile-text">
         <span className="sp-tile-name">{s.name}</span>
         <span className="sp-tile-line">{s.line}</span>
       </span>
-      <span className="sp-tile-note" aria-hidden="true">
-        {s.link ? 'visit ↗' : 'soon'}
-      </span>
+      {s.link ? (
+        <span className="sp-tile-note" aria-hidden="true">
+          visit ↗
+        </span>
+      ) : (
+        <span className="sp-tile-note">soon</span>
+      )}
+      {s.link ? <span className="sp-sr"> (opens in a new tab)</span> : null}
     </>
   );
   return (

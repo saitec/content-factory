@@ -50,7 +50,6 @@
 .sp :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
 .sp-sr {
@@ -99,11 +98,22 @@
 /* ── Words that come up out of a blur ────────────────────────────────────── */
 .sp-word {
   display: inline;
-  opacity: 0;
-  filter: blur(8px);
   transition:
     opacity 700ms var(--ease) calc(var(--i) * 55ms),
     filter 900ms var(--ease) calc(var(--i) * 55ms);
+}
+
+/* Hidden to begin with only where a script is there to reveal it. */
+@media (scripting: enabled) {
+  .sp-word {
+    opacity: 0;
+    filter: blur(8px);
+  }
+
+  .sp-tile {
+    opacity: 0;
+    transform: translateY(28px);
+  }
 }
 
 .sp-words[data-in] .sp-word {
@@ -453,8 +463,6 @@
 }
 
 .sp-tile {
-  opacity: 0;
-  transform: translateY(28px);
   transition: opacity 800ms var(--ease), transform 900ms var(--ease);
 }
 
@@ -779,9 +787,9 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
     grid-auto-rows: 280px;
   }
 
-  .sp-tile[data-size] {
-    grid-column: span 1;
-    grid-row: span 1;
+  .sp-tile[data-size][data-size]:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .sp-world-shot {
