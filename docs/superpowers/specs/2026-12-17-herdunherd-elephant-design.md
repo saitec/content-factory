@@ -57,3 +57,22 @@ Seedance film rather than standing still.
 
 ## Left to the builder
 Copy beyond the invite line, exact scroll lengths and the phone crop.
+
+## Round 2 (same day): an agency, not a coming-soon page
+
+Feedback: the wide uppercase type didn't work, the wordmark is one word ("Herdunherd", no divider line),
+the copy should say plainly that this is a creative agency, with elephant lines. Show that we make bold work
+without showing any work. Add a manifesto, a "Why we matter" and a form. Elephant's blueprint
+(Drive: Elephant_03_Website_Blueprint_Team_Edition.pdf) gave the lines: never forgets, the memory tax,
+"we have excellent ears", the enquiry fields.
+
+- Type: Bricolage Grotesque 800 at display size, sentence case; one word per heading in Instrument Serif italic.
+- Opening: once the loader leaves, the film plays on its own from behind the head to the elephant facing
+  you (frame 112/144, 4.2s). The scroll then carries it to the full-figure walk. The camera slides the
+  elephant away from the copy (the backdrop edge is stretched so the red runs on), with a slight
+  push and a lean toward the pointer.
+- Page: film (three beats) → manifesto lit word by word → a band of what we make → Why we matter
+  (memory tax; we remember, we imagine, we go big) → request invite form → footer. The cards are gone:
+  no work is shown.
+- Form: name, email, company, website (optional), what to make, what they want to achieve, consent.
+  No backend yet: it opens a filled-in email to the placeholder address.

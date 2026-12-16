@@ -5,9 +5,7 @@ import { newbizEmail } from "../herdunherd/_components/paths";
  * then the domain follows), so a rename is a change to this file and nothing else.
  */
 export const brand = {
-  name: "herdunherd",
-  /** The wordmark, split so the second half can be set apart. */
-  mark: ["herd", "unherd"] as const,
+  name: "Herdunherd",
   email: newbizEmail,
   inviteLine:
     "We work only with brands that want to make a difference, and set them up with next-generation creative systems.",
@@ -15,6 +13,5 @@ export const brand = {
   linkedin: "https://www.linkedin.com/",
 };
 
-export const inviteHref = `mailto:${brand.email}?subject=${encodeURIComponent(`Invite request for ${brand.name}`)}&body=${encodeURIComponent(
-  "Brand:\nWebsite:\nWhat you want to make:\n",
-)}`;
+/** Every "Request invite" goes to the form at the foot of the page. */
+export const inviteHref = "#talk";

@@ -6,19 +6,14 @@ import { brand, inviteHref } from "../_brand";
 /** Sections the bottom bar and the counter follow, in page order. */
 const SECTIONS = [
   { id: "studio", label: "Studio" },
-  { id: "soon", label: "Coming soon" },
-  { id: "making", label: "On the way" },
+  { id: "manifesto", label: "Manifesto" },
+  { id: "why", label: "Why we matter" },
+  { id: "talk", label: "Request invite" },
 ];
 
-/** The wordmark: herd, a gap, unherd. */
+/** The wordmark: the name, set as one word. */
 export function Mark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`mark ${className}`}>
-      <span>{brand.mark[0]}</span>
-      <i aria-hidden />
-      <span>{brand.mark[1]}</span>
-    </span>
-  );
+  return <span className={`mark ${className}`}>{brand.name}</span>;
 }
 
 /**
@@ -183,12 +178,6 @@ export function Chrome() {
               </a>
             </li>
           ))}
-          <li>
-            <a href={inviteHref} onClick={() => setOpen(false)}>
-              <span className="kick">04/</span>
-              Request invite
-            </a>
-          </li>
         </ol>
       </nav>
 
@@ -205,12 +194,12 @@ export function Chrome() {
           </button>
         </div>
         <div className="pill" role="navigation" aria-label="Sections">
-          {SECTIONS.map((s, i) => (
+          {SECTIONS.slice(0, -1).map((s, i) => (
             <a key={s.id} href={`#${s.id}`} className={i === active ? "is-on" : ""} aria-current={i === active ? "true" : undefined}>
               {s.label}
             </a>
           ))}
-          <a href={inviteHref} className="pill-cta">
+          <a href={inviteHref} className="pill-cta" aria-current={active === SECTIONS.length - 1 ? "true" : undefined}>
             Request invite
           </a>
         </div>

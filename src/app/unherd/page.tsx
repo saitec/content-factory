@@ -1,16 +1,29 @@
-import Image from "next/image";
-import { brand, inviteHref } from "./_brand";
+import { brand } from "./_brand";
 import { Chrome, Loader, Mark } from "./_components/chrome";
+import { InviteForm } from "./_components/invite-form";
+import { Manifesto } from "./_components/manifesto";
 import { Stage } from "./_components/stage";
 
-/** What the studio is making, each shown as a card marked coming soon. */
-const MAKING = [
-  { title: "Brand films", img: "glasses" },
-  { title: "Hybrid shoots", img: "print" },
-  { title: "Campaigns", img: "chain" },
-  { title: "Mixed media", img: "sneakers" },
-  { title: "Creative systems", img: "ear" },
-  { title: "Something unherded", img: "walk" },
+/** The kind of thing we make, run past in a band. No work shown: the site is the first piece. */
+const MAKES = ["Brand films", "Campaigns", "Stunts", "Worlds", "Brands", "Content", "Experiences", "Things we made just because"];
+
+/** Why the agency matters, in three lines. */
+const WHY = [
+  {
+    n: "01",
+    h: "We remember",
+    p: "What your brand stands for, what worked and what didn't. It stays with us, so every new idea starts somewhere smarter.",
+  },
+  {
+    n: "02",
+    h: "We imagine",
+    p: "Memory is the floor, not the ceiling. Our people take everything we know and go somewhere nobody has been yet.",
+  },
+  {
+    n: "03",
+    h: "We go big",
+    p: "One idea, a hundred places it could go: films, campaigns, content, worlds and the odd stunt people talk about for years.",
+  },
 ];
 
 export default function UnherdPage() {
@@ -21,37 +34,58 @@ export default function UnherdPage() {
       <main>
         <Stage />
 
-        <section className="soon" id="soon" aria-labelledby="soon-h">
-          <p className="kick">03/</p>
-          <h2 id="soon-h" className="soon-h">
-            Coming
-            <br />
-            soon
-          </h2>
-          <p className="para">The full studio opens soon. Until then, the door&apos;s open by invite.</p>
-          <a className="btn" href={inviteHref}>
-            Request invite <span aria-hidden>→</span>
-          </a>
-        </section>
+        <Manifesto />
 
-        <section className="making" id="making" aria-labelledby="making-h">
-          <div className="making-head">
-            <p className="kick">04/</p>
-            <h2 id="making-h" className="h">
-              On the
-              <br />
-              way
-            </h2>
+        <div className="band" aria-label="What we make">
+          <div className="band-run">
+            {[0, 1].map((k) => (
+              <p key={k} aria-hidden={k === 1}>
+                {MAKES.map((m) => (
+                  <span key={m}>
+                    {m}
+                    <i aria-hidden>✶</i>
+                  </span>
+                ))}
+              </p>
+            ))}
           </div>
-          <ul className="cards">
-            {MAKING.map((m) => (
-              <li key={m.title} className="card">
-                <Image src={`/unherd/cards/${m.img}.webp`} alt="" width={640} height={800} sizes="(max-width: 700px) 60vw, 18vw" />
-                <span className="card-name">{m.title}</span>
-                <span className="card-soon">Coming soon</span>
+        </div>
+
+        <section className="why" id="why" aria-labelledby="why-h">
+          <div className="why-head">
+            <p className="kick">04/ Why we matter</p>
+            <h2 id="why-h" className="h h-l">
+              Never introduce
+              <br />
+              yourself <em>twice</em>
+            </h2>
+            <p className="para">
+              New campaign. New team. New brief. Same old questions. Every time a brand starts over, it pays a memory tax. We don&apos;t
+              charge it.
+            </p>
+          </div>
+          <ol className="why-list">
+            {WHY.map((w) => (
+              <li key={w.n}>
+                <span className="why-n">{w.n}</span>
+                <h3 className="h h-m">{w.h}</h3>
+                <p>{w.p}</p>
               </li>
             ))}
-          </ul>
+          </ol>
+        </section>
+
+        <section className="talk" id="talk" aria-labelledby="talk-h">
+          <div className="talk-head">
+            <p className="kick">05/ Request invite</p>
+            <h2 id="talk-h" className="h h-l">
+              We have
+              <br />
+              excellent <em>ears</em>
+            </h2>
+            <p className="para">{brand.inviteLine}</p>
+          </div>
+          <InviteForm />
         </section>
       </main>
 
@@ -60,9 +94,9 @@ export default function UnherdPage() {
           <p className="h">
             We herd, we unherd,
             <br />
-            we never forget.
+            we never <em>forget.</em>
           </p>
-          <p className="foot-by">The elephant in the room</p>
+          <p className="foot-by">A creative agency, by invite</p>
         </div>
         <div className="foot-links">
           <p className="h h-s">
@@ -72,7 +106,7 @@ export default function UnherdPage() {
           </p>
           <ul>
             <li>
-              <a href={inviteHref}>Request invite ↗</a>
+              <a href="#talk">Request invite ↗</a>
             </li>
             <li>
               <a href={`mailto:${brand.email}`}>Email us ↗</a>
@@ -93,7 +127,7 @@ export default function UnherdPage() {
           <span>
             © 2026 • <Mark />
           </span>
-          <span>A creative studio, by invite</span>
+          <span>Full site coming soon</span>
           <a href="/herdunherd/privacy-policy">Privacy policy</a>
         </div>
       </footer>
