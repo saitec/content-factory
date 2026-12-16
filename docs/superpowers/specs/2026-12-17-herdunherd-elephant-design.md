@@ -98,3 +98,12 @@ What was built:
 - **Pages.** `/unherd` is the film and the contact form. `/unherd/manifesto` holds the manifesto, lit word by word, with pink for the emphasised words. Chrome (header, menu, bar, footer) lives in the layout, so both pages share it.
 
 Still open: the name and domain (Sai), the form's inbox (it opens a mailto to a placeholder address), and the Instagram and LinkedIn links.
+
+## Round 4 (same day): no switch, one headline size, contact on its own page
+
+- The world switch is gone (the user asked for it out), and with it the mattes and the black and white palettes in the page. `film.ts` and `lights.ts` still know about worlds; that goes when the walking film lands.
+- Nothing follows the pointer. Only the scroll moves the camera.
+- Every headline is one size. Captions are two lines at most; Sai's line is cut to "We work only with brands that want to make a difference."
+- The home page ends on the film's last beat. Its button, and the link at the foot, go to `/unherd/contact`, which holds the form and a "Back home" link. No pink on hover.
+- **Typeface, still open.** The user liked Unbounded's width but wants more even letter shapes. Five wide families are on trial behind a temporary picker (keys 1 to 5, or `?type=`): Unbounded, Mona Sans Expanded, Lexend Giga, Encode Sans Expanded, Anybody Expanded. When one is picked, the picker and the other four go.
+- **Walking film, waiting on approval.** The user wants the elephant to keep walking in real time while the scroll only moves the camera. The current film cannot do that (its walk is 2.7 seconds inside a camera pull-back), so a looping walk is needed: portrait 9:16 so close-ups stay sharp, first and last frame the same mid-stride still (`design/herdunherd-elephant/walk-start.jpg`, cut from styled-1), camera tracking back at his pace. Draft quoted at 9.25 credits (Seedance 2.5 draft, 6 seconds). Plan once it exists: play it as a video in the film canvas, keep the opening turn from the old film and dissolve into the loop, and have the scroll move only crop, zoom and slide.

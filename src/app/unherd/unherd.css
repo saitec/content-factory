@@ -1,15 +1,20 @@
 /*
  * The elephant site, after hape.io: film grain, light in 3D, heavy uppercase type with small captions.
- * One type family throughout. Three worlds, red, black and white, set by data-theme on .un; every colour
- * below comes from the world's variables. Pink is the one accent.
+ * One type family throughout. Every colour below comes from the variables on .un. Pink is the one accent.
  */
 
 .un {
   --pink: rgb(232 62 156);
   --f: var(--un-type), "Helvetica Neue", Arial, sans-serif;
+  /* Headlines: one size everywhere. These, and the width, change with the font on trial. */
+  --h-size: clamp(22px, 2.5vw, 41px);
+  --h-weight: 900;
+  --h-track: -0.03em;
+  --h-lead: 1;
+  --wide: 100%;
+  font-stretch: var(--wide);
   --edge: clamp(18px, 3vw, 40px);
 
-  /* The red world. */
   --bg: #160304;
   --world: #9a1a1c;
   --world-hi: #c0262a;
@@ -34,33 +39,12 @@
   overflow-x: clip;
   transition: background 0.3s, color 0.3s;
 }
-.un[data-theme="black"] {
-  --bg: #070708;
-  --world: #121214;
-  --world-hi: #1f1f23;
-  --world-lo: #09090a;
-  --scrim: 6 6 7;
-  --veil: 0;
-  --knob: #1c1c1f;
-  --menu-fg: #fbf1ee;
-}
-.un[data-theme="white"] {
-  --bg: #ebe6e1;
-  --world: #f1ede9;
-  --world-hi: #fbf9f7;
-  --world-lo: #ddd7d1;
-  --fg: #160304;
-  --dim: rgb(22 3 4 / 0.66);
-  --line: rgb(22 3 4 / 0.22);
-  --scrim: 241 237 233;
-  --veil: 0;
-  --foot: 0;
-  --btn: #160304;
-  --btn-fg: #fbf1ee;
-}
+/* TEMPORARY: the fonts on trial (picker in chrome.tsx). Sizes are tuned so the capitals stand about as tall in each. */
+.un[data-type="mona"] { --f: var(--un-type-2), "Helvetica Neue", Arial, sans-serif; --wide: 125%; --h-size: clamp(24px, 2.75vw, 45px); --h-track: -0.02em; --h-lead: 0.96; }
+.un[data-type="lexend"] { --f: var(--un-type-3), "Helvetica Neue", Arial, sans-serif; --h-size: clamp(23px, 2.6vw, 43px); --h-track: -0.09em; --h-lead: 1; }
+.un[data-type="encode"] { --f: var(--un-type-4), "Helvetica Neue", Arial, sans-serif; --h-size: clamp(24px, 2.7vw, 44px); --h-track: -0.02em; --h-lead: 0.98; }
+.un[data-type="anybody"] { --f: var(--un-type-5), "Helvetica Neue", Arial, sans-serif; --wide: 126%; --h-size: clamp(23px, 2.6vw, 42px); --h-track: -0.01em; --h-lead: 0.96; }
 html:has(.un) { background: #160304; }
-html:has(.un[data-theme="black"]) { background: #070708; }
-html:has(.un[data-theme="white"]) { background: #ebe6e1; }
 html.un-loading { overflow: hidden; }
 .un a { color: inherit; text-decoration: none; }
 .un .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -85,35 +69,32 @@ html.un-loading { overflow: hidden; }
   80% { transform: translate(3%, 3%); }
 }
 
-/* The white flash that covers a change of world. */
-.un .flash { position: fixed; inset: 0; z-index: 70; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.6s ease-out; }
-.un .flash.is-on { opacity: 1; transition: opacity 0.14s ease-in; }
-
 /* Type: hape's scale. Heavy uppercase headlines, a small caption under them, tiny spaced labels. */
 .un .lk { display: block; height: 18px; width: auto; fill: currentColor; }
 .un .h {
-  font-weight: 900;
+  font-weight: var(--h-weight);
   text-transform: uppercase;
-  font-size: clamp(27px, 3.1vw, 50px);
-  line-height: 0.92;
-  letter-spacing: -0.025em;
+  font-size: var(--h-size);
+  line-height: var(--h-lead);
+  letter-spacing: var(--h-track);
   margin: 0;
   white-space: nowrap;
 }
-.un .h-xl { font-size: clamp(38px, 5.6vw, 92px); line-height: 0.88; letter-spacing: -0.035em; }
-.un .h-xxl { font-size: clamp(44px, 8.4vw, 140px); line-height: 0.86; letter-spacing: -0.04em; }
-.un .cap { font-size: 15px; line-height: 1.42; color: var(--dim); max-width: 30ch; margin: 18px 0 0; text-wrap: pretty; }
+/* The caption under a headline: two lines, never more. */
+.un .cap { font-size: 15px; line-height: 1.42; color: var(--dim); max-width: 33ch; margin: 16px 0 0; text-wrap: balance; }
+.un .cap-s { max-width: 25ch; }
 .un .num { font-size: 10px; font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; margin: 0; color: var(--dim); }
 .un .btn {
   display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; border: 0; cursor: pointer;
   padding: 15px 24px; border-radius: 999px; background: var(--btn); color: var(--btn-fg);
   font: 800 11px/1 var(--f); letter-spacing: 0.08em; text-transform: uppercase;
-  transition: background 0.25s, color 0.25s, transform 0.2s;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.un .btn:hover { background: var(--pink); color: #fff; }
+.un .btn > :last-child { transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.un .btn:hover > :last-child { transform: translateX(4px); }
 .un .btn:active { transform: scale(0.97); }
 
-/* Loader: always the red world, since it is up before anyone can switch. */
+/* Loader */
 .un .loader {
   position: fixed; inset: 0; z-index: 80; display: grid; place-items: center;
   background: radial-gradient(120% 90% at 50% 45%, #c0262a, #9a1a1c 45%, #4a0a0c);
@@ -171,19 +152,13 @@ html.un-menu .un .top-logo { color: var(--menu-fg); }
 .un .bar { position: fixed; inset: auto 0 0; z-index: 50; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px var(--edge); pointer-events: none; }
 .un .bar > * { pointer-events: auto; }
 .un .bar-link { justify-self: end; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 0; }
-.un .bar-link:hover { color: var(--pink); }
-.un .switch { display: flex; align-items: center; gap: 16px; font-size: 9px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-.un .switch-bar {
-  position: relative; overflow: hidden; cursor: pointer; border: 0; min-width: 132px; padding: 15px 26px; border-radius: 999px;
-  background: var(--knob); color: var(--knob-fg); font: inherit; letter-spacing: 0.06em; text-transform: uppercase;
-  box-shadow: 0 0 0 1px rgb(251 241 238 / 0.2), 0 3px 0 0 rgb(0 0 0 / 0.35);
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.un .switch-bar:hover { transform: translateY(-1px); }
-.un .switch-bar:active, .un .switch-bar.is-busy { transform: translateY(2px); box-shadow: 0 0 0 1px rgb(251 241 238 / 0.2), 0 1px 0 0 rgb(0 0 0 / 0.35); }
-.un .switch-bar i { position: absolute; inset: 0; background: var(--pink); transform: scaleX(0); transform-origin: left; }
-.un .switch-bar.is-busy i { transform: scaleX(1); transition: transform 0.42s linear; }
-.un .switch-bar span:not(.sr) { position: relative; }
+.un .bar-link { transition: opacity 0.2s; white-space: nowrap; }
+.un .bar-link:hover { opacity: 0.6; }
+/* TEMPORARY: the font picker. */
+.un .trial { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.un .trial > span { margin-right: 8px; color: var(--dim); }
+.un .trial button { width: 30px; height: 30px; border-radius: 50%; border: 0; cursor: pointer; background: none; color: var(--fg); font: inherit; box-shadow: inset 0 0 0 1px var(--line); }
+.un .trial button[aria-pressed="true"] { background: var(--btn); color: var(--btn-fg); box-shadow: none; }
 .un .eq { display: flex; align-items: center; gap: 2px; height: 12px; }
 .un .eq i { width: 2px; height: 3px; background: currentColor; border-radius: 1px; transition: height 0.3s; }
 .un .eq.is-on i { animation: un-eq 0.9s ease-in-out infinite alternate; }
@@ -210,18 +185,19 @@ html.un-menu .un .top-logo { color: var(--menu-fg); }
 .un .beat > * { opacity: 0; transform: translateY(28px); filter: blur(10px); transition: opacity 0.6s, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.6s; }
 .un .beat.is-on > * { opacity: 1; transform: none; filter: none; }
 .un .beat.is-on > :nth-child(2) { transition-delay: 0.1s; }
+.un .beat .cap { color: var(--fg); opacity: 0.82; }
 .un .beat.is-on > :nth-child(3) { transition-delay: 0.2s; }
 .un .beat:not(.is-on) { pointer-events: none; }
 .un .beat .btn { text-shadow: none; }
 
 /* Get in touch: the form from the Herdunherd site, in this site's colours */
 .un .talk {
-  padding: 150px var(--edge) 160px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px 6vw; align-items: start;
+  min-height: 100svh; padding: 170px var(--edge) 160px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px 6vw; align-items: start;
   background: radial-gradient(90% 80% at 20% 30%, var(--world-hi), var(--world) 55%, var(--world-lo));
   transition: background 0.3s;
 }
 .un .talk-mail { display: inline-block; margin-top: 26px; font-size: 15px; font-weight: 700; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
-.un .talk-mail:hover { color: var(--pink); border-color: currentColor; }
+.un .talk-mail:hover { border-color: currentColor; }
 .un .connect-form { display: flex; flex-direction: column; gap: 28px; padding-top: 10px; }
 .un .connect-form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .un .connect-form label, .un .connect-form fieldset { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
@@ -265,7 +241,8 @@ html.un-menu .un .top-logo { color: var(--menu-fg); }
 .un .foot { background: var(--bg); padding: 70px var(--edge) 110px; display: grid; grid-template-columns: 1fr auto; gap: 44px 40px; align-items: center; transition: background 0.3s; }
 .un .foot-logo { height: 22px; }
 .un .foot-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.un .foot-links a:hover, .un .foot-legal a:hover { color: var(--pink); }
+.un .foot-links a, .un .foot-legal a { transition: opacity 0.2s; }
+.un .foot-links a:hover, .un .foot-legal a:hover { opacity: 0.6; }
 .un .foot-legal { grid-column: 1 / -1; margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 10px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
 
 @media (max-width: 760px) {
@@ -277,9 +254,9 @@ html.un-menu .un .top-logo { color: var(--menu-fg); }
   .un .bar::before { content: ""; position: absolute; inset: -36px 0 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgb(var(--scrim) / 0.92) 45%, transparent); }
   .un .top::before { content: ""; position: absolute; inset: 0 0 -30px; z-index: -1; pointer-events: none; background: linear-gradient(to bottom, rgb(var(--scrim) / 0.9) 40%, transparent); }
   html.un-menu .un .top::before { display: none; }
-  .un .switch > span { display: none; }
-  .un .switch-bar { min-width: 0; padding: 14px 22px; }
-  .un .talk { grid-template-columns: 1fr; padding-block: 110px 120px; }
+  /* The font picker is a desktop tool; on a phone use ?type= in the address. */
+  .un .trial { visibility: hidden; }
+  .un .talk { grid-template-columns: 1fr; padding-block: 120px 120px; }
   .un .connect-form .pair { grid-template-columns: 1fr; }
   .un .mf-pin { padding-block: 90px; }
   .un .next { padding-block: 100px; }
@@ -289,5 +266,4 @@ html.un-menu .un .top-logo { color: var(--menu-fg); }
 @media (prefers-reduced-motion: reduce) {
   .un::after { animation: none; }
   .un .beat > * { transition: opacity 0.3s; transform: none; filter: none; }
-  .un .switch-bar.is-busy i { transition: none; }
 }

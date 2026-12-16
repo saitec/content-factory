@@ -9,7 +9,8 @@ export const brand = {
   home: "/unherd",
   email: newbizEmail,
   /** Sai's line on who the agency works with. */
-  line: "We work only with brands that want to make a difference, and set them up with next-generation creative systems.",
+  /** Sai's line, cut to its first half so it sits on two lines under a headline. */
+  line: "We work only with brands that want to make a difference.",
   instagram: "https://www.instagram.com/",
   linkedin: "https://www.linkedin.com/",
 };

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Lockup } from "../../herdunherd/_components/logo";
 import { brand } from "../_brand";
-import { readTheme, setTheme, THEMES } from "./theme";
 
 /** A link that is a plain anchor for a place on this page, and a route link otherwise. */
 function Go({ href, children, ...rest }: { href: string; children: ReactNode; className?: string; onClick?: () => void }) {
@@ -129,63 +128,63 @@ function useAmbient() {
   return { on, toggle };
 }
 
-/** How long the bar takes to fill before the world changes, and how long the white flash stays up. */
-const FILL_MS = 420;
-const FLASH_MS = 170;
-
 /**
- * The world switch: press the bar (or the space bar) and it fills, the screen flashes white, and the site
- * comes back in the next world: red, then black, then white.
+ * TEMPORARY, while the typeface is being chosen: the families on trial. The number keys 1 to 5 and the
+ * small picker at the foot of the page flip between them (the choice holds for the tab). Once one is
+ * picked, it becomes the only font in layout.tsx and this picker goes.
  */
-function useWorldSwitch() {
-  const [busy, setBusy] = useState(false);
-  const [flash, setFlash] = useState(false);
-  const timers = useRef<number[]>([]);
+const TYPES = [
+  { key: "unbounded", name: "Unbounded" },
+  { key: "mona", name: "Mona Sans Expanded" },
+  { key: "lexend", name: "Lexend Giga" },
+  { key: "encode", name: "Encode Sans Expanded" },
+  { key: "anybody", name: "Anybody Expanded" },
+] as const;
+type TypeKey = (typeof TYPES)[number]["key"];
+const TYPE_STORE = "unherd:type";
 
-  const press = useCallback(() => {
-    const cl = document.documentElement.classList;
-    // Not while the film is still loading or making its opening move.
-    if (timers.current.length || cl.contains("un-loading") || cl.contains("un-intro")) return;
-    setBusy(true);
-    const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
-    later(FILL_MS, () => setFlash(true));
-    later(FILL_MS + FLASH_MS, () => {
-      setTheme(THEMES[(THEMES.indexOf(readTheme()) + 1) % THEMES.length]);
-      setFlash(false);
-      setBusy(false);
-    });
-    later(FILL_MS + FLASH_MS + 300, () => (timers.current = []));
-  }, []);
+const typeTrial = {
+  listeners: new Set<() => void>(),
+  subscribe(fn: () => void) {
+    typeTrial.listeners.add(fn);
+    return () => void typeTrial.listeners.delete(fn);
+  },
+  get: () => (document.querySelector<HTMLElement>(".un")?.dataset.type as TypeKey) || "unbounded",
+  pick(key: TypeKey) {
+    const un = document.querySelector<HTMLElement>(".un");
+    if (un) un.dataset.type = key;
+    window.sessionStorage.setItem(TYPE_STORE, key);
+    typeTrial.listeners.forEach((fn) => fn());
+  },
+};
 
+function useTypeTrial() {
+  const type = useSyncExternalStore<TypeKey>(typeTrial.subscribe, typeTrial.get, () => "unbounded");
   useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("type") ?? window.sessionStorage.getItem(TYPE_STORE);
+    const found = TYPES.find((t) => t.key === asked);
+    if (found) typeTrial.pick(found.key);
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-      // Space keeps its usual job in a field, on a button or a link, and while the menu is open.
-      if ((e.target as HTMLElement).closest?.("input, textarea, select, button, a, [contenteditable]")) return;
-      if (document.documentElement.classList.contains("un-menu")) return;
-      e.preventDefault();
-      press();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      const t = TYPES[Number(e.key) - 1];
+      if (t) typeTrial.pick(t.key);
     };
     window.addEventListener("keydown", onKey);
-    const pending = timers;
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      pending.current.forEach((t) => window.clearTimeout(t));
-      pending.current = [];
-    };
-  }, [press]);
-
-  return { busy, flash, press };
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return { type, pick: typeTrial.pick };
 }
 
-/** The fixed frame round every page: logo and menu at the top; sound, the world switch and contact at the foot. */
+/** The fixed frame round every page: logo and menu at the top; sound and the way to the contact page at the foot. */
 export function Chrome() {
   const pathname = usePathname();
   const home = pathname === brand.home;
-  const contact = home ? "#talk" : `${brand.home}#talk`;
+  const contact = `${brand.home}/contact`;
+  const onContact = pathname === contact;
   const [open, setOpen] = useState(false);
   const sound = useAmbient();
-  const world = useWorldSwitch();
+  const trial = useTypeTrial();
 
   const links = [
     { href: home ? "#top" : brand.home, label: "Home" },
@@ -242,26 +241,30 @@ export function Chrome() {
             <span className="sr">{sound.on ? "Sound off" : "Sound on"}</span>
           </button>
         </div>
-        <div className="switch">
-          <span aria-hidden>Press</span>
-          <button type="button" className={`switch-bar ${world.busy ? "is-busy" : ""}`} onClick={world.press}>
-            <i aria-hidden />
-            <span aria-hidden>Herdbar</span>
-            <span className="sr">Switch world: red, black or white</span>
-          </button>
-          <span aria-hidden>to switch</span>
+        <div className="trial" role="group" aria-label="Font on trial (temporary)">
+          <span aria-hidden>Font</span>
+          {TYPES.map((t, i) => (
+            <button key={t.key} type="button" aria-pressed={trial.type === t.key} title={t.name} onClick={() => trial.pick(t.key)}>
+              {i + 1}
+              <span className="sr">{t.name}</span>
+            </button>
+          ))}
         </div>
-        <Go href={contact} className="bar-link">
-          Get in touch <span aria-hidden>↗</span>
-        </Go>
+        {onContact ? (
+          <Link href={brand.home} className="bar-link">
+            <span aria-hidden>←</span> Back home
+          </Link>
+        ) : (
+          <Link href={contact} className="bar-link">
+            Get in touch <span aria-hidden>↗</span>
+          </Link>
+        )}
       </div>
-
-      <div className={`flash ${world.flash ? "is-on" : ""}`} aria-hidden />
     </>
   );
 }
 
-/** The foot of every page: the logo, a few links and the legal line. */
+/** The foot of the manifesto and contact pages: the logo, a few links and the legal line. The home page ends on the film. */
 export function Footer() {
   return (
     <footer className="foot">

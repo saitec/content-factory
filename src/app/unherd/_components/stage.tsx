@@ -1,24 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { brand } from "../_brand";
-import { createFilm, WORLDS, type Shot, type World } from "./film";
+import { createFilm, WORLDS, type Shot } from "./film";
 import { createLights } from "./lights";
-import { readTheme, THEME_EVENT, type Theme } from "./theme";
 
 /**
  * The top of the page: the elephant film, which turns to face you on its own when the page appears and is then
  * played on by the scroll, with light tubes and bokeh round it in 3D (lights.ts, moving with the film's
  * camera), and four blocks of copy that take turns at the sides.
  *
- * The film is cut into still frames (public/unherd/film/{d,m}/NNN.webp; d is 16:9, m a 9:16 centre cut),
- * with a matte beside each frame the scroll can reach ({d,m}a/NNN.webp) for the black and white worlds.
+ * The film is cut into still frames (public/unherd/film/{d,m}/NNN.webp; d is 16:9, m a 9:16 centre cut).
  * Loading progress goes out as a "unherd:progress" event for the loader.
  */
 export const FRAMES = 145;
 const BASE = "/unherd/film";
-/** The first frame (counting from 0) that has a matte. */
-const MATTE_FROM = 107;
 
 /**
  * Where each block of copy is on screen, as scroll progress through the stage.
@@ -90,14 +87,7 @@ export function Stage() {
     const pump = async () => {
       while (order.length && !disposed) await load(order.shift()!);
     };
-    // The mattes are small; they follow once the film is in, ready before anyone switches world.
-    void Promise.all([pump(), pump(), pump()]).then(async () => {
-      for (let i = MATTE_FROM; i < FRAMES && !disposed; i++) {
-        const matte = await fetchImage(`${BASE}/${set}a/${pad(i)}.webp`).catch(() => null);
-        const shot = shots[i];
-        if (shot && matte) shot.matte = matte;
-      }
-    });
+    void Promise.all([pump(), pump(), pump()]);
 
     const near = (i: number, dir: 1 | -1) => {
       for (let j = i; j >= 0 && j < FRAMES; j += dir) if (shots[j]) return j;
@@ -114,31 +104,13 @@ export function Stage() {
       lights.resize(W, H, dpr);
     };
 
-    // The world eases over when the bar is pressed (a white flash covers the change).
-    let theme: Theme = readTheme();
-    const world: World = { ...WORLDS[theme], color: [...WORLDS[theme].color] };
-    lights.world(theme);
-    const onTheme = (e: Event) => {
-      theme = (e as CustomEvent<Theme>).detail;
-      lights.world(theme);
-    };
-    window.addEventListener(THEME_EVENT, onTheme);
-
-    // The lights lean a touch toward the pointer, so the space feels deep.
+    // Nothing follows the pointer: only the scroll moves the camera.
     const look: [number, number] = [0, 0];
-    const aim: [number, number] = [0, 0];
-    const onPointer = (e: PointerEvent) => {
-      aim[0] = (e.clientX / window.innerWidth) * 2 - 1;
-      aim[1] = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    if (!still) window.addEventListener("pointermove", onPointer, { passive: true });
 
     let cur = progress();
-    // The opening move waits for the loader to leave, then runs on the clock. Until it ends the world
-    // can't be switched (html.un-intro), as only the frames after it have mattes.
+    // The opening move waits for the loader to leave, then runs on the clock.
     let introStart = -1;
     let intro = still ? 1 : 0;
-    if (!still) html.classList.add("un-intro");
     let side = 0;
     let raf = 0;
     let visible = true;
@@ -158,24 +130,13 @@ export function Stage() {
       if (introStart > 0) intro = ease(clamp((now - introStart) / 1000 / INTRO_S));
       // If you scroll before the opening move ends, it finishes at once rather than fighting the scroll.
       if (p > 0.02 && intro < 1) introStart = introStart < 0 ? now - INTRO_S * 1000 : Math.min(introStart, now - INTRO_S * 1000 * 0.9);
-      if (intro >= 1) html.classList.remove("un-intro");
       const filmT = intro * INTRO_AT + clamp(p / 0.86) * (1 - INTRO_AT);
 
-      const k = 1 - Math.exp(-dt * 4);
-      look[0] += (aim[0] - look[0]) * k;
-      look[1] += (aim[1] - look[1]) * k;
       const zoom = 1.2 - intro * 0.12 - clamp(p / 0.86) * 0.06;
       // Slide the elephant away from the side the copy is on (on phones the copy sits below, so it stays put).
       const beat = beats.find((b) => p >= b.from && p < b.to);
       side += ((beat && intro > 0.6 && W > 760 ? beat.side : 0) - side) * (still ? 1 : 1 - Math.exp(-dt * 2.2));
       el.style.setProperty("--side", side.toFixed(3));
-
-      const target = WORLDS[theme];
-      const wk = still ? 1 : 1 - Math.exp(-dt * 12);
-      // Leaving the red world there is no colour to ease from, so the new one is taken at once.
-      for (let i = 0; i < 3; i++) world.color[i] = world.keyed < 0.02 ? target.color[i] : world.color[i] + (target.color[i] - world.color[i]) * wk;
-      world.floor = world.keyed < 0.02 ? target.floor : world.floor + (target.floor - world.floor) * wk;
-      world.keyed += (target.keyed - world.keyed) * wk;
 
       const at = filmT * (FRAMES - 1);
       const i = Math.floor(at);
@@ -187,9 +148,9 @@ export function Stage() {
         const s = Math.max(W / a.img.naturalWidth, H / a.img.naturalHeight) * zoom;
         const w = a.img.naturalWidth * s;
         const h = a.img.naturalHeight * s;
-        const x = (W - w) / 2 - side * W * 0.19 - look[0] * 14;
-        const y = (H - h) * 0.3 - look[1] * 8;
-        film.draw(a, b, clamp((at - lo) / Math.max(1, hi - lo)), [x, y, w, h], world);
+        const x = (W - w) / 2 - side * W * 0.19;
+        const y = (H - h) * 0.3;
+        film.draw(a, b, clamp((at - lo) / Math.max(1, hi - lo)), [x, y, w, h], WORLDS.red);
       }
 
       const lit = Math.max(intro, clamp(p / 0.3));
@@ -210,9 +171,6 @@ export function Stage() {
       ro.disconnect();
       io.disconnect();
       film.dispose();
-      html.classList.remove("un-intro");
-      window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener(THEME_EVENT, onTheme);
     };
   }, []);
 
@@ -225,7 +183,7 @@ export function Stage() {
         <div className="stage-shade" aria-hidden />
 
         <div className="beat beat-right" data-beat="a">
-          <h1 className="h h-xl">
+          <h1 className="h">
             We never
             <br />
             forget
@@ -239,7 +197,7 @@ export function Stage() {
             <br />
             in the room
           </h2>
-          <p className="cap">We say what nobody&apos;s saying and make it impossible to ignore: films, campaigns, worlds and the odd stunt.</p>
+          <p className="cap">We say what nobody&apos;s saying, and make it impossible to ignore.</p>
         </div>
 
         <div className="beat beat-right" data-beat="c">
@@ -257,11 +215,11 @@ export function Stage() {
             <br />
             big in mind?
           </h2>
-          <p className="cap">Drop your request and we&apos;ll get back to you.</p>
-          <a className="btn" href="#talk">
+          <p className="cap cap-s">Drop your request and we&apos;ll get back to you.</p>
+          <Link className="btn" href={`${brand.home}/contact`}>
             <span>Get in touch</span>
             <span aria-hidden>→</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>
