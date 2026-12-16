@@ -7,7 +7,7 @@
  *            in a row. Stuck down, they don't move.
  *   memory:  the Warehouse: a brand's folder open one side, a search across
  *            its folders the other.
- *   models:  Sloosh's models page, either side.
+ *   models:  Sloosh's models, half the page each side.
  *   harness: the brand's taste at work in a chat, in Claude one side and in
  *            ChatGPT the other (cards of our own, not either app's screen).
  *   human:   nothing; the whole line is marked.
@@ -151,11 +151,11 @@ export const STORY_SCENES: Record<string, StoryScene> = {
       shot('warehouse-search', 1300, 833, 0.26, 0.69, 0.18, 2.5, [0.22, 0.6]),
     ],
   },
-  // Sloosh: its models page, the top and further down.
+  // Sloosh: its models, a half of the page each side (its top is the pillar card's).
   models: {
     items: [
-      shot('sloosh-models', 1300, 768, 0.245, -0.69, 0.16, 2, [-0.22, -0.6]),
-      shot('sloosh-grid', 1300, 1129, 0.33, 0.69, -0.12, -2.5, [0.22, 0.6]),
+      shot('sloosh-grid', 1300, 1129, 0.33, -0.69, 0.12, 2, [-0.22, -0.6]),
+      shot('sloosh-grid-right', 1300, 1129, 0.33, 0.69, -0.12, -2.5, [0.22, 0.6]),
     ],
   },
   // The same Warehouse, read from inside Claude and inside ChatGPT.

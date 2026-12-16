@@ -116,8 +116,18 @@
     "items": [
       {
         "id": "in-house",
-        "title": "Built in-house.",
-        "body": "We build the tools our agencies work in: a Warehouse that remembers every brand, and Sloosh, every image and video model in one place.",
+        "title": "Built in‑house.",
+        "body": "We build the tools our agencies make their work in. Sloosh puts every image and video model in one place, so each job gets the best one.",
+        "screen": "/images/glass-home/product/sloosh-models.webp",
+        "phone": "/images/glass-home/product/sloosh-models-phone.webp",
+        "phoneSize": [1100, 854],
+        "size": [1800, 1063],
+        "alt": "Sloosh’s models page: every image and video model, each with what it’s best at"
+      },
+      {
+        "id": "warehouse",
+        "title": "The Warehouse.",
+        "body": "Every brand gets one: its kit, its rules and everything it has taught us, kept. It plugs into Claude, ChatGPT, Cursor and Codex, so every tool knows the brand.",
         "screen": "/images/glass-home/product/warehouse-home.webp",
         "phone": "/images/glass-home/product/warehouse-home-phone.webp",
         "size": [1800, 1125],
@@ -133,14 +143,6 @@
         "size": [1800, 1125],
         "phoneSize": [1100, 790],
         "alt": "The Studio dashboard a brand works in: what they need, and the plans, statics and reels waiting for their review"
-      },
-      {
-        "id": "where-you-work",
-        "title": "Works where you work.",
-        "body": "The Warehouse plugs into Claude, ChatGPT, Cursor and Codex, so every tool you use knows the brand.",
-        "screen": "/images/glass-home/product/connect.webp",
-        "size": [1786, 1116],
-        "alt": "Connecting the Warehouse to Claude: a connector link and the brand’s Warehouse ID, with tabs for ChatGPT, Claude Code, Cursor and Codex"
       }
     ]
   },

@@ -114,7 +114,11 @@ const ONWARD = 0.06;
  * to where it began; a nudge too small to count settles back.
  */
 export function snapTarget(s: number, from: number, cards: number): number {
-  const all = restStops(cards);
+  return snapAmong(restStops(cards), s, from);
+}
+
+/** The same, among any resting places, in order (the story's paragraphs too). */
+export function snapAmong(all: number[], s: number, from: number): number {
   if (s <= all[0]) return all[0];
   if (s >= all[all.length - 1]) return all[all.length - 1];
   const b = all.findIndex((x) => x >= s);

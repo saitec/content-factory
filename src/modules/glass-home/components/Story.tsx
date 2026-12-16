@@ -1,13 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useLenis } from 'lenis/react';
 
 import content from '../content/glass-home.json';
 import { STORY_SCENES, type Piece, type StoryGrid } from '../lib/story';
 import { PITCH, clamp01, edgePad, isNarrow, paperDot, smooth } from '../lib/paper';
 import { placePiece } from '../lib/place';
+import { storyRest, wordsOf, type Word } from '../lib/storyScroll';
+import { SETTLE_MS, easeOut } from '../lib/useGlassScroll';
 
 const PARTS = content.story.parts;
+const WORDS = PARTS.map(wordsOf);
 const SCENES = PARTS.map((part) => STORY_SCENES[part.id]);
 const N = PARTS.length;
 /**
@@ -127,6 +131,19 @@ function layGrid(g: StoryGrid, count: number, vw: number, vh: number, hw: number
   return laid;
 }
 
+/** A paragraph's words, each lit in its turn off the paragraph's --p. */
+function Words({ words }: { words: Word[] }) {
+  return words.map((w, j) =>
+    w.index === null ? (
+      w.text
+    ) : (
+      <span key={j} className="gh-word" style={{ ['--wi' as string]: w.index }}>
+        {w.text}
+      </span>
+    )
+  );
+}
+
 /** A piece put down by hand: a sticker, a product screen or a chat. */
 function Placed({ piece }: { piece: Piece }) {
   return (
@@ -172,6 +189,7 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
+  const lenis = useLenis();
 
   useEffect(() => {
     const sec = section.current;
@@ -247,10 +265,14 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       col.style.transform = `translate3d(-50%, ${vh / 2 - (a + (b - a) * (qe - i0)) + drop}px, 0)`;
 
       paras.forEach((p, i) => {
-        const lit = clamp01(1 - Math.abs(qe - i) * 1.4);
-        // On a phone the art comes close to the lines either side: dimmer still.
+        // Its words light one after another as it comes to the middle (the
+        // first's as the page comes up)...
+        const lights = i === 0 ? clamp01((raw - 0.15) / (ENTER + REVEAL - 0.15)) : clamp01((qe - i + 0.8) / 0.7);
+        p.style.setProperty('--p', lights.toFixed(3));
+        // ...and it dims as it goes on up. On a phone the art comes close to
+        // the lines either side: dimmer still.
         const dim = narrow ? 0.05 : 0.1;
-        p.style.opacity = (dim + (1 - dim) * lit).toFixed(3);
+        p.style.opacity = (1 - (1 - dim) * clamp01((qe - i) * 1.4)).toFixed(3);
         // The key words are marked once the paragraph is nearly in the middle
         // (the first's on the reveal).
         const k = i === 0 ? reveal : clamp01((qe - i + 0.45) / 0.35);
@@ -308,16 +330,47 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       cancelAnimationFrame(raf);
       if (entry.isIntersecting) raf = requestAnimationFrame(frame);
     });
+    // Settling: once the scroll stops among the paragraphs, onto the nearest
+    // (carried on to the next if it had gone a little way), as the cards do.
+    const first = ENTER + HOLD;
+    const rawNow = () => -sec.getBoundingClientRect().top / window.innerHeight - LEAD;
+    let from = rawNow();
+    let timer = 0;
+    const settle = () => {
+      const raw = rawNow();
+      const target = storyRest(raw, from, first, N);
+      if (target === null) {
+        from = raw;
+        return;
+      }
+      from = target;
+      if (Math.abs(target - raw) < 0.003) return;
+      const top = sec.getBoundingClientRect().top + window.scrollY + (target + LEAD) * window.innerHeight;
+      if (lenis && !reduceMotion) {
+        // Not locked: a new scroll takes over at once.
+        lenis.scrollTo(top, { duration: 0.7 + 0.4 * Math.min(1, Math.abs(target - raw)), easing: easeOut });
+      } else {
+        window.scrollTo({ top });
+      }
+    };
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, SETTLE_MS);
+    };
+
     measure();
     io.observe(sec);
     window.addEventListener('resize', measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.fonts?.ready.then(measure);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', onScroll);
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, lenis]);
 
   return (
     <section
@@ -360,13 +413,13 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
           {content.story.label}
         </h2>
         <div ref={column} className="gh-story-col">
-          {PARTS.map((part) => (
-            <p key={part.id} className="gh-story-p">
-              {part.before}
+          {PARTS.map((part, i) => (
+            <p key={part.id} className="gh-story-p" style={{ ['--n' as string]: WORDS[i].count }}>
+              <Words words={WORDS[i].before} />
               <mark className="gh-story-key" data-short={part.key.length < 16}>
-                {part.key}
+                <Words words={WORDS[i].key} />
               </mark>
-              {part.after}
+              <Words words={WORDS[i].after} />
             </p>
           ))}
         </div>

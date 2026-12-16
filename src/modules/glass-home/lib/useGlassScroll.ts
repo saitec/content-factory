@@ -7,9 +7,9 @@ import { glassStore } from './store';
 import { CARD0, TITLE, snapTarget, stageAt, stops } from './timeline';
 
 /** How long the scroll must be still before it drifts onto the nearest resting place. */
-const SETTLE_MS = 160;
+export const SETTLE_MS = 160;
 /** Starts moving at once and slows softly into place, like a magnet taking hold. */
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 /** Quicker off the mark and firmer into place: the zip to the title. */
 const zipEase = (t: number) => 1 - Math.pow(1 - t, 5);
 /** How far the first scroll goes before it zips on to the title, and how long the zip takes (s). */

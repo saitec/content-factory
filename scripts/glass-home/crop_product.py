@@ -13,17 +13,18 @@ from pathlib import Path
 from PIL import Image
 
 CROPS = {
-    # The pillars: the whole screen on a desktop, the part that matters on a phone.
+    # The pillar cards: the whole screen on a desktop, the part that matters on a phone.
     "warehouse-home": ("warehouse-home", (0, 0, 1, 1), 1800),
     "warehouse-home-phone": ("warehouse-home", (0.19, 0.0, 0.81, 1.0), 1100),
+    "sloosh-models-phone": ("sloosh-models", (0.0, 0.055, 0.6, 0.8), 1100),
     "studio-home": ("studio-home", (0, 0, 1, 1), 1800),
     "studio-home-phone": ("studio-home", (0.15, 0.05, 0.89, 0.9), 1100),
-    "connect": ("connect", (0.19, 0.19, 0.81, 0.81), 1800),
     # The story: one each side of the text.
     "warehouse-folder": ("warehouse-folder", (0.0, 0.0, 0.66, 0.79), 1300),
     "warehouse-search": ("warehouse-search", (0.205, 0.095, 0.785, 0.69), 1300),
-    "sloosh-models": ("sloosh-models", (0.0, 0.055, 1.0, 1.0), 1300),
+    "sloosh-models": ("sloosh-models", (0.0, 0.055, 1.0, 1.0), 1800),
     "sloosh-grid": ("sloosh-grid", (0.0, 0.055, 0.5, 0.75), 1300),
+    "sloosh-grid-right": ("sloosh-grid", (0.5, 0.055, 1.0, 0.75), 1300),
 }
 
 
