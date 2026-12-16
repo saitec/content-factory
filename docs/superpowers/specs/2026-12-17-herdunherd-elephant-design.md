@@ -132,3 +132,9 @@ Still open: the name and domain (Sai), the form's inbox (it opens a mailto to a 
 - **Manifesto, after the reference's "journey" section:** the lines sit in the middle and are read one per scroll, the next one dim beneath. With each line a tilted photograph of the elephant and a numbered word land at the sides and stay. On narrow screens the photographs gather in one pile above the lines.
 - **Contact page:** a dark room instead of bright red so the form reads, wider side margins that bring both halves toward the middle, larger labels and fields.
 - **Footer:** one small line, "© 2026 Herdunherd" and "Part of ShopOS AI Labs". On the home page it rides at the foot of the film's last screen.
+
+## Round 7
+
+- **Type:** buttons, the form, the footer, the loader line and the manifesto's counter use Geist, a plain family the root layout already loads. Headlines, the manifesto lines and the menu stay in Anybody, set wide.
+- **Manifesto:** four lines, text only. The photographs and the words at the sides are gone.
+- **Footer:** none on the home page. The one-line footer appears on the contact and manifesto pages only.

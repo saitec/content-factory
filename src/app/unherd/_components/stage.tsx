@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { brand } from "../_brand";
-import { Footer } from "./footer";
 import { createFilm, type Layer } from "./film";
 import { createLights } from "./lights";
 import { createPager } from "./pager";
@@ -342,7 +341,6 @@ export function Stage() {
           </Link>
         </div>
 
-        <Footer className="stage-foot" />
       </div>
     </section>
   );

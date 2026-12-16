@@ -6,9 +6,10 @@ import { Smooth } from "./_components/smooth";
 import "./unherd.css";
 
 /**
- * One family for everything, numerals and small labels included: Anybody, set wide (its width axis; the
- * stylesheet asks for 126%). hape.io sets its headlines in Integral CF, which is a paid font; this is the
- * free wide one picked from five tried.
+ * Two families. Headlines, the manifesto and the menu are Anybody, set wide (its width axis; the stylesheet
+ * asks for 126%); hape.io sets its headlines in Integral CF, which is a paid font, and this is the free wide
+ * one picked from five tried. Buttons, the form, the footer and other small text are Geist, which the root
+ * layout already loads (--font-geist-sans): the wide face is hard to read small.
  */
 const type = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--un-type" });
 
