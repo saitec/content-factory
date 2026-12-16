@@ -1,23 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { brand, inviteHref } from "../_brand";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Lockup } from "../../herdunherd/_components/logo";
+import { brand } from "../_brand";
+import { readTheme, setTheme, THEMES } from "./theme";
 
-/** Sections the bottom bar and the counter follow, in page order. */
-const SECTIONS = [
-  { id: "studio", label: "Studio" },
-  { id: "manifesto", label: "Manifesto" },
-  { id: "why", label: "Why we matter" },
-  { id: "talk", label: "Request invite" },
-];
-
-/** The wordmark: the name, set as one word. */
-export function Mark({ className = "" }: { className?: string }) {
-  return <span className={`mark ${className}`}>{brand.name}</span>;
+/** A link that is a plain anchor for a place on this page, and a route link otherwise. */
+function Go({ href, children, ...rest }: { href: string; children: ReactNode; className?: string; onClick?: () => void }) {
+  return href.startsWith("#") ? (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} {...rest}>
+      {children}
+    </Link>
+  );
 }
 
 /**
- * The red loading screen: the wordmark, a ring that fills as the film frames load and a line under it.
+ * The red loading screen: the logo, a ring that fills as the film frames load and a line under it.
  * It leaves once the film is ready, and never stays more than a few seconds.
  */
 export function Loader() {
@@ -63,7 +67,7 @@ export function Loader() {
   const c = 2 * Math.PI * r;
   return (
     <div className={`loader ${gone ? "is-gone" : ""}`} aria-hidden={gone} role="status">
-      <Mark className="loader-mark" />
+      <Lockup className="loader-logo" title={brand.name} />
       <div className="loader-ring">
         <svg viewBox="0 0 52 52" aria-hidden>
           <circle cx="26" cy="26" r={r} className="track" />
@@ -125,40 +129,85 @@ function useAmbient() {
   return { on, toggle };
 }
 
-/** The fixed frame round the page: wordmark and menu at the top, sound, nav and counter at the bottom. */
-export function Chrome() {
-  const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(0);
-  const sound = useAmbient();
+/** How long the bar takes to fill before the world changes, and how long the white flash stays up. */
+const FILL_MS = 420;
+const FLASH_MS = 170;
 
-  useEffect(() => {
-    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
-    const onScroll = () => {
-      const mid = window.innerHeight * 0.5;
-      let a = 0;
-      els.forEach((el, i) => {
-        if (el.getBoundingClientRect().top < mid) a = i;
-      });
-      setActive(a);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+/**
+ * The world switch: press the bar (or the space bar) and it fills, the screen flashes white, and the site
+ * comes back in the next world: red, then black, then white.
+ */
+function useWorldSwitch() {
+  const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const timers = useRef<number[]>([]);
+
+  const press = useCallback(() => {
+    const cl = document.documentElement.classList;
+    // Not while the film is still loading or making its opening move.
+    if (timers.current.length || cl.contains("un-loading") || cl.contains("un-intro")) return;
+    setBusy(true);
+    const later = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
+    later(FILL_MS, () => setFlash(true));
+    later(FILL_MS + FLASH_MS, () => {
+      setTheme(THEMES[(THEMES.indexOf(readTheme()) + 1) % THEMES.length]);
+      setFlash(false);
+      setBusy(false);
+    });
+    later(FILL_MS + FLASH_MS + 300, () => (timers.current = []));
   }, []);
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Space keeps its usual job in a field, on a button or a link, and while the menu is open.
+      if ((e.target as HTMLElement).closest?.("input, textarea, select, button, a, [contenteditable]")) return;
+      if (document.documentElement.classList.contains("un-menu")) return;
+      e.preventDefault();
+      press();
+    };
+    window.addEventListener("keydown", onKey);
+    const pending = timers;
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      pending.current.forEach((t) => window.clearTimeout(t));
+      pending.current = [];
+    };
+  }, [press]);
+
+  return { busy, flash, press };
+}
+
+/** The fixed frame round every page: logo and menu at the top; sound, the world switch and contact at the foot. */
+export function Chrome() {
+  const pathname = usePathname();
+  const home = pathname === brand.home;
+  const contact = home ? "#talk" : `${brand.home}#talk`;
+  const [open, setOpen] = useState(false);
+  const sound = useAmbient();
+  const world = useWorldSwitch();
+
+  const links = [
+    { href: home ? "#top" : brand.home, label: "Home" },
+    { href: `${brand.home}/manifesto`, label: "Manifesto" },
+    { href: contact, label: "Get in touch" },
+  ];
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("un-menu", open);
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+  useEffect(() => () => document.documentElement.classList.remove("un-menu"), []);
 
   return (
     <>
       <header className="top">
-        <a href="#studio" className="top-mark" aria-label={`${brand.name}, back to the top`}>
-          <Mark />
-        </a>
+        <Go href={links[0].href} className="top-logo">
+          <Lockup title={`${brand.name}, home`} />
+        </Go>
         <button type="button" className="round" aria-expanded={open} aria-controls="un-menu" onClick={() => setOpen((v) => !v)}>
           <span className={`burger ${open ? "is-x" : ""}`} aria-hidden>
             <i />
@@ -170,12 +219,12 @@ export function Chrome() {
 
       <nav id="un-menu" className={`menu ${open ? "is-open" : ""}`} aria-label="Menu" aria-hidden={!open} inert={!open}>
         <ol>
-          {SECTIONS.map((s, i) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} onClick={() => setOpen(false)}>
-                <span className="kick">0{i + 1}/</span>
-                {s.label}
-              </a>
+          {links.map((l, i) => (
+            <li key={l.label}>
+              <Go href={l.href} onClick={() => setOpen(false)}>
+                {l.label}
+                <span className="num">0{i + 1}/</span>
+              </Go>
             </li>
           ))}
         </ol>
@@ -193,21 +242,52 @@ export function Chrome() {
             <span className="sr">{sound.on ? "Sound off" : "Sound on"}</span>
           </button>
         </div>
-        <div className="pill" role="navigation" aria-label="Sections">
-          {SECTIONS.slice(0, -1).map((s, i) => (
-            <a key={s.id} href={`#${s.id}`} className={i === active ? "is-on" : ""} aria-current={i === active ? "true" : undefined}>
-              {s.label}
-            </a>
-          ))}
-          <a href={inviteHref} className="pill-cta" aria-current={active === SECTIONS.length - 1 ? "true" : undefined}>
-            Request invite
-          </a>
+        <div className="switch">
+          <span aria-hidden>Press</span>
+          <button type="button" className={`switch-bar ${world.busy ? "is-busy" : ""}`} onClick={world.press}>
+            <i aria-hidden />
+            <span aria-hidden>Herdbar</span>
+            <span className="sr">Switch world: red, black or white</span>
+          </button>
+          <span aria-hidden>to switch</span>
         </div>
-        <p className="bar-count" aria-hidden>
-          0{active + 1}
-          <span>/0{SECTIONS.length}</span>
-        </p>
+        <Go href={contact} className="bar-link">
+          Get in touch <span aria-hidden>↗</span>
+        </Go>
       </div>
+
+      <div className={`flash ${world.flash ? "is-on" : ""}`} aria-hidden />
     </>
+  );
+}
+
+/** The foot of every page: the logo, a few links and the legal line. */
+export function Footer() {
+  return (
+    <footer className="foot">
+      <Lockup className="foot-logo" title={brand.name} />
+      <ul className="foot-links">
+        <li>
+          <Link href={`${brand.home}/manifesto`}>Manifesto</Link>
+        </li>
+        <li>
+          <a href={`mailto:${brand.email}`}>Email us</a>
+        </li>
+        <li>
+          <a href={brand.instagram} rel="noreferrer" target="_blank">
+            Instagram
+          </a>
+        </li>
+        <li>
+          <a href={brand.linkedin} rel="noreferrer" target="_blank">
+            LinkedIn
+          </a>
+        </li>
+      </ul>
+      <p className="foot-legal">
+        <span>© 2026 {brand.name}</span>
+        <Link href="/herdunherd/privacy-policy">Privacy policy</Link>
+      </p>
+    </footer>
   );
 }

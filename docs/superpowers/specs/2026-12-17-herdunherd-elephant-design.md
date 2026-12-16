@@ -76,3 +76,25 @@ without showing any work. Add a manifesto, a "Why we matter" and a form. Elephan
   no work is shown.
 - Form: name, email, company, website (optional), what to make, what they want to achieve, consent.
   No backend yet: it opens a filled-in email to the placeholder address.
+
+## Round 3 (same day): hape's type, three worlds, one contact form
+
+What the user asked for after seeing round 2:
+
+- Keep the first fold. Change the font to the one hape.io uses, and use the Herdunherd logo.
+- Nobody reads kickers or long subtext. Each scroll says one thing: a big two-line headline and a short caption, the way hape does it.
+- Nothing below the film except a contact form: the existing Herdunherd one. It is not invite-only; the ask is "Get in touch" and "Drop your request and we'll get back to you."
+- The manifesto moves to its own page. "Why we matter" and the band are gone.
+- Smoother scroll. No `01/04` counter. Numerals and small labels never use a second font.
+- A switch like hape's: press it and the site turns white.
+
+What was built:
+
+- **Type.** hape sets headlines in Integral CF, body in Neue Plak Extended and button labels in Druk Text Wide. All three are paid. Montserrat stands in for everything: weight 900, uppercase, tight tracking for headlines; weight 500 at 15px for captions; weight 600 to 800 with wide tracking for labels and numerals. With an Integral CF licence the swap is one line in `layout.tsx`.
+- **Logo.** The `Lockup` SVG from `src/app/herdunherd/_components/logo.tsx`, in the header, loader and footer.
+- **The film.** Four beats, no kickers: We never forget; The elephant in the room; For the brave ones (Sai's line as the caption); Got something big in mind? with a Get in touch button.
+- **Worlds.** Red, black and white, set by `data-theme` on `.un`. The bar at the foot ("Press Herdbar to switch", or the space bar) fills, the screen flashes white and the next world comes up. The film is drawn in WebGL (`film.ts`): a matte per frame (`public/unherd/film/da`, `ma`, cut by `design/herdunherd-elephant/matte.py`) lets the shader swap the red backdrop for the world's colour, take the red spill off the elephant and keep its floor shadow. The lights have a palette per world. The switch is off during the loader and the opening turn, because only the frames after the turn have mattes. The world is not remembered across reloads.
+- **Scroll.** Lenis for the page, and the film eases to the scroll position.
+- **Pages.** `/unherd` is the film and the contact form. `/unherd/manifesto` holds the manifesto, lit word by word, with pink for the emphasised words. Chrome (header, menu, bar, footer) lives in the layout, so both pages share it.
+
+Still open: the name and domain (Sai), the form's inbox (it opens a mailto to a placeholder address), and the Instagram and LinkedIn links.

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * The manifesto, held on screen while you scroll and lit up word by word as you go. Words wrapped in
- * asterisks are set in the italic serif.
+ * asterisks light up pink. It has a page of its own, /unherd/manifesto.
  */
 const TEXT =
   "We are not one of the *herd.* We remember everything a brand has learnt, so we never start from a blank canvas. We think big, because we are big. We would rather be the *elephant in the room* than the wallpaper. We make the loud, strange, wonderful things people can't stop talking about. And once you've seen them, you won't forget them. Elephants *never* do.";
@@ -60,11 +60,11 @@ export function Manifesto() {
   }, []);
 
   return (
-    <section ref={root} className="mf" id="manifesto" aria-labelledby="mf-h">
+    <section ref={root} className="mf" aria-labelledby="mf-h">
       <div className="mf-pin">
-        <p className="kick" id="mf-h">
-          03/ Manifesto
-        </p>
+        <h1 className="num" id="mf-h">
+          Manifesto
+        </h1>
         <p className="mf-text">
           {WORDS.map((x, i) => (
             <span key={i} className={`mf-w ${x.em ? "is-em" : ""}`}>

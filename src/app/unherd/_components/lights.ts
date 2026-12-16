@@ -23,8 +23,20 @@ function rng(seed: number) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-/** A tube sprite: a white-hot core with a warm red bloom, blurred by `blur` px. Drawn horizontally. */
-function tubeSprite(blur: number) {
+/** The colours of the light in each world: "r,g,b" for the core, the glow round it and the bloom. */
+/** haze: how strongly the big out-of-focus lights show. */
+type Palette = { core: string; mid: string; bloom: string; add: boolean; haze: number };
+const PALETTES: Record<string, Palette> = {
+  // White-hot tubes with a red bloom, added onto the red studio.
+  red: { core: "255,248,244", mid: "255,170,160", bloom: "255,70,60", add: true, haze: 1 },
+  // Pink neon on black.
+  black: { core: "255,240,248", mid: "255,140,200", bloom: "232,62,156", add: true, haze: 0.9 },
+  // Light can't be added to white, so here the tubes are solid pink.
+  white: { core: "232,62,156", mid: "238,110,178", bloom: "244,150,200", add: false, haze: 0.4 },
+};
+
+/** A tube sprite: a bright core with a soft bloom, blurred by `blur` px. Drawn horizontally. */
+function tubeSprite(blur: number, pal: Palette) {
   const core = 10;
   const pad = 26 + blur * 2.2;
   const w = 220 + pad * 2;
@@ -47,16 +59,16 @@ function tubeSprite(blur: number) {
     g.stroke();
     g.restore();
   };
-  line(core * 2.6, "rgba(255,70,60,0.22)", 26, "rgba(255,60,50,0.9)");
-  line(core * 1.5, "rgba(255,170,160,0.55)", 12, "rgba(255,110,100,0.9)");
-  line(core, "rgba(255,248,244,1)", 4, "rgba(255,255,255,1)");
+  line(core * 2.6, `rgba(${pal.bloom},0.22)`, 26, `rgba(${pal.bloom},0.9)`);
+  line(core * 1.5, `rgba(${pal.mid},0.55)`, 12, `rgba(${pal.mid},0.9)`);
+  line(core, `rgba(${pal.core},1)`, 4, `rgba(${pal.core},1)`);
   // filter blur is missing in some browsers; a wider, softer glow stands in for it there.
-  if (blur && !("filter" in g)) line(core * (1 + blur / 6), `rgba(255,200,190,${0.4 / (1 + blur / 8)})`, blur * 2, "rgba(255,90,80,0.8)");
+  if (blur && !("filter" in g)) line(core * (1 + blur / 6), `rgba(${pal.mid},${0.4 / (1 + blur / 8)})`, blur * 2, `rgba(${pal.bloom},0.8)`);
   return { c, pad, core };
 }
 
 /** A bokeh disc: soft at the centre with a slightly brighter rim, like an out-of-focus highlight. */
-function speckSprite(blur: number) {
+function speckSprite(blur: number, pal: Palette) {
   const size = 64;
   const c = document.createElement("canvas");
   c.width = c.height = size;
@@ -64,17 +76,17 @@ function speckSprite(blur: number) {
   const r = size / 2;
   if (blur < 6) {
     const grd = g.createRadialGradient(r, r, 0, r, r, r);
-    grd.addColorStop(0, "rgba(255,245,240,1)");
-    grd.addColorStop(0.18, "rgba(255,200,190,0.9)");
-    grd.addColorStop(0.45, "rgba(255,90,80,0.25)");
-    grd.addColorStop(1, "rgba(255,60,50,0)");
+    grd.addColorStop(0, `rgba(${pal.core},1)`);
+    grd.addColorStop(0.18, `rgba(${pal.mid},0.9)`);
+    grd.addColorStop(0.45, `rgba(${pal.bloom},0.25)`);
+    grd.addColorStop(1, `rgba(${pal.bloom},0)`);
     g.fillStyle = grd;
   } else {
     const grd = g.createRadialGradient(r, r, 0, r, r, r * 0.9);
-    grd.addColorStop(0, "rgba(255,190,180,0.32)");
-    grd.addColorStop(0.78, "rgba(255,170,160,0.42)");
-    grd.addColorStop(0.9, "rgba(255,210,200,0.55)");
-    grd.addColorStop(1, "rgba(255,120,110,0)");
+    grd.addColorStop(0, `rgba(${pal.mid},0.32)`);
+    grd.addColorStop(0.78, `rgba(${pal.mid},0.42)`);
+    grd.addColorStop(0.9, `rgba(${pal.mid},0.55)`);
+    grd.addColorStop(1, `rgba(${pal.bloom},0)`);
     g.fillStyle = grd;
   }
   g.beginPath();
@@ -85,14 +97,25 @@ function speckSprite(blur: number) {
 
 export type Lights = {
   resize(w: number, h: number, dpr: number): void;
-  /** filmT is how far through the film we are (0 to 1), t the clock in seconds, lit how far the lights are up. */
-  draw(filmT: number, t: number, lit: number, look: [number, number]): void;
+  /**
+   * filmT is how far through the film we are (0 to 1), t the clock in seconds, lit how far the lights are up,
+   * shiftX how far the elephant has slid from the centre, in pixels: the lights go with it.
+   */
+  draw(filmT: number, t: number, lit: number, look: [number, number], shiftX: number): void;
+  /** Switch the light to another world's colours. */
+  world(name: string): void;
 };
 
 export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights {
   const g = canvas.getContext("2d")!;
-  const tubes = LEVELS.map(tubeSprite);
-  const specks = LEVELS.map(speckSprite);
+  // Sprites are made the first time a world is shown.
+  const made = new Map<string, { tubes: ReturnType<typeof tubeSprite>[]; specks: HTMLCanvasElement[]; add: boolean; haze: number }>();
+  const sprites = (name: string) => {
+    const pal = PALETTES[name] ?? PALETTES.red;
+    if (!made.has(name)) made.set(name, { tubes: LEVELS.map((b) => tubeSprite(b, pal)), specks: LEVELS.map((b) => speckSprite(b, pal)), add: pal.add, haze: pal.haze });
+    return made.get(name)!;
+  };
+  let { tubes, specks, add, haze } = sprites("red");
   const rnd = rng(11);
 
   // Tubes sit on a loose shell round the elephant, at varied heights and angles. Two come close to the
@@ -140,14 +163,16 @@ export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights 
 
   const blurFor = (z: number) => clamp(Math.abs(z - FOCUS) / 3.2) * (LEVELS.length - 1);
 
-  const draw = (filmT: number, t: number, lit: number, look: [number, number]) => {
+  const draw = (filmT: number, t: number, lit: number, look: [number, number], shiftX: number) => {
     g.clearRect(0, 0, W, H);
     if (!W) return;
     const cam = camera(filmT);
     const cos = Math.cos(cam.yaw + look[0] * 0.05);
     const sin = Math.sin(cam.yaw + look[0] * 0.05);
     const f = Math.max(W, H * 1.2) * 0.62;
-    const cx = W / 2;
+    const cx = W / 2 + shiftX;
+    // On a phone the elephant fills the width, so in the white world (solid pink, not light) nothing may sit on it.
+    const wide = !add && W <= 760 ? 0.3 : 0;
     const cy = H * 0.46 + look[1] * 6;
     const view = (p: V3) => {
       const x = p[0] * cos - p[2] * sin;
@@ -170,7 +195,9 @@ export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights 
       const near = v[2] < FOCUS ? 1 + (FOCUS - v[2]) * 0.9 : 1;
       const size = Math.min(46, Math.max(2, s.s * q.k * 2.2 * near));
       const tw = 0.55 + 0.45 * Math.sin(t * 1.2 + s.tw);
-      const a = (0.35 + 0.65 * lit) * tw * (lvl > 2 ? 0.32 : 0.9);
+      // Over the elephant a speck reads as a mark on it: solid ones stay off it, big soft ones go faint.
+      const off = clamp((Math.abs(q.x - cx) / W - 0.1 - wide) / 0.1);
+      const a = (0.35 + 0.65 * lit) * tw * (lvl > 2 ? 0.32 * haze : 0.9) * (add ? (lvl > 2 ? 0.35 + 0.65 * off : 1) : off);
       if (q.x < -size || q.x > W + size || q.y < -size || q.y > H + size) continue;
       items.push({
         z: v[2],
@@ -198,14 +225,15 @@ export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights 
       // Tubes well in front of it may cross, large and soft, as if passing the lens.
       const midX = Math.abs((A.x + B.x) / 2 - cx) / W;
       const inFront = z < FOCUS - 1.2;
-      const clear = inFront ? 1 : clamp((midX - 0.13) / 0.1);
+      const column = clamp((midX - 0.13 - wide) / 0.1);
+      const clear = inFront && !wide ? 0.4 + 0.6 * column : column;
       if (clear <= 0) continue;
       const lvl = Math.round(blurFor(z));
       const sp = tubes[lvl];
       const thick = Math.max(2.2, tb.r * ((A.k + B.k) / 2) * 2);
       const scale = thick / sp.core;
       const len = Math.hypot(B.x - A.x, B.y - A.y);
-      const alpha = (0.4 + 0.6 * lit) * clear * (lvl >= 3 ? 0.6 : 1);
+      const alpha = (0.4 + 0.6 * lit) * clear * (lvl >= 3 ? 0.6 * haze : lvl === 2 ? 0.5 + 0.5 * haze : 1);
       items.push({
         z,
         fn: () => {
@@ -230,11 +258,13 @@ export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights 
     }
 
     items.sort((p, q) => q.z - p.z);
-    g.globalCompositeOperation = "lighter";
+    g.globalCompositeOperation = add ? "lighter" : "source-over";
     for (const it of items) it.fn();
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
   };
 
-  return { resize, draw };
+  const world = (name: string) => void ({ tubes, specks, add, haze } = sprites(name));
+
+  return { resize, draw, world };
 }
