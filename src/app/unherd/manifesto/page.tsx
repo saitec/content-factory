@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "../_brand";
-import { Footer } from "../_components/chrome";
+import { Footer } from "../_components/footer";
 import { Manifesto } from "../_components/manifesto";
 
 export const metadata: Metadata = {

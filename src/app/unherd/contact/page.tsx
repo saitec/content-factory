@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ConnectForm } from "../../herdunherd/_components/connect-form";
 import { brand } from "../_brand";
-import { Footer } from "../_components/chrome";
+import { Footer } from "../_components/footer";
 
 export const metadata: Metadata = {
   title: { absolute: `Get in touch: ${brand.name}` },
@@ -19,7 +19,7 @@ export default function ContactPage() {
               <br />
               touch
             </h1>
-            <p className="cap cap-s">Drop your request and we&apos;ll get back to you.</p>
+            <p className="talk-sub">Drop your request and we&apos;ll get back to you within a working day.</p>
             <a className="talk-mail" href={`mailto:${brand.email}`}>
               {brand.email}
             </a>

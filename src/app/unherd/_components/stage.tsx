@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { brand } from "../_brand";
+import { Footer } from "./footer";
 import { createFilm, type Layer } from "./film";
 import { createLights } from "./lights";
+import { createPager } from "./pager";
 
 /**
  * The top of the page. When the page appears a short film plays on its own: from behind the elephant's
@@ -12,7 +14,7 @@ import { createLights } from "./lights";
  * looping video of the same walk, so the loop takes over on a matched frame and he keeps walking for as
  * long as you stay. The scroll moves only the camera, pulling back from his face to the full figure and
  * sliding him aside for the copy. Light tubes and bokeh hang round him in 3D (lights.ts, moving with the
- * same camera), and four blocks of copy take turns at the sides.
+ * same camera), and four two-line headlines take turns at the sides. One scroll moves on one headline (pager.ts).
  *
  * The film is still frames (public/unherd/film/{d,m}/NNN.webp; d is 16:9, m a 9:16 centre cut of it).
  * The walk is public/unherd/film/walk.mp4 (walk-m.mp4 on phones), a tall 9:16 video, so a close crop of it
@@ -26,14 +28,15 @@ const LAST = FRAMES - 1;
 const FPS = 24;
 
 /**
- * Where each block of copy is on screen, as scroll progress through the stage.
- * side: where the copy sits (1 right, -1 left); the camera slides the elephant the other way.
+ * The four headlines. at: where the scroll comes to rest for each, as progress through the stage; from and
+ * to: the stretch over which it shows. side: where it sits (1 right, -1 left); the camera slides the
+ * elephant the other way.
  */
 const BEATS = [
-  { key: "a", from: -1, to: 0.19, side: 1 },
-  { key: "b", from: 0.25, to: 0.44, side: -1 },
-  { key: "c", from: 0.5, to: 0.69, side: 1 },
-  { key: "d", from: 0.75, to: 2, side: -1 },
+  { key: "a", at: 0, from: -1, to: 0.17, side: 1 },
+  { key: "b", at: 0.34, from: 0.2, to: 0.5, side: -1 },
+  { key: "c", at: 0.67, from: 0.53, to: 0.84, side: 1 },
+  { key: "d", at: 1, from: 0.87, to: 2, side: -1 },
 ];
 
 /**
@@ -83,12 +86,14 @@ export function Stage() {
   const root = useRef<HTMLElement>(null);
   const filmCanvas = useRef<HTMLCanvasElement>(null);
   const light = useRef<HTMLCanvasElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = root.current;
     const cv = filmCanvas.current;
     const lc = light.current;
-    if (!el || !cv || !lc) return;
+    const pin = pinned.current;
+    if (!el || !cv || !lc || !pin) return;
 
     let disposed = false;
     const html = document.documentElement;
@@ -96,6 +101,7 @@ export function Stage() {
     const beats = BEATS.map((b) => ({ ...b, el: el.querySelector<HTMLElement>(`[data-beat="${b.key}"]`) }));
     const film = createFilm(cv);
     const lights = createLights(lc, still);
+    const unpage = createPager(el, pin, BEATS.map((b) => b.at));
 
     const progress = () => {
       const r = el.getBoundingClientRect();
@@ -212,8 +218,8 @@ export function Stage() {
       const beat = beats.find((b) => p >= b.from && p < b.to);
       side += ((beat && turn > 0.6 && W > 760 ? beat.side : 0) - side) * (still ? 1 : 1 - Math.exp(-dt * 2.2));
       el.style.setProperty("--side", side.toFixed(3));
-      const slide = side * W * 0.19;
-      const pull = clamp(p / 0.86);
+      const slide = side * W * 0.24;
+      const pull = clamp(p);
 
       // The camera, given as where his sunglasses are on screen and how wide they are.
       // While he turns: the frame fills the screen, a little enlarged, easing out as he comes round.
@@ -281,6 +287,7 @@ export function Stage() {
     raf = requestAnimationFrame(tick);
     return () => {
       disposed = true;
+      unpage();
       html.classList.remove("un-ask");
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -292,8 +299,8 @@ export function Stage() {
   }, []);
 
   return (
-    <section ref={root} className="stage" id="top" aria-label={`${brand.name}, a creative agency`}>
-      <div className="stage-pin">
+    <section ref={root} className="stage" id="top" aria-label={`${brand.name}, a creative agency`} data-lenis-prevent>
+      <div ref={pinned} className="stage-pin">
         <canvas ref={filmCanvas} className="stage-film" aria-hidden />
         <div className="stage-dark" aria-hidden />
         <canvas ref={light} className="stage-light" aria-hidden />
@@ -301,43 +308,41 @@ export function Stage() {
 
         <div className="beat beat-right" data-beat="a">
           <h1 className="h">
-            We never
+            A creative agency
             <br />
-            forget
+            that never forgets
           </h1>
-          <p className="cap">{brand.name} is a creative agency with an elephant&apos;s memory.</p>
         </div>
 
         <div className="beat beat-left" data-beat="b">
           <h2 className="h">
-            The elephant
+            We make brands the
             <br />
-            in the room
+            elephant in the room
           </h2>
-          <p className="cap">We say what nobody&apos;s saying, and make it impossible to ignore.</p>
         </div>
 
         <div className="beat beat-right" data-beat="c">
           <h2 className="h">
-            For the
+            For brave brands out
             <br />
-            brave ones
+            to make a difference
           </h2>
-          <p className="cap">{brand.line}</p>
         </div>
 
         <div className="beat beat-left" data-beat="d">
           <h2 className="h">
-            Got something
+            Got something big?
             <br />
-            big in mind?
+            Let&apos;s make it loud
           </h2>
-          <p className="cap cap-s">Drop your request and we&apos;ll get back to you.</p>
           <Link className="btn" href={`${brand.home}/contact`}>
             <span>Get in touch</span>
             <span aria-hidden>→</span>
           </Link>
         </div>
+
+        <Footer className="stage-foot" />
       </div>
     </section>
   );

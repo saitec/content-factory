@@ -123,3 +123,12 @@ Still open: the name and domain (Sai), the form's inbox (it opens a mailto to a 
 - **Menu, after the reference (aks-six-sigma.vercel.app):** three round glass buttons top centre (home, sound, menu); the menu is a blurred sheet over the whole screen with a short numbered list in the middle and a line of links under it. Ours is in the site's dark red, and the numerals are the same font (the reference uses a mono for them).
 - **Nothing at the foot of the screen.** The way to the contact page is a button top right, a little bigger; it steps aside while the film's last block shows its own, larger button. On the contact page it reads "Back home".
 - **Loader:** the logo is the progress bar (faint, filling from the left), with the count in large numerals bottom left.
+
+## Round 6
+
+- **Header:** the logo on the left; on the right the contact button and the menu button. The home and sound buttons are gone, and so is the sound. The menu sheet keeps its short numbered list; the line of social links under it is gone.
+- **Film copy:** headlines only, no caption under them. Each is two fuller lines that say what the agency is: "A creative agency / that never forgets", "We make brands the / elephant in the room", "For brave brands out / to make a difference", "Got something big? / Let's make it loud". One size, a little larger than before; the elephant slides further aside to make room.
+- **One scroll, one step (`pager.ts`):** inside the film and the manifesto a turn of the wheel, a swipe or an arrow key glides to the next headline or line and stops there. Past the last step the page scrolls on as usual. The pinned screens take `touch-action: none`, so on a phone a swipe pages instead of dragging.
+- **Manifesto, after the reference's "journey" section:** the lines sit in the middle and are read one per scroll, the next one dim beneath. With each line a tilted photograph of the elephant and a numbered word land at the sides and stay. On narrow screens the photographs gather in one pile above the lines.
+- **Contact page:** a dark room instead of bright red so the form reads, wider side margins that bring both halves toward the middle, larger labels and fields.
+- **Footer:** one small line, "© 2026 Herdunherd" and "Part of ShopOS AI Labs". On the home page it rides at the foot of the film's last screen.
