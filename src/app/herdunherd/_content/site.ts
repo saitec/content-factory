@@ -3,13 +3,14 @@
  * Like the projects, every client and number here is a placeholder for the prototype.
  */
 import type { Motif } from "../_components/pixel-art";
-import { BASE } from "../_components/paths";
 
 export type Service = {
   n: string;
   title: string;
   tags: string[];
   body: string;
+  /** One line for the home page, where the services play over the flock. */
+  short: string;
   /** Project slugs: the first fills the media panel, the rest are listed under WORK. */
   media: string;
   work: string[];
@@ -21,6 +22,7 @@ export const services: Service[] = [
     title: "Herd Reading",
     tags: ["Feed Audits", "Category Reports", "Trend Mapping", "Competitor Teardowns", "Positioning", "Tone of Voice", "Content Pillars"],
     body: "Before we make anything, we read what your category posts. Every brand in your feed, every format, every cliché. You get a map of where the herd is standing, and the empty ground nobody is using yet.",
+    short: "We read what your category posts, then find the empty ground nobody is using.",
     media: "bramble-skin-ingredient-file",
     work: ["bramble-skin-ingredient-file", "nimbus-bank-receipts"],
   },
@@ -29,6 +31,7 @@ export const services: Service[] = [
     title: "Social",
     tags: ["Static Posts", "Carousels", "Reels", "Stories", "Ad Creatives", "Community Replies", "Always-On Plans"],
     body: "Creative for brands that live in the feed. A weekly drop, written and made for each platform, never resized from one master. Built so people stop scrolling, not so it fills a calendar.",
+    short: "A weekly drop made for each platform, never resized from one master.",
     media: "koto-ramen-nine-second-menu",
     work: ["koto-ramen-nine-second-menu", "mallow-dog-food-good-boy-reviews"],
   },
@@ -37,6 +40,7 @@ export const services: Service[] = [
     title: "Film",
     tags: ["Brand Films", "Product Films", "Launch Films", "Hero Spots", "Scripts", "Casting", "Cutdowns"],
     body: "One idea, written and shot properly, with versions for the feed so it doesn't live only on your homepage. We write the joke first and the shot list second.",
+    short: "One idea, written and shot properly, with cuts made for the feed.",
     media: "halden-oat-milk-explained-badly",
     work: ["halden-oat-milk-explained-badly", "pell-running-last-place"],
   },
@@ -45,6 +49,7 @@ export const services: Service[] = [
     title: "Production",
     tags: ["Shoots", "Motion", "Pixel Art", "3D", "Illustration", "Sound", "Edit", "Subtitles"],
     body: "Everything that turns an idea into files. A small crew that shoots, animates, builds in 3D and edits in-house, so the thing you approved is the thing that goes out.",
+    short: "Shoots, motion, 3D and edit in-house, so what you approved is what goes out.",
     media: "hush-audio-silent-commute",
     work: ["hush-audio-silent-commute", "voltine-kettle-the-job"],
   },
@@ -220,14 +225,6 @@ export const articles: Article[] = [
   },
 ];
 
-export const latest = [
-  { tag: "Open Position", tone: "yellow", text: "Motion Designer", href: `${BASE}/careers/motion-designer` },
-  { tag: "Open Position", tone: "yellow", text: "Social Producer", href: `${BASE}/careers/social-producer` },
-  { tag: "Notes", tone: "peach", text: articles[0].short, href: `${BASE}/news/${articles[0].slug}` },
-  { tag: "Studio", tone: "peach", text: articles[1].short, href: `${BASE}/news/${articles[1].slug}` },
-  { tag: "New Work", tone: "lav", text: "Fernway: The Decaf Detective", href: `${BASE}/work/fernway-coffee-decaf-detective` },
-] as const;
-
 export const privacy = [
   { id: "general", h: "General Use", p: ["By using this site, you agree to this privacy policy. This is a prototype; the policy below describes how the finished site is meant to work and will be reviewed before launch."] },
   {
@@ -243,25 +240,22 @@ export const privacy = [
   { id: "links", h: "Third-Party Links", p: ["Some links go to other sites, like social networks. Their privacy policies apply once you're there, not ours."] },
 ];
 
-/** Kind words from clients. Placeholders, like every client on this prototype. */
+/**
+ * Kind words from clients. Placeholders until real quotes come in: we don't fake these.
+ * The names and roles hold the layout and get swapped with the real ones.
+ */
 export type Testimonial = { quote: string; name: string; role: string; client: string };
 export const testimonials: Testimonial[] = [
-  {
-    quote: "They showed us what our whole category was posting, then made the one thing that looked like none of it. Saves tripled in a month.",
-    name: "Mara Lind",
-    role: "Head of Brand",
-    client: "Halden Oat",
-  },
-  {
-    quote: "Every brief comes back with a read on the herd first. It is the most useful slide we get all week.",
-    name: "Kenji Arai",
-    role: "Founder",
-    client: "Koto Ramen",
-  },
-  {
-    quote: "Fast, opinionated, and right more often than we would like to admit.",
-    name: "Priya Nair",
-    role: "Marketing Lead",
-    client: "Hush Audio",
-  },
+  { quote: "Real client words coming soon. We won't fake these.", name: "Mara Lind", role: "Head of Brand", client: "Halden Oat" },
+  { quote: "Real client words coming soon.", name: "Kenji Arai", role: "Founder", client: "Koto Ramen" },
+  { quote: "Real client words coming soon.", name: "Priya Nair", role: "Marketing Lead", client: "Hush Audio" },
+];
+
+/** Why the one sheep stands out, on the home page: real craft first, AI where it earns a place. */
+export const why = [
+  { name: "Brand memory", line: "Your rules, references and every past post in one place. Nothing gets made without it." },
+  { name: "Feed read", line: "A running read of what your category posts, every week, so we can make the other thing." },
+  { name: "Hybrid shoots", line: "Real sets, real crews, real people. The part AI can't fake." },
+  { name: "Mixed media", line: "AI, 3D, collage, type and stop-motion, layered on top of what we shot." },
+  { name: "Taste", line: "A person calls every cut. That's the part you're paying for." },
 ];

@@ -42,6 +42,10 @@
 }
 
 @theme inline {
+  /* shadcn names, for components in src/components/ui. A page can set --background / --foreground to retheme them. */
+  --color-background: var(--background, var(--cream));
+  --color-foreground: var(--foreground, var(--ink));
+  --color-muted-foreground: var(--muted-foreground, var(--muted));
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
