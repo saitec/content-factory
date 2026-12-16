@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
-import { FolioHome, folioContent } from '@/modules/shopos-folio';
+import { WallHome, wallContent } from '@/modules/shopos-wall';
 
 import { SmoothScroll } from './smooth-scroll';
 
 export const metadata: Metadata = {
-  title: { absolute: folioContent.meta.title },
+  title: { absolute: wallContent.meta.title },
   // A preview of the ShopOS home; shopos.ai is the page to index.
   robots: { index: false, follow: false },
 };
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ShoposWebsitePage() {
   return (
     <SmoothScroll>
-      <FolioHome />
+      <WallHome />
     </SmoothScroll>
   );
 }
