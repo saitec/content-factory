@@ -657,13 +657,6 @@
   visibility: hidden;
 }
 
-.gh-story-dots {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 /* The paragraphs, one over the other; Story.tsx slides the column so the one
    being read sits in the middle. */
 .gh-story-col {
@@ -752,62 +745,8 @@
 
 /* The slop, toned right down: near grey, a little flat, so the page stays
    quiet and the good draft is the one thing in full colour when it turns up. */
-.gh-story-item[data-grid]:not([data-tile]) img:not(.gh-story-good) {
+.gh-story-item[data-grid] img:not(.gh-story-good) {
   filter: saturate(0.2) contrast(0.9) brightness(1.04);
-}
-
-/* A model: its mark on a white tile, its name under it. Every tile is laid
-   out the same: the mark in the same place, the name starting on the same
-   line under it, one line or two. All of it scales off the tile's size,
-   --s, which Story.tsx sets. */
-.gh-story-item[data-tile] {
-  --s: 84px;
-  --label: max(9px, calc(var(--s) * 0.084));
-  box-sizing: border-box;
-  display: grid;
-  grid-template-rows: 1fr calc(2.5 * var(--label));
-  place-items: center;
-  gap: calc(var(--s) * 0.05);
-  padding: calc(var(--s) * 0.12) calc(var(--s) * 0.06) calc(var(--s) * 0.09);
-  border-radius: calc(var(--s) * 0.2);
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.04),
-    0 4px 12px -8px rgb(28 28 60 / 0.12);
-}
-
-.gh-story-item[data-tile] img {
-  width: auto;
-  height: calc(var(--s) * 0.32);
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.gh-story-item[data-tile] figcaption {
-  align-self: start;
-  width: 100%;
-  color: #5d626b;
-  font-size: var(--label);
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* A model with no mark: its initial. */
-.gh-story-mono {
-  display: grid;
-  place-items: center;
-  height: calc(var(--s) * 0.32);
-  aspect-ratio: 1;
-  border-radius: 30%;
-  background: var(--gh-paper-ink);
-  color: #fff;
-  font-family: var(--gh-display);
-  font-size: calc(var(--s) * 0.17);
-  font-weight: 700;
 }
 
 /* The good draft: it turns up over the slop in its cell, ringed in ink, a
@@ -845,8 +784,98 @@
 
 /* A studio's logo as a die-cut sticker (made in Sloosh, cut out by scripts/glass-home/cut_stickers.py),
    lying on the paper: a soft shadow under it. */
-.gh-story-item[data-sticker] img {
+.gh-story-item[data-piece='sticker'] img {
   filter: drop-shadow(0 1px 1.5px rgb(28 28 60 / 0.16)) drop-shadow(0 3px 6px rgb(28 28 60 / 0.06));
+}
+
+/* Screens and chats: over the dim lines either side of the one being read,
+   like the grid (they never cover that one). */
+.gh-story-item:is([data-piece='screen'], [data-piece='chat']) {
+  z-index: 16;
+}
+
+/* A product screen, as captured: a thin edge and a soft shadow on the paper. */
+.gh-story-item[data-piece='screen'] img {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 10px 28px -12px rgb(28 28 60 / 0.22);
+}
+
+/* A chat with the Warehouse plugged in: our own card, not either app's
+   screen. Everything in it scales off the card's width. */
+.gh-chat {
+  container-type: size;
+  width: calc(var(--h) * 100svh * var(--a));
+  height: calc(var(--h) * 100svh);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--gh-paper-ink);
+  text-align: left;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 10px 28px -12px rgb(28 28 60 / 0.22);
+}
+
+.gh-chat-in {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 7cqw;
+}
+
+:where(.gh-chat) p {
+  margin: 0;
+}
+
+.gh-chat-app {
+  font-size: 3.6cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7079;
+}
+
+/* What was asked: the user's bubble, on the right. */
+.gh-chat-ask {
+  align-self: flex-end;
+  max-width: 82%;
+  margin-top: 7cqw;
+  padding: 3.6cqw 4.6cqw;
+  border-radius: 5cqw 5cqw 1.4cqw 5cqw;
+  background: #f1f2f4;
+  font-size: 4.6cqw;
+  line-height: 1.35;
+}
+
+.gh-chat-read {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin-top: 6cqw;
+  font-size: 3cqw;
+  color: #6b7079;
+}
+
+/* A folder, drawn: the Warehouse being read. */
+.gh-chat-read::before {
+  content: '';
+  flex: none;
+  width: 4.2cqw;
+  height: 3.2cqw;
+  border: 1.5px solid currentColor;
+  border-radius: 0.6cqw;
+  border-top-left-radius: 0;
+}
+
+.gh-chat-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  margin-top: 4.4cqw;
+  font-size: 4.6cqw;
+  line-height: 1.38;
 }
 
 .gh-story-foot {
@@ -1150,7 +1179,7 @@
   }
 
   .gh-foot-big::after {
-    animation: none !important;
+    animation: none;
   }
 }
 

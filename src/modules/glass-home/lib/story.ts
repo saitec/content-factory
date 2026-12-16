@@ -1,5 +1,3 @@
-import type { DotScene } from './storyDots';
-
 /**
  * What comes up around each paragraph of the story:
  *   drafts:  a few drafts for one brief each side, all slop; a scroll on,
@@ -7,35 +5,33 @@ import type { DotScene } from './storyDots';
  *   acquire: the studios' logos as letter stickers, cut to their shape; some
  *            flat, some with a corner peeling, never the same corner twice
  *            in a row. Stuck down, they don't move.
- *   memory:  dot art, the Warehouse: folders drawn in dots each side, named.
- *   models:  both sides filled with the models Sloosh runs, on tiles.
- *   harness: dot art, the models' clusters wired into the text.
+ *   memory:  the Warehouse: a brand's folder open one side, a search across
+ *            its folders the other.
+ *   models:  Sloosh's models page, either side.
+ *   harness: the brand's taste at work in a chat, in Claude one side and in
+ *            ChatGPT the other (cards of our own, not either app's screen).
  *   human:   nothing; the whole line is marked.
  *
- * Floating pieces: x and y place a piece from the middle of the screen, as a
+ * Placed pieces (stickers, screens, chats): x and y place a piece from the middle of the screen, as a
  * share of half its width and height (-1 the left or top edge, 1 the right
  * or bottom); h is its height in screen heights; r its tilt in degrees.
  * Grid pieces are laid out by Story.tsx on the paper's dot grid, filling the
  * room either side of the text, nearest the text first.
  */
 
-const MODELS = '/images/glass-home/story/models';
+const PRODUCT = '/images/glass-home/product';
 const DRAFTS = '/images/glass-home/story/drafts';
 const STICKERS = '/images/glass-home/story/stickers';
 
-/** A piece on the grid: a draft, or a model's tile. */
+/** A piece on the grid: a draft. */
 export interface GridItem {
-  /** A picture; none for a model's tile with a monogram. */
-  src?: string;
-  /** A model's mark on a tile, with its name. */
-  label?: string;
+  src: string;
   /** The picture that turns up in this one's place on the reveal (the good draft). */
   reveal?: string;
 }
 
-/** A studio's logo as a sticker, placed by hand. */
-export interface Sticker {
-  src: string;
+/** Where a piece placed by hand goes, and its size. */
+interface Placed {
   /** Width over height. */
   aspect: number;
   x: number;
@@ -46,6 +42,30 @@ export interface Sticker {
   phone: [number, number];
 }
 
+/** A studio's logo as a sticker. */
+export interface Sticker extends Placed {
+  kind: 'sticker';
+  src: string;
+}
+
+/** A screen from one of our products, as captured (scripts/glass-home/capture_product.mjs). */
+export interface Shot extends Placed {
+  kind: 'screen';
+  src: string;
+}
+
+/** A chat in an assistant with the Warehouse plugged in: asked, the Warehouse read, answered. */
+export interface Chat extends Placed {
+  kind: 'chat';
+  app: string;
+  ask: string;
+  /** The Warehouse folders it reads. */
+  read: string;
+  answer: string[];
+}
+
+export type Piece = Sticker | Shot | Chat;
+
 export interface StoryGrid {
   /** Width over height of a cell. */
   aspect: number;
@@ -53,10 +73,8 @@ export interface StoryGrid {
   pitch: number;
 }
 
-/** A scene is laid on the grid, or is stickers (or nothing) placed by hand. */
-export type StoryScene =
-  | { dots?: DotScene; grid: StoryGrid; items: GridItem[] }
-  | { dots?: DotScene; grid?: undefined; items: Sticker[] };
+/** A scene is laid on the grid, or is pieces (or nothing) placed by hand. */
+export type StoryScene = { grid: StoryGrid; items: GridItem[] } | { grid?: undefined; items: Piece[] };
 
 /**
  * A studio's sticker, made in Sloosh from its logo and cut out of its green
@@ -72,6 +90,7 @@ const sticker = (
   r: number,
   phone: [number, number]
 ): Sticker => ({
+  kind: 'sticker',
   src: `${STICKERS}/${name}.webp`,
   aspect: w / h,
   x,
@@ -90,24 +109,17 @@ const SLOP = [
 /** The ones shown: one of each kind, three a side (the first is where the good one turns up). */
 const SHOWN = [0, 1, 3, 2, 5, 10];
 
-/**
- * The models Sloosh runs, as its models page lists them (sloosh.ai/models,
- * December 2026), by their makers' marks (LobeHub's icon set, MIT). Magi has
- * no mark there: its tile shows a monogram.
- */
-const MODEL_MARKS: [string | null, string][] = [
-  ['openai', 'GPT Image 2.6'], ['gemini-color', 'Nano Banana Pro'], ['bytedance-color', 'Seedream 5.5'],
-  ['kling-color', 'Kling 4.0'], ['flux', 'FLUX 3'], ['bytedance-color', 'Seedance 2.5'],
-  ['minimax-color', 'MiniMax H3'], ['alibaba-color', 'Wan 3'], ['gemini-color', 'Nano Banana 2.1'],
-  ['meta-color', 'Meta Muse'], ['gemini-color', 'Gemini Omni'], ['grok', 'Grok Imagine'],
-  ['ideogram', 'Ideogram 4.5'], ['luma-color', 'Ray 3.2'], ['elevenlabs', 'ElevenLabs v4'],
-  ['krea', 'Krea 3'], ['kling-color', 'Kling V3 Omni'], ['google-color', 'Lyria 3.5'],
-  ['qwen-color', 'Qwen Image 3'], ['luma-color', 'Uni-1'], ['fishaudio', 'Fish Audio S2.1'],
-  ['recraft', 'Recraft V4.1'], ['alibaba-color', 'Happy Horse'], ['elevenlabs', 'Eleven Music'],
-  ['sensenova-color', 'SenseNova U1'], [null, 'Magi-2'], ['minimax-color', 'MiniMax Speech'],
-  ['prunaai-color', 'P-Video 2 Pro'], ['kling-color', 'Kling Image 4'], ['gemini-color', 'Gemini TTS'],
-  ['elevenlabs', 'ElevenLabs Dubbing'], ['minimax-color', 'MiniMax H3 Image'],
-];
+/** A product screen: w and h its size in px, so it keeps its shape; h is screen heights. */
+const shot = (
+  name: string,
+  w: number,
+  h: number,
+  size: number,
+  x: number,
+  y: number,
+  r: number,
+  phone: [number, number]
+): Shot => ({ kind: 'screen', src: `${PRODUCT}/${name}.webp`, aspect: w / h, x, y, h: size, r, phone });
 
 /** By the story's paragraph ids (content.story.parts). */
 export const STORY_SCENES: Record<string, StoryScene> = {
@@ -132,12 +144,58 @@ export const STORY_SCENES: Record<string, StoryScene> = {
       sticker('jammie', 794, 272, 0.62, 0.48, 3, [0.44, 0.68]),
     ],
   },
-  memory: { dots: 'memory', items: [] },
-  // Every model Sloosh runs: their marks on tiles, filling the page.
-  models: {
-    grid: { aspect: 1, pitch: 140 },
-    items: MODEL_MARKS.map(([file, name]) => ({ src: file ? `${MODELS}/${file}.svg` : undefined, label: name })),
+  // The Warehouse: one brand's folder open, and a search across all of them.
+  memory: {
+    items: [
+      shot('warehouse-folder', 1300, 972, 0.31, -0.69, -0.14, -2, [-0.22, -0.6]),
+      shot('warehouse-search', 1300, 833, 0.26, 0.69, 0.18, 2.5, [0.22, 0.6]),
+    ],
   },
-  harness: { dots: 'harness', items: [] },
+  // Sloosh: its models page, the top and further down.
+  models: {
+    items: [
+      shot('sloosh-models', 1300, 768, 0.245, -0.69, 0.16, 2, [-0.22, -0.6]),
+      shot('sloosh-grid', 1300, 1129, 0.33, 0.69, -0.12, -2.5, [0.22, 0.6]),
+    ],
+  },
+  // The same Warehouse, read from inside Claude and inside ChatGPT.
+  harness: {
+    items: [
+      {
+        kind: 'chat',
+        app: 'In Claude',
+        ask: 'Three launch captions for Olio’s new menu, in our voice.',
+        read: 'Brand kit, Rules',
+        answer: [
+          'Proper pizza, properly hot. The new menu’s here.',
+          'Eight new pies. 485°C. Ninety seconds. You know what to do.',
+          'New menu, same oven. Come hungry.',
+        ],
+        aspect: 0.9,
+        x: -0.68,
+        y: -0.06,
+        h: 0.42,
+        r: -1.5,
+        phone: [-0.2, -0.55],
+      },
+      {
+        kind: 'chat',
+        app: 'In ChatGPT',
+        ask: 'Write Friday’s offer email, short. Use the reel we posted.',
+        read: 'Brand kit, Media',
+        answer: [
+          'Subject: Friday’s on us (almost)',
+          'Two pies, one price, all Friday. The oven’s already at 485°C.',
+          'Attached: friday-offer-reel.mp4',
+        ],
+        aspect: 0.9,
+        x: 0.68,
+        y: 0.08,
+        h: 0.42,
+        r: 2,
+        phone: [0.2, 0.55],
+      },
+    ],
+  },
   human: { items: [] },
 };

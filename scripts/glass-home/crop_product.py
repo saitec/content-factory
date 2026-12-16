@@ -23,7 +23,7 @@ CROPS = {
     "warehouse-folder": ("warehouse-folder", (0.0, 0.0, 0.66, 0.79), 1300),
     "warehouse-search": ("warehouse-search", (0.205, 0.095, 0.785, 0.69), 1300),
     "sloosh-models": ("sloosh-models", (0.0, 0.055, 1.0, 1.0), 1300),
-    "sloosh-grid": ("sloosh-grid", (0.0, 0.055, 1.0, 0.8), 1300),
+    "sloosh-grid": ("sloosh-grid", (0.0, 0.055, 0.5, 0.75), 1300),
 }
 
 
