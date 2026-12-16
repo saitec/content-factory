@@ -11,7 +11,7 @@ import { brand, inviteHref } from "../_brand";
  * The scroll draws them on a canvas, blending neighbours so it stays smooth however fast you scroll.
  * Loading progress goes out as a "unherd:progress" event for the loader.
  */
-export const FRAMES = 1;
+export const FRAMES = 145;
 const BASE = "/unherd/film";
 
 /** Where each block of copy is on screen, as scroll progress through the stage. */
@@ -159,11 +159,15 @@ export function Stage() {
         const a = project(s.x - dx, s.y - dy + bob, s.z);
         const b = project(s.x + dx, s.y + dy + bob, s.z);
         if (!a || !b) continue;
-        const w = s.w * ((a.k + b.k) / 2) * 0.004;
+        // Keep the middle clear: streaks fade out as they cross the column the elephant stands in.
+        const mid = Math.abs((a.x + b.x) / 2 - cx) / W;
+        const keep = clamp((mid - 0.12) / 0.12);
+        if (keep <= 0) continue;
+        const w = s.w * ((a.k + b.k) / 2) * 0.003;
         lx.lineCap = "round";
         lx.shadowColor = "rgba(255,150,140,0.9)";
         lx.shadowBlur = w * 6;
-        lx.strokeStyle = `rgba(255,235,230,${0.55 + 0.4 * lit})`;
+        lx.strokeStyle = `rgba(255,235,230,${(0.5 + 0.45 * lit) * keep})`;
         lx.lineWidth = w;
         lx.beginPath();
         lx.moveTo(a.x, a.y);
@@ -178,11 +182,16 @@ export function Stage() {
     let raf = 0;
     let visible = true;
     const t0 = performance.now();
+    let last = t0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
+      const now = performance.now();
+      const dt = Math.min(0.25, (now - last) / 1000);
+      last = now;
       if (!visible || !W) return;
       const goal = progress();
-      cur += (goal - cur) * (still ? 1 : 0.14);
+      // Eased by time, not by frame, so a slow frame rate can't leave the film behind the scroll.
+      cur += (goal - cur) * (still ? 1 : 1 - Math.exp(-dt * 9));
       const p = cur;
 
       const at = clamp(p / 0.9) * (FRAMES - 1);
