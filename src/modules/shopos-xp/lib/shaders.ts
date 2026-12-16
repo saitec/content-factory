@@ -49,9 +49,10 @@ void main() {
 
 export const paperFragment = /* glsl */ `
 uniform sampler2D uMap;
+uniform sampler2D uRealMap;
 uniform sampler2D uWet;
 uniform vec4 uCrop;      // centre x, centre y (from the top), width, height in uv
-uniform vec2 uTexel;     // one texel of the map, in sheet uv
+uniform vec4 uRealCrop;  // the same, for the picture held underneath
 uniform vec2 uRes;       // drawing buffer size, for the wet map
 uniform float uAspect;   // sheet width / height
 uniform float uShape;    // 0 sheet, 1 blob
@@ -68,31 +69,20 @@ ${noise}
 
 const vec3 PAPER = vec3(0.957, 0.953, 0.937);
 
-vec2 cropUv(vec2 uv) {
-  return vec2(uCrop.x + (uv.x - 0.5) * uCrop.z, (1.0 - uCrop.y) + (uv.y - 0.5) * uCrop.w);
+vec2 cropUv(vec2 uv, vec4 c) {
+  return vec2(c.x + (uv.x - 0.5) * c.z, (1.0 - c.y) + (uv.y - 0.5) * c.w);
 }
 
-vec3 picture(vec2 uv) { return texture2D(uMap, cropUv(uv)).rgb; }
+vec3 picture(vec2 uv) { return texture2D(uRealMap, cropUv(uv, uRealCrop)).rgb; }
 
-// A photo, loosened into watercolour: wobbled, lightly pooled into flat tones,
-// lifted toward the paper, darker where tones meet, granulated.
+// The painting, as it sits on this sheet: a faint wobble as if the paper had cockled,
+// and a little granulation so it reads as pigment rather than a print.
 vec3 watercolour(vec2 uv) {
   vec2 q = uv * vec2(uAspect, 1.0) * 6.0;
-  vec2 wob = (vec2(vnoise(q + uSeed), vnoise(q + uSeed + 7.3)) - 0.5) * 0.014;
-  vec2 t = cropUv(uv + wob);
-  vec3 c = texture2D(uMap, t).rgb;
-  vec2 o = uTexel * 2.5;
-  float gx = dot(texture2D(uMap, t + vec2(o.x, 0.0)).rgb - texture2D(uMap, t - vec2(o.x, 0.0)).rgb, vec3(0.333));
-  float gy = dot(texture2D(uMap, t + vec2(0.0, o.y)).rgb - texture2D(uMap, t - vec2(0.0, o.y)).rgb, vec3(0.333));
-  float edge = clamp(length(vec2(gx, gy)) * 2.4, 0.0, 1.0);
-  c = mix(c, floor(c * 7.0 + 0.5) / 7.0, 0.35);
-  float l = dot(c, vec3(0.299, 0.587, 0.114));
-  c = mix(c, vec3(l), 0.1);
-  c = mix(PAPER, c, 0.86);
+  vec2 wob = (vec2(vnoise(q + uSeed), vnoise(q + uSeed + 7.3)) - 0.5) * 0.004;
+  vec3 c = texture2D(uMap, cropUv(uv + wob, uCrop)).rgb;
   float g = vnoise(uv * vec2(uAspect, 1.0) * 170.0 + uSeed * 11.0);
-  c *= 0.95 + 0.09 * g;
-  c *= 1.0 - edge * 0.42;
-  return c;
+  return c * (0.97 + 0.05 * g);
 }
 
 float shapeMask(vec2 uv) {
@@ -151,7 +141,8 @@ void main() {
   col *= 1.0 - 0.14 * wetEdge * c1;
 
   // Held: the picture underneath comes through in a watery dissolve.
-  float real = smoothstep(n2 - 0.08, n2, uReal * 1.12);
+  // The noise dips below zero in places, so gate on uReal itself or the poster leaks through at rest.
+  float real = uReal > 0.001 ? smoothstep(n2 - 0.08, n2, uReal * 1.12) : 0.0;
   col = mix(col, picture(uv), real);
 
   float paint = uShape < 0.5 ? 1.0 : max(c1, real);

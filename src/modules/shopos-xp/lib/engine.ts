@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import type { Paper } from '../content';
+import type { Crop, Paper } from '../content';
 import { groundFragment, groundVertex, paperFragment, paperVertex, quadVertex, wetFragment } from './shaders';
 import { cameraAt, isShown } from './xp';
 
@@ -117,7 +117,8 @@ export class XpEngine {
     });
     this.wetScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.wetMat));
 
-    const fullMat = this.paperMaterial(1.6, 0, 0, { x: 0.5, y: 0.5, w: 1, h: 1 });
+    const whole = { x: 0.5, y: 0.5, w: 1, h: 1 };
+    const fullMat = this.paperMaterial(1.6, 0, 0, whole, whole);
     fullMat.uniforms.uCurve.value = 1;
     const fullMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fullMat);
     fullMesh.visible = false;
@@ -128,7 +129,7 @@ export class XpEngine {
     this.resize();
   }
 
-  private paperMaterial(aspect: number, shape: number, seed: number, crop: Paper['crop']) {
+  private paperMaterial(aspect: number, shape: number, seed: number, crop: Crop, realCrop: Crop) {
     return new THREE.ShaderMaterial({
       vertexShader: paperVertex,
       fragmentShader: paperFragment,
@@ -137,9 +138,10 @@ export class XpEngine {
       side: THREE.DoubleSide,
       uniforms: {
         uMap: { value: null },
+        uRealMap: { value: null },
         uWet: { value: null },
         uCrop: { value: new THREE.Vector4(crop.x, crop.y, crop.w, crop.h) },
-        uTexel: { value: new THREE.Vector2(1 / 1600, 1 / 1000) },
+        uRealCrop: { value: new THREE.Vector4(realCrop.x, realCrop.y, realCrop.w, realCrop.h) },
         uRes: { value: new THREE.Vector2(1, 1) },
         uAspect: { value: aspect },
         uShape: { value: shape },
@@ -162,7 +164,7 @@ export class XpEngine {
       const aspect = w / h;
       const geo = new THREE.PlaneGeometry(w, h, 24, 12);
       geo.translate(0, h / 2, 0);
-      const mat = this.paperMaterial(aspect, paper.shape === 'sheet' ? 0 : 1, paper.seed, paper.crop);
+      const mat = this.paperMaterial(aspect, paper.shape === 'sheet' ? 0 : 1, paper.seed, paper.crop, paper.realCrop);
       mat.uniforms.uSize.value.set(w, h);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.userData.id = paper.id;
@@ -201,7 +203,7 @@ export class XpEngine {
   }
 
   async load(): Promise<void> {
-    const urls = [...new Set(this.opts.papers.map((p) => p.art))];
+    const urls = [...new Set(this.opts.papers.flatMap((p) => [p.art, p.real]))];
     const loader = new THREE.TextureLoader();
     let done = 0;
     await Promise.all(
@@ -229,10 +231,8 @@ export class XpEngine {
       ),
     );
     for (const n of this.nodes) {
-      const tex = this.textures.get(n.paper.art) ?? null;
-      n.mat.uniforms.uMap.value = tex;
-      const img = tex?.image as { width: number; height: number } | undefined;
-      if (img) n.mat.uniforms.uTexel.value.set(1 / img.width, 1 / img.height);
+      n.mat.uniforms.uMap.value = this.textures.get(n.paper.art) ?? null;
+      n.mat.uniforms.uRealMap.value = this.textures.get(n.paper.real) ?? null;
     }
     // A page that unmounted while the pictures loaded must not start drawing over its successor.
     if (!this.disposed) this.raf = requestAnimationFrame(this.tick);
@@ -270,8 +270,10 @@ export class XpEngine {
     const back = this.nodes.find((n) => n.paper.scene === scene && n.paper.shape === 'sheet');
     if (!back) return;
     this.full.scene = scene;
-    this.full.mat.uniforms.uMap.value = back.mat.uniforms.uMap.value;
-    this.full.mat.uniforms.uTexel.value.copy(back.mat.uniforms.uTexel.value);
+    const u = this.full.mat.uniforms;
+    u.uMap.value = back.mat.uniforms.uMap.value;
+    u.uRealMap.value = back.mat.uniforms.uRealMap.value;
+    u.uCrop.value.copy(back.mat.uniforms.uCrop.value);
     this.full.mat.uniforms.uSeed.value = 40 + scene * 3.1;
     this.full.openAt = performance.now() / 1000;
     this.full.closeAt = null;

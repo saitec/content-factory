@@ -7,15 +7,27 @@
 import { centredAt } from './lib/xp';
 
 const CARDS = '/images/glass-home/cards';
+const PAINT = '/images/shopos-xp';
 
 export interface Studio {
   id: string;
   name: string;
   meta: string;
   line: string;
-  /** The picture the scene's paintings are made from. Swap for painted art when it exists. */
-  art: string;
+  /** Watercolour landscape on the sheet behind the scene. */
+  painting: string;
+  /** Watercolour subject cut out on paper in front of it. */
+  subject: string;
+  /** The studio's real work, which comes through when a painting is held. */
+  work: string;
   link?: string;
+}
+
+export interface Crop {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /** One sheet of painted paper standing in the scene. */
@@ -26,7 +38,10 @@ export interface Paper {
   shape: 'sheet' | 'blob';
   art: string;
   /** Part of the picture shown: centre and size in uv (0–1). */
-  crop: { x: number; y: number; w: number; h: number };
+  crop: Crop;
+  /** The picture held under the painting, and the part of it shown. */
+  real: string;
+  realCrop: Crop;
   /** Where it stands (bottom-centre) and how big, in world units. */
   pos: [number, number];
   size: [number, number];
@@ -43,7 +58,9 @@ export const studios: Studio[] = [
     name: 'Herd Unherd',
     meta: 'Brand · Film · Social',
     line: 'Makes the one thing nobody in your feed is making.',
-    art: `${CARDS}/herdunherd-card-v2.webp`,
+    painting: `${PAINT}/herdunherd-painting.webp`,
+    subject: `${PAINT}/herdunherd-subject.webp`,
+    work: `${CARDS}/herdunherd-card-v2.webp`,
     link: 'https://content-factory-liard.vercel.app/herdunherd',
   },
   {
@@ -51,7 +68,9 @@ export const studios: Studio[] = [
     name: 'Content Factory',
     meta: 'Content · Social · Daily',
     line: 'Ideas to posts, shipped every day.',
-    art: `${CARDS}/content-factory-card-v2.webp`,
+    painting: `${PAINT}/content-factory-painting.webp`,
+    subject: `${PAINT}/content-factory-subject.webp`,
+    work: `${CARDS}/content-factory-card-v2.webp`,
     link: 'https://content-factory-liard.vercel.app/',
   },
   {
@@ -59,7 +78,9 @@ export const studios: Studio[] = [
     name: 'Crafeed',
     meta: 'Paid ads · Creative · Store',
     line: 'Paid ads, the creative in them, and the store they land on.',
-    art: `${CARDS}/crafeed-card-v2.webp`,
+    painting: `${PAINT}/crafeed-painting.webp`,
+    subject: `${PAINT}/crafeed-subject.webp`,
+    work: `${CARDS}/crafeed-card-v2.webp`,
     link: 'https://content-factory-liard.vercel.app/crafeed',
   },
   {
@@ -67,14 +88,18 @@ export const studios: Studio[] = [
     name: '4Lunches',
     meta: 'Voice · Agents · Soon',
     line: 'Voice agents that answer every call in your brand’s voice.',
-    art: `${CARDS}/4lunches-card-v2.webp`,
+    painting: `${PAINT}/4lunches-painting.webp`,
+    subject: `${PAINT}/4lunches-subject.webp`,
+    work: `${CARDS}/4lunches-card-v2.webp`,
   },
   {
     id: 'ktlg',
     name: 'KTLG',
     meta: 'Product pictures · Testing',
     line: 'Tests your product pictures and keeps the one that sells.',
-    art: `${CARDS}/ktlg-card-v2.webp`,
+    painting: `${PAINT}/ktlg-painting.webp`,
+    subject: `${PAINT}/ktlg-subject.webp`,
+    work: `${CARDS}/ktlg-card-v2.webp`,
     link: 'https://katalog-virid.vercel.app/',
   },
   {
@@ -82,19 +107,24 @@ export const studios: Studio[] = [
     name: 'Sloosh',
     meta: 'Image · Video · Models',
     line: 'Every image and video model in one place.',
-    art: `${CARDS}/sloosh-card-v2.webp`,
+    painting: `${PAINT}/sloosh-painting.webp`,
+    subject: `${PAINT}/sloosh-subject.webp`,
+    work: `${CARDS}/sloosh-card-v2.webp`,
     link: 'https://sloosh.ai',
   },
 ];
 
-/** Where in each picture the cut-out patches sit (uv centre), so they land on the subject. */
-const FOCUS: Record<string, { main: [number, number]; detail: [number, number] }> = {
-  herdunherd: { main: [0.5, 0.52], detail: [0.2, 0.62] },
-  'content-factory': { main: [0.5, 0.5], detail: [0.8, 0.4] },
-  crafeed: { main: [0.5, 0.5], detail: [0.25, 0.35] },
-  '4lunches': { main: [0.5, 0.5], detail: [0.78, 0.6] },
-  ktlg: { main: [0.5, 0.5], detail: [0.22, 0.55] },
-  sloosh: { main: [0.48, 0.5], detail: [0.8, 0.5] },
+/**
+ * uv centres (from the top) for the cut-outs: `detail` is where the small patch is cut
+ * from the landscape; `main` and `work` are where the held poster is cropped under each cut-out.
+ */
+const FOCUS: Record<string, { main: [number, number]; detail: [number, number]; paint: [number, number] }> = {
+  herdunherd: { main: [0.5, 0.52], detail: [0.2, 0.62], paint: [0.4, 0.66] },
+  'content-factory': { main: [0.5, 0.5], detail: [0.8, 0.4], paint: [0.62, 0.3] },
+  crafeed: { main: [0.5, 0.5], detail: [0.25, 0.35], paint: [0.3, 0.5] },
+  '4lunches': { main: [0.5, 0.5], detail: [0.78, 0.6], paint: [0.4, 0.36] },
+  ktlg: { main: [0.5, 0.5], detail: [0.22, 0.55], paint: [0.62, 0.6] },
+  sloosh: { main: [0.48, 0.5], detail: [0.8, 0.5], paint: [0.7, 0.42] },
 };
 
 const SCENE_X0 = 3.2;
@@ -109,8 +139,11 @@ function scenePapers(s: Studio, i: number): Paper[] {
     id: `${s.id}-back`,
     scene: i,
     shape: 'sheet',
-    art: s.art,
-    crop: { x: 0.5, y: 0.5, w: 1, h: 1 },
+    art: s.painting,
+    // The paintings are 3:2 and the sheet is 1.6:1, so trim a little off the top and bottom.
+    crop: { x: 0.5, y: 0.5, w: 1, h: 0.94 },
+    real: s.work,
+    realCrop: { x: 0.5, y: 0.5, w: 1, h: 1 },
     pos: [sx + 0.9, -2.6],
     size: [7.4, 4.62],
     startAt: i === 0 ? 0.4 : at(sx + 0.9, 3),
@@ -122,8 +155,11 @@ function scenePapers(s: Studio, i: number): Paper[] {
     id: `${s.id}-main`,
     scene: i,
     shape: 'blob',
-    art: s.art,
-    crop: { x: focus.main[0], y: focus.main[1], w: 0.42, h: 0.62 },
+    art: s.subject,
+    // The subject sits small in the middle of its square sheet: cut in close around it.
+    crop: { x: 0.5, y: 0.52, w: 0.72, h: 0.68 },
+    real: s.work,
+    realCrop: { x: focus.main[0], y: focus.main[1], w: 0.42, h: 0.62 },
     pos: [sx - 1.0, 0.8],
     size: [3.5, 3.3],
     startAt: i === 0 ? 0 : at(sx - 1.3, 4),
@@ -134,8 +170,10 @@ function scenePapers(s: Studio, i: number): Paper[] {
     id: `${s.id}-detail`,
     scene: i,
     shape: 'blob',
-    art: s.art,
-    crop: { x: focus.detail[0], y: focus.detail[1], w: 0.26, h: 0.38 },
+    art: s.painting,
+    crop: { x: focus.paint[0], y: focus.paint[1], w: 0.3, h: 0.47 },
+    real: s.work,
+    realCrop: { x: focus.detail[0], y: focus.detail[1], w: 0.26, h: 0.38 },
     pos: [sx + 3.6, 1.7],
     size: [1.8, 1.7],
     startAt: i === 0 ? 1.25 : at(sx + 3.9, 4.5),
