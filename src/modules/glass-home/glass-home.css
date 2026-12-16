@@ -267,13 +267,8 @@
   inset: 0;
   z-index: 2;
   opacity: var(--gh-pillars);
-  visibility: hidden;
+  /* Seen only while up, but always there for a screen reader, like the captions. */
   pointer-events: none;
-}
-
-/* Only while it is up: nothing painted or read out under the cards or the white. */
-.gh-track[data-pillars='up'] .gh-pillars {
-  visibility: visible;
 }
 
 .gh-pillar {
@@ -1179,7 +1174,7 @@
   }
 
   .gh-foot-big::after {
-    animation: none;
+    animation: none !important;
   }
 }
 

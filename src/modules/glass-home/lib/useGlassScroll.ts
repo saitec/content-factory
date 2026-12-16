@@ -113,8 +113,6 @@ export function useGlassScroll(
       set('--gh-pillars', st.pillars);
       set('--gh-pillar', st.pillar);
       set('--gh-white', st.white);
-      // The pillars only take part in the page (paint, screen readers) while up.
-      el.setAttribute('data-pillars', st.pillars > 0 ? 'up' : 'down');
       setActive(Math.min(cards - 1, Math.max(0, Math.round(st.index))));
       setSheetUp(st.white > 0.72);
       if (!zipping && from === 0 && s > ZIP_AT && s < TITLE) zip();

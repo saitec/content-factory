@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import content from '../content/glass-home.json';
 import { STORY_SCENES, type Piece, type StoryGrid } from '../lib/story';
 import { PITCH, clamp01, edgePad, isNarrow, paperDot, smooth } from '../lib/paper';
+import { placePiece } from '../lib/place';
 
 const PARTS = content.story.parts;
 const SCENES = PARTS.map((part) => STORY_SCENES[part.id]);
@@ -293,9 +294,9 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
             const el = items[i][j];
             const vj = clamp01(v * 1.35 - j * 0.04);
             const pop = reduceMotion ? 1 : backOut(vj);
-            const [px, py] = narrow ? item.phone : [item.x, item.y];
-            const s = (0.35 + 0.65 * pop) * (narrow ? 0.62 : 1);
-            el.style.transform = `translate3d(${((px * vw) / 2).toFixed(1)}px, ${((py * vh) / 2).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${item.r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+            const at = placePiece(item, vw, vh, colHW, narrow);
+            const s = (0.35 + 0.65 * pop) * at.s;
+            el.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${item.r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
             el.style.opacity = clamp01(vj * 2).toFixed(3);
           });
         }
