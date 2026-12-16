@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { cameraAt, fogAmount, isShown, layer, lineFade, scrollProgress, T_END } from './xp.ts';
+import { cameraAt, fogAmount, isShown, layer, lineFade, scrollProgress, storyTime, T_END } from './xp.ts';
 
 test('scroll progress is scroll over the text height, clamped', () => {
   assert.equal(scrollProgress(0, 2000), 0);
@@ -58,4 +58,34 @@ test('the scene fogs over once the text has run out, across most of a screen', (
   assert.equal(fogAmount(2000, 2000, 900), 0);
   assert.ok(fogAmount(2300, 2000, 900) > 0.3);
   assert.equal(fogAmount(2900, 2000, 900), 1);
+  // Gone by the time the next section's heading has risen half a screen.
+  assert.equal(fogAmount(2000 + 0.45 * 900, 2000, 900), 1);
+});
+
+test('storyTime passes through each anchor and eases linearly between them', () => {
+  const anchors: [number, number][] = [
+    [0, 0],
+    [100, 10],
+    [300, 20],
+    [400, 42],
+  ];
+  assert.equal(storyTime(0, anchors), 0);
+  assert.equal(storyTime(100, anchors), 10);
+  assert.equal(storyTime(200, anchors), 15);
+  assert.equal(storyTime(350, anchors), 31);
+  // Past either end it holds the end value.
+  assert.equal(storyTime(-50, anchors), 0);
+  assert.equal(storyTime(900, anchors), 42);
+});
+
+test('storyTime skips anchors that would run backwards', () => {
+  const anchors: [number, number][] = [
+    [0, 0],
+    [-20, 5],
+    [100, 10],
+    [80, 12],
+    [200, 20],
+  ];
+  assert.equal(storyTime(50, anchors), 5);
+  assert.equal(storyTime(150, anchors), 15);
 });

@@ -3,24 +3,23 @@
 import { useLenis } from 'lenis/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { content, papers, studios } from '../content';
+import { content, papers, scenes, sceneTimes } from '../content';
 import { XpEngine, type FrameInfo } from '../lib/engine';
 import { Ambient } from '../lib/sound';
-import { fogAmount, lineFade, scrollProgress, T_END } from '../lib/xp';
+import { fogAmount, lineFade, storyTime, T_END } from '../lib/xp';
 import { PoemView } from './PoemView';
 
-/** Reference values: the side text reads through a 432 px window (360 on phones), 0.3 s makes a hold. */
-const HOLD_MS = 300;
+/** Reference value: the side text reads through a 432 px window (360 on phones). */
 const EDGE = 84;
 
-type Line = { text: string; kind: 'line' | 'from' | 'gap' };
+type Line = { text: string; kind: 'line' | 'from' | 'gap'; stanza: number };
 
 function flatten(): Line[] {
   const out: Line[] = [];
   content.stanzas.forEach((s, i) => {
-    if (i > 0) out.push({ text: '', kind: 'gap' });
-    for (const l of s.lines) out.push(l ? { text: l, kind: 'line' } : { text: '', kind: 'gap' });
-    if (s.from) out.push({ text: s.from, kind: 'from' });
+    if (i > 0) out.push({ text: '', kind: 'gap', stanza: i });
+    for (const l of s.lines) out.push(l ? { text: l, kind: 'line', stanza: i } : { text: '', kind: 'gap', stanza: i });
+    if (s.from) out.push({ text: s.from, kind: 'from', stanza: i });
   });
   return out;
 }
@@ -55,19 +54,23 @@ export function Experience() {
   const trackRef = useRef<HTMLDivElement>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lineTops = useRef<number[]>([]);
+  /** Scroll y at which each stanza arrives mid-window, paired with the time its painting is best seen. */
+  const anchors = useRef<[number, number][]>([]);
   const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cursorRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLButtonElement>(null);
   const engineRef = useRef<XpEngine | null>(null);
   const hoverRef = useRef<FrameInfo['hover']>(null);
   const soundRef = useRef<Ambient | null>(null);
-  const pressRef = useRef<{ at: number; timer: number; long: boolean } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  /** Where the story starts on the page, and whether it has reached the screen yet. */
+  const top = useRef(0);
+  const active = useRef(false);
   const smooth = useRef({ y: 0, t: 0, cx: -100, cy: -100, px: -100, py: -100 });
   const modeRef = useRef<{ full: number | null; poem: boolean }>({ full: null, poem: false });
 
   const [loaded, setLoaded] = useState(0);
   const [ready, setReady] = useState(false);
-  const [entered, setEntered] = useState(false);
   const [gone, setGone] = useState(false);
   const [full, setFull] = useState<number | null>(null);
   const [fullH, setFullH] = useState(0);
@@ -80,6 +83,17 @@ export function Experience() {
 
   const measure = useCallback(() => {
     lineTops.current = lineRefs.current.map((el) => (el ? el.offsetTop + el.offsetHeight / 2 : 0));
+    const half = (windowRef.current?.offsetHeight ?? 432) / 2;
+    // A stanza is read from its first lines, so its painting should be up by the time the first
+    // line reaches the middle of the window: anchor one line before that.
+    const mids = scenes.map((_, i) => {
+      const k = LINES.findIndex((l) => l.stanza === i && l.kind === 'line');
+      return (lineTops.current[k] ?? 0) - half - 48;
+    });
+    const textH = flowRef.current?.offsetHeight ?? 0;
+    anchors.current = [[0, 0], ...mids.map((y, i): [number, number] => [y, sceneTimes[i]]), [textH, T_END]];
+    const sec = sectionRef.current;
+    if (sec) top.current = sec.getBoundingClientRect().top + window.scrollY;
   }, []);
 
   const onFrame = useCallback((info: FrameInfo) => {
@@ -91,10 +105,21 @@ export function Experience() {
     const dt = Math.min(0.1, s.t ? now - s.t : 1 / 60);
     s.t = now;
 
-    const y = window.scrollY;
-    const textH = flow.offsetHeight;
+    // The story is the third part of the page: it runs from where its section starts.
     const vh = window.innerHeight;
-    engine.setScroll(scrollProgress(y, textH) * T_END, fogAmount(y, textH, vh));
+    const local = window.scrollY - top.current;
+    const y = Math.max(0, local);
+    const textH = flow.offsetHeight;
+    const on = local > -vh * 0.4;
+    if (on !== active.current) {
+      active.current = on;
+      sectionRef.current?.setAttribute('data-active', String(on));
+      if (on && !engine.started) {
+        engine.start();
+        engine.snap();
+      }
+    }
+    engine.setScroll(storyTime(y, anchors.current), fogAmount(y, textH, vh));
 
     // Side text: the lines run up through the window, blurring at its edges.
     s.y += (y - s.y) * (1 - Math.exp(-dt * 6));
@@ -109,9 +134,9 @@ export function Experience() {
         el.style.filter = f.blur > 0 ? `blur(${f.blur}px)` : '';
       });
     }
-    hintRef.current?.classList.toggle('hidden', y > 24);
+    hintRef.current?.classList.toggle('hidden', y > 24 || !on);
 
-    // "Open the studio" labels, one per scene, pinned beside the painting.
+    // "Open the painting" labels, one per scene, pinned beside it.
     const seen = new Set<number>();
     for (const l of info.labels) {
       const el = labelRefs.current[l.scene];
@@ -140,6 +165,7 @@ export function Experience() {
     if (!canvas) return;
     window.history.scrollRestoration = 'manual';
     window.scrollTo(0, 0);
+    document.documentElement.setAttribute('data-xp', 'in');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const engine = new XpEngine({
       canvas,
@@ -150,9 +176,15 @@ export function Experience() {
     });
     engineRef.current = engine;
     soundRef.current = new Ambient();
-    void engine.load().then(() => setReady(true));
+    void engine.load().then(() => {
+      setReady(true);
+      measure();
+    });
     measure();
     void document.fonts?.ready.then(measure);
+    // The sections above the story settle as their pictures load; measure again once they have.
+    const settle = new ResizeObserver(measure);
+    settle.observe(document.body);
     const onResize = () => {
       engine.resize();
       measure();
@@ -161,6 +193,7 @@ export function Experience() {
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
+      settle.disconnect();
       engine.dispose();
       soundRef.current?.dispose();
       engineRef.current = null;
@@ -168,12 +201,19 @@ export function Experience() {
     };
   }, [measure, onFrame]);
 
-  // Hold the page still until Enter, and while a painting or the full text is open.
+  // Hold the page still while it loads, and while a painting or the full text is open.
   useEffect(() => {
     if (!lenis) return;
-    if (!entered || full !== null || poem) lenis.stop();
+    if (!gone || full !== null || poem) lenis.stop();
     else lenis.start();
-  }, [lenis, entered, full, poem]);
+  }, [lenis, gone, full, poem]);
+
+  // The loader counts up and lifts by itself once the paintings are in.
+  useEffect(() => {
+    if (!ready) return;
+    const t = window.setTimeout(() => setGone(true), 700);
+    return () => window.clearTimeout(t);
+  }, [ready]);
 
   // Pointer: feeds the wet trail and the cursor; press and hold on a painting.
   useEffect(() => {
@@ -201,39 +241,9 @@ export function Experience() {
     setFull(null);
   }, []);
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || !hoverRef.current) return;
-    const press = { at: performance.now(), timer: 0, long: false };
-    press.timer = window.setTimeout(() => {
-      press.long = true;
-      engineRef.current?.setReal(true);
-      cursorRef.current?.setAttribute('data-held', 'true');
-    }, HOLD_MS);
-    pressRef.current = press;
-    cursorRef.current?.setAttribute('data-press', 'true');
-  };
-
-  const onPointerUp = () => {
-    const press = pressRef.current;
-    pressRef.current = null;
-    cursorRef.current?.setAttribute('data-press', 'false');
-    cursorRef.current?.setAttribute('data-held', 'false');
-    if (!press) return;
-    window.clearTimeout(press.timer);
-    engineRef.current?.setReal(false);
+  const onClick = () => {
     const hover = hoverRef.current;
-    if (!press.long && hover && modeRef.current.full === null) openFull(hover.scene);
-  };
-
-  const enter = () => {
-    if (!ready || entered) return;
-    setEntered(true);
-    document.documentElement.setAttribute('data-xp', 'in');
-    engineRef.current?.start();
-    engineRef.current?.snap();
-    soundRef.current?.set(true);
-    setSound(true);
-    window.setTimeout(() => setGone(true), 900);
+    if (hover && modeRef.current.full === null) openFull(hover.scene);
   };
 
   const toggleSound = () => {
@@ -249,21 +259,21 @@ export function Experience() {
     return () => window.removeEventListener('xp:restart', restart);
   }, []);
 
-  const studio = full !== null ? studios[full] : null;
+  const scene = full !== null ? scenes[full] : null;
   const ring = 290;
 
   return (
-    <section className="xp-page" data-entered={entered} data-full={full !== null} data-poem={poem}>
+    <section
+      ref={sectionRef}
+      className="xp-page"
+      id="story"
+      data-active="false"
+      data-full={full !== null}
+      data-poem={poem}
+    >
       {!gone && (
-        <div className="xp-loader" data-done={entered}>
-          <button
-            type="button"
-            className="xp-loader-middle"
-            data-ready={ready}
-            onClick={enter}
-            disabled={!ready}
-            aria-label={ready ? content.loader.enter : content.loader.loading}
-          >
+        <div className="xp-loader" data-done={ready}>
+          <div className="xp-loader-middle" data-ready={ready} role="status" aria-label={content.loader.loading}>
             <svg viewBox="0 0 100 100" aria-hidden>
               <circle className="xp-loader-static" cx="50" cy="50" r="46" />
               <circle
@@ -274,8 +284,8 @@ export function Experience() {
                 style={{ strokeDashoffset: ring * (1 - loaded) }}
               />
             </svg>
-            <span>{ready ? content.loader.enter : content.loader.loading}</span>
-          </button>
+            <span>{Math.round(loaded * 100)}</span>
+          </div>
           <p className="xp-loader-description" data-ready={ready}>
             {content.loader.description}
           </p>
@@ -285,13 +295,10 @@ export function Experience() {
       <canvas
         ref={canvasRef}
         className="xp-canvas"
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
-        onContextMenu={(e) => e.preventDefault()}
+        onClick={onClick}
       />
 
-      <div className="xp-section" id="studios">
+      <div className="xp-section">
         <div className="xp-text-w">
           {/* Sets the scroll length: the experience lasts as long as its words. */}
           <div ref={flowRef} className="xp-text-flow" aria-hidden>
@@ -323,7 +330,7 @@ export function Experience() {
         <span>{content.scrollHint}</span>
       </button>
 
-      {studios.map((s, i) => (
+      {scenes.map((s, i) => (
         <button
           key={s.id}
           ref={(el) => void (labelRefs.current[i] = el)}
@@ -341,16 +348,10 @@ export function Experience() {
         <span>{content.back}</span>
       </button>
 
-      {studio && (
+      {scene && (
         <div className="xp-full-caption" style={{ top: `calc(50% + ${fullH / 2 + 22}px)` }}>
-          <p className="xp-full-name">{studio.name}</p>
-          <p className="xp-full-meta">{studio.meta}</p>
-          <p className="xp-full-line">{studio.line}</p>
-          {studio.link && (
-            <a className="xp-full-link" href={studio.link} target="_blank" rel="noreferrer">
-              Visit {studio.name} ↗
-            </a>
-          )}
+          <p className="xp-full-name">{scene.title}</p>
+          <p className="xp-full-line">{scene.line}</p>
         </div>
       )}
 
@@ -359,7 +360,7 @@ export function Experience() {
           <circle cx="17" cy="17" r="16" />
         </svg>
         <span className="xp-cursor-dot" />
-        <span className="xp-cursor-text xp-cursor-hold">{content.cursor.hold}</span>
+        <span className="xp-cursor-text xp-cursor-hold">{content.cursor.open}</span>
         <span className="xp-cursor-text xp-cursor-read">{content.cursor.text}</span>
       </div>
 

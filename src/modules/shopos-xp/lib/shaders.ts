@@ -5,7 +5,6 @@
  *   the water front stops, over ~15 s;
  * - the cursor leaves a wet trail (a decaying, bleeding field in screen space)
  *   that deepens the pigment and paints in what is still unpainted;
- * - holding a painting dissolves it to the picture underneath.
  */
 
 const noise = /* glsl */ `
@@ -49,17 +48,14 @@ void main() {
 
 export const paperFragment = /* glsl */ `
 uniform sampler2D uMap;
-uniform sampler2D uRealMap;
 uniform sampler2D uWet;
 uniform vec4 uCrop;      // centre x, centre y (from the top), width, height in uv
-uniform vec4 uRealCrop;  // the same, for the picture held underneath
 uniform vec2 uRes;       // drawing buffer size, for the wet map
 uniform float uAspect;   // sheet width / height
 uniform float uShape;    // 0 sheet, 1 blob
 uniform float uSeed;
 uniform float uReveal;   // seconds since it appeared, 0 → 6
 uniform float uAlpha;
-uniform float uReal;     // 0 painted → 1 the picture underneath
 uniform float uHoverFx;
 uniform float uFog;      // 0 clear → 1 gone
 uniform vec3 uBg;
@@ -73,7 +69,6 @@ vec2 cropUv(vec2 uv, vec4 c) {
   return vec2(c.x + (uv.x - 0.5) * c.z, (1.0 - c.y) + (uv.y - 0.5) * c.w);
 }
 
-vec3 picture(vec2 uv) { return texture2D(uRealMap, cropUv(uv, uRealCrop)).rgb; }
 
 // The painting, as it sits on this sheet: a faint wobble as if the paper had cockled,
 // and a little granulation so it reads as pigment rather than a print.
@@ -115,7 +110,6 @@ void main() {
   float mask = shapeMask(uv);
   if (mask < 0.003) discard;
 
-  float n2 = nfbm(uv * a * 5.0 + uSeed * 9.0);
   float order = paintOrder(uv, a);
   float t = clamp(uReveal / 5.5, 0.0, 1.0);
 
@@ -136,12 +130,7 @@ void main() {
   float wetEdge = smoothstep(0.04, 0.2, wet) * (1.0 - smoothstep(0.2, 0.55, wet));
   col *= 1.0 - 0.14 * wetEdge * sheet;
 
-  // Held: the picture underneath comes through in a watery dissolve.
-  // The noise dips below zero in places, so gate on uReal itself or the poster leaks through at rest.
-  float real = uReal > 0.001 ? smoothstep(n2 - 0.08, n2, uReal * 1.12) : 0.0;
-  col = mix(col, picture(uv), real);
-
-  float paint = uShape < 0.5 ? 1.0 : max(sheet, real);
+  float paint = uShape < 0.5 ? 1.0 : sheet;
   float alpha = mask * paint * uAlpha;
 
   float far = smoothstep(16.0, 30.0, vDepth);

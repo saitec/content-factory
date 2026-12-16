@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { content } from '../content';
 
-/** Banner, logo, page links on the left; the address and a black button on the right. Turns light over the black footer. */
+/** Banner, logo, page links on the left; the address and a black button on the right. Turns light over the black studios and footer. */
 export function Header() {
   const [banner, setBanner] = useState(true);
   const [light, setLight] = useState(false);
@@ -13,8 +13,16 @@ export function Header() {
 
   useEffect(() => {
     const footer = document.getElementById('xp-footer');
-    if (!footer) return;
-    const onScroll = () => setLight(footer.getBoundingClientRect().top < 60);
+    const studios = document.getElementById('studios');
+    const onScroll = () => {
+      // Light lettering over the black parts of the page: the studios and the footer.
+      const over = (el: HTMLElement | null) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.top < 60 && r.bottom > 60;
+      };
+      setLight(over(studios) || over(footer));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

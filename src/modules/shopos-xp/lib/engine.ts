@@ -70,7 +70,7 @@ export class XpEngine {
   private raf = 0;
   private last = 0;
   private disposed = false;
-  private started = false;
+  started = false;
   private startedAt = 0;
   private camT = 0;
   private targetT = 0;
@@ -80,8 +80,6 @@ export class XpEngine {
   private pointer = { x: -1, y: -1, px: -1, py: -1, moved: false, inside: false };
   private raycaster = new THREE.Raycaster();
   private ndc = new THREE.Vector2();
-  private real = 0;
-  private realTarget = 0;
   private hoverId: string | null = null;
   // Wet field.
   private wet: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
@@ -120,8 +118,7 @@ export class XpEngine {
     });
     this.wetScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.wetMat));
 
-    const whole = { x: 0.5, y: 0.5, w: 1, h: 1 };
-    const fullMat = this.paperMaterial(1.6, 0, 0, whole, whole);
+    const fullMat = this.paperMaterial(1.6, 0, 0, { x: 0.5, y: 0.5, w: 1, h: 1 });
     fullMat.uniforms.uCurve.value = 1;
     const fullMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fullMat);
     fullMesh.visible = false;
@@ -132,7 +129,7 @@ export class XpEngine {
     this.resize();
   }
 
-  private paperMaterial(aspect: number, shape: number, seed: number, crop: Crop, realCrop: Crop) {
+  private paperMaterial(aspect: number, shape: number, seed: number, crop: Crop) {
     return new THREE.ShaderMaterial({
       vertexShader: paperVertex,
       fragmentShader: paperFragment,
@@ -141,17 +138,14 @@ export class XpEngine {
       side: THREE.DoubleSide,
       uniforms: {
         uMap: { value: null },
-        uRealMap: { value: null },
         uWet: { value: null },
         uCrop: { value: new THREE.Vector4(crop.x, crop.y, crop.w, crop.h) },
-        uRealCrop: { value: new THREE.Vector4(realCrop.x, realCrop.y, realCrop.w, realCrop.h) },
         uRes: { value: new THREE.Vector2(1, 1) },
         uAspect: { value: aspect },
         uShape: { value: shape },
         uSeed: { value: seed * 1.37 },
         uReveal: { value: 0 },
         uAlpha: { value: 0 },
-        uReal: { value: 0 },
         uHoverFx: { value: 1 },
         uFog: { value: 0 },
         uBg: { value: BG },
@@ -167,7 +161,7 @@ export class XpEngine {
       const aspect = w / h;
       const geo = new THREE.PlaneGeometry(w, h, 24, 12);
       geo.translate(0, h / 2, 0);
-      const mat = this.paperMaterial(aspect, paper.shape === 'sheet' ? 0 : 1, paper.seed, paper.crop, paper.realCrop);
+      const mat = this.paperMaterial(aspect, paper.shape === 'sheet' ? 0 : 1, paper.seed, paper.crop);
       mat.uniforms.uSize.value.set(w, h);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.userData.id = paper.id;
@@ -206,7 +200,7 @@ export class XpEngine {
   }
 
   async load(): Promise<void> {
-    const urls = [...new Set(this.opts.papers.flatMap((p) => [p.art, p.real]))];
+    const urls = [...new Set(this.opts.papers.map((p) => p.art))];
     const loader = new THREE.TextureLoader();
     let done = 0;
     await Promise.all(
@@ -235,7 +229,6 @@ export class XpEngine {
     );
     for (const n of this.nodes) {
       n.mat.uniforms.uMap.value = this.textures.get(n.paper.art) ?? null;
-      n.mat.uniforms.uRealMap.value = this.textures.get(n.paper.real) ?? null;
     }
     // A page that unmounted while the pictures loaded must not start drawing over its successor.
     if (!this.disposed) this.raf = requestAnimationFrame(this.tick);
@@ -264,9 +257,6 @@ export class XpEngine {
     this.pointer.moved = true;
   }
 
-  setReal(on: boolean) {
-    this.realTarget = on ? 1 : 0;
-  }
 
   /** The full-screen painting for a scene: a fresh sheet that paints itself in. */
   openFull(scene: number) {
@@ -275,7 +265,6 @@ export class XpEngine {
     this.full.scene = scene;
     const u = this.full.mat.uniforms;
     u.uMap.value = back.mat.uniforms.uMap.value;
-    u.uRealMap.value = back.mat.uniforms.uRealMap.value;
     u.uCrop.value.copy(back.mat.uniforms.uCrop.value);
     this.full.mat.uniforms.uSeed.value = 40 + scene * 3.1;
     this.full.openAt = performance.now() / 1000;
@@ -349,8 +338,6 @@ export class XpEngine {
     this.camera.position.set(pos[0], pos[1], pos[2]);
     this.camera.lookAt(look[0], look[1], look[2]);
 
-    this.real += (this.realTarget - this.real) * (1 - Math.exp(-dt * 5));
-
     const fullOpen = this.full.openAt !== null && this.full.closeAt === null;
     const sceneFog = Math.max(this.fog, fullOpen ? 0.35 : 0);
 
@@ -371,7 +358,7 @@ export class XpEngine {
     const p = n.paper;
     const want = this.started && isShown(this.camT, p.startAt, p.endAt);
     if (want && (n.shownAt === null || n.hideAt !== null)) {
-      if (n.shownAt === null) n.shownAt = Math.max(now, this.startedAt);
+      if (n.shownAt === null) n.shownAt = Math.max(now, this.startedAt + (p.delay ?? 0));
       n.hideAt = null;
     } else if (!want && n.shownAt !== null && n.hideAt === null) {
       n.hideAt = now;
@@ -402,7 +389,6 @@ export class XpEngine {
     u.uReveal.value = n.reveal;
     u.uFog.value = fog;
     u.uWet.value = this.wet[0].texture;
-    u.uReal.value = this.hoverId === p.id ? this.real : 0;
     n.gmat.uniforms.uReveal.value = n.reveal;
     n.gmat.uniforms.uAlpha.value = alpha;
     n.gmat.uniforms.uFog.value = fog;
@@ -427,7 +413,6 @@ export class XpEngine {
     u.uAlpha.value = alpha;
     u.uReveal.value = this.opts.reducedMotion ? T_PAINT : Math.min(T_PAINT, (now - f.openAt) * 1.5);
     u.uWet.value = this.wet[0].texture;
-    u.uReal.value = this.hoverId === '__full' ? this.real : 0;
   }
 
   private stepWet(now: number, dt: number) {
@@ -496,7 +481,6 @@ export class XpEngine {
     }
     if ((hover?.id ?? null) !== this.hoverId) {
       this.hoverId = hover?.id ?? null;
-      this.real = 0;
     }
     return { labels, hover };
   }

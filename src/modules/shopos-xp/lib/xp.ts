@@ -22,6 +22,29 @@ export function scrollProgress(scrollY: number, textHeight: number): number {
   return clamp01(scrollY / textHeight);
 }
 
+/**
+ * Scroll → camera time through anchor points (scroll y, time), straight between them, so each
+ * stanza of the side text arrives with its painting however long the stanzas are. Anchors are
+ * taken in order; one that would run backwards in scroll or in time is skipped.
+ */
+export function storyTime(y: number, anchors: [number, number][]): number {
+  const pts: [number, number][] = [];
+  for (const a of anchors) {
+    const last = pts[pts.length - 1];
+    if (!last || (a[0] > last[0] && a[1] >= last[1])) pts.push(a);
+  }
+  if (pts.length === 0) return 0;
+  if (y <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [y1, t1] = pts[i];
+    if (y <= y1) {
+      const [y0, t0] = pts[i - 1];
+      return t0 + ((y - y0) / (y1 - y0)) * (t1 - t0);
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
 /** How far back the camera stands: a fixed distance on wide screens, further back on narrow ones. */
 function standBack(aspect: number): number {
   // Keep ~4.6 world units either side of the centre in view (fov 50 → tan 25° ≈ 0.466).
@@ -57,7 +80,7 @@ export function lineFade(y: number, top: number, h: number, edge: number): { opa
   return { opacity: f * f * (3 - 2 * f), blur: Math.round((1 - f) * 80) / 10 };
 }
 
-/** 0 while the text is still scrolling; then 0 → 1 over most of a screen as the page below arrives. */
+/** 0 while the text is still scrolling; then 0 → 1 over half a screen as the page below arrives. */
 export function fogAmount(scrollY: number, textHeight: number, viewportHeight: number): number {
-  return clamp01((scrollY - textHeight) / (0.8 * viewportHeight));
+  return clamp01((scrollY - textHeight) / (0.45 * viewportHeight));
 }
