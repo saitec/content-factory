@@ -92,3 +92,15 @@ On a call, Sai called `/shopos-website` his main site, and found it dark, clutte
 ## Left to the builder
 
 The exact doodle drawings, spacing, easing, and how each tile reads on a phone (one column).
+
+## Revision, 2026-12-16 (after the first look)
+
+The user found the colours bad: no rainbow, and no blue, grey or brown tints. They asked for black and white, and for the type to follow Little Plains more closely. This revision replaces the type, colour and bento calls above.
+
+- **Colour:** white `#fff` and black `#000` only. Greys are black or white at 60%. The doodles are one black line, the hero sheen is silver with no hue, and the studios room is black.
+- **Type:** Little Plains uses two faces, Jjannon Display (a light old-style serif, 18px text, 32–54px statements, italic for emphasis) and Söhne (a light sans, for small things). Here they are Crimson Pro 300/400 with italics, and Inter 300/400. The handwriting face is dropped.
+- **Grid:** each section has a small label in a sticky left rail (28%) and its content in one column beside it. On a phone the label sits above the section.
+- **Studios:**
+  - rows of two (7/5, 5/7, 6/6) with every picture in a row the same height;
+  - the name, "Visit ↗" and the line sit under the picture, not on a card.
+- **After the footer:** the ShopOS wordmark spans the full width with only its top half showing.

@@ -7,10 +7,9 @@ import { useReducedMotion } from '@/lib/motion';
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
 /**
- * Thin film on pearl: slow noise sets how thick the film is at each point,
- * and the thickness picks the colour, the way oil or a soap bubble does,
- * laid lightly over near-white so it reads as a sheen, never a fire. It
- * melts into the paper at the bottom.
+ * Thin film on white, in black and white: slow noise sets how thick the
+ * film is at each point, and the thickness sets a soft silver band, the
+ * way satin catches the light. It melts into the paper at the bottom.
  */
 const FRAG = `precision mediump float;
 uniform vec2 r; uniform float t;
@@ -24,13 +23,13 @@ void main(){
   float a = fbm(q + vec2(t*.025, -t*.018));
   float b = fbm(q*1.6 + a*1.8 + vec2(-t*.03, t*.02));
   float film = b*2.4 + uv.x*.35 + uv.y*.5 + t*.015;
-  vec3 iri = .5 + .5*cos(6.2832*(film + vec3(0., .33, .67)));
-  vec3 pearl = vec3(.988, .984, .976);
+  // Black and white only: the film shows as moving silver bands, no hue.
+  float band = .5 + .5*cos(6.2832*film);
   float sheen = smoothstep(.3, .8, b);
-  vec3 col = mix(pearl, iri, .1 + .17*sheen);
-  col += .04 * smoothstep(.62, .9, b);
-  vec3 paper = vec3(.984, .980, .969);
-  col = mix(col, paper, smoothstep(.34, 0., uv.y));
+  float g = 1. - (.035 + .07*sheen) * band;
+  g += .025 * smoothstep(.62, .9, b);
+  g = mix(g, 1., smoothstep(.34, 0., uv.y));
+  vec3 col = vec3(min(g, 1.));
   gl_FragColor = vec4(col, 1.);
 }`;
 

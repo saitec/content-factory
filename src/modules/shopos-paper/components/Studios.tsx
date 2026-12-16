@@ -84,15 +84,18 @@ export function Studios() {
           <div ref={ink} className="sp-wipe-ink" aria-hidden="true" />
         </div>
       </div>
-      <div ref={room} className="sp-room">
-        <h2 id="sp-studios-title" className="sp-room-title">
-          Meet the studios.
-        </h2>
-        <ul className="sp-bento">
-          {content.studios.map((s) => (
-            <Tile key={s.id} s={s} still={still} />
-          ))}
-        </ul>
+      <div ref={room} className="sp-sec sp-room">
+        <p className="sp-rail">{content.labels.studios}</p>
+        <div className="sp-col">
+          <h2 id="sp-studios-title" className="sp-big">
+            Meet the studios.
+          </h2>
+          <ul className="sp-bento">
+            {content.studios.map((s) => (
+              <Tile key={s.id} s={s} still={still} />
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -115,22 +118,16 @@ function Tile({ s, still }: { s: Studio; still: boolean }) {
           <img src={s.poster} alt={alt} loading="lazy" decoding="async" />
         )}
       </span>
-      <span className="sp-tile-text">
-        <span className="sp-tile-name">{s.name}</span>
-        <span className="sp-tile-line">{s.line}</span>
+      <span className="sp-tile-name">
+        {s.name}
+        <span className="sp-tile-note">{s.link ? 'Visit ↗' : 'Soon'}</span>
       </span>
-      {s.link ? (
-        <span className="sp-tile-note" aria-hidden="true">
-          visit ↗
-        </span>
-      ) : (
-        <span className="sp-tile-note">soon</span>
-      )}
+      <span className="sp-tile-line">{s.line}</span>
       {s.link ? <span className="sp-sr"> (opens in a new tab)</span> : null}
     </>
   );
   return (
-    <li ref={ref} className="sp-tile" data-size={s.size}>
+    <li ref={ref} className="sp-tile" style={{ gridColumn: `span ${s.span}` }}>
       {s.link ? (
         <a href={s.link} target="_blank" rel="noreferrer" className="sp-tile-in">
           {body}

@@ -10,6 +10,9 @@ import { DOODLES, type DoodleName } from './doodles';
  * seen (drawn at once under reduced motion, by the CSS). Decorative: the
  * words beside it say what it means.
  */
+/** One black line, a little finer than the widths the art was drawn at. */
+const LINE = 0.72;
+
 export function Doodle({
   name,
   className,
@@ -40,8 +43,7 @@ export function Doodle({
           key={i}
           d={s.d}
           pathLength={1}
-          className={`sp-c-${s.c}`}
-          style={{ '--i': i * step, strokeWidth: 'w' in s ? s.w : 3 } as CSSProperties}
+          style={{ '--i': i * step, strokeWidth: ('w' in s && s.w ? s.w : 3) * LINE } as CSSProperties}
         />
       ))}
     </svg>

@@ -1,29 +1,23 @@
-import { Kalam, Newsreader } from 'next/font/google';
-import localFont from 'next/font/local';
+import { Crimson_Pro, Inter } from 'next/font/google';
 
-/** Newsreader says everything; a book serif keeps the page human. SIL OFL. */
-export const spSerif = Newsreader({
+/**
+ * Two faces, as Little Plains uses two (Jjannon Display and Söhne): a light
+ * old-style serif for everything said, and a light grotesk for small things.
+ * Crimson Pro and Inter are the free stand-ins. Both SIL OFL.
+ */
+export const spSerif = Crimson_Pro({
   subsets: ['latin'],
+  weight: ['300', '400'],
   style: ['normal', 'italic'],
-  axes: ['opsz'],
   variable: '--font-sp-serif',
   display: 'swap',
 });
 
-/** Kalam (Indian Type Foundry) for the notes scribbled beside the doodles. SIL OFL. */
-export const spHand = Kalam({
+export const spSans = Inter({
   subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-sp-hand',
-  display: 'swap',
-});
-
-/** Instrument Sans for small labels: the nav and the studio lines. SIL OFL. */
-export const spSans = localFont({
-  src: '../../glass-home/fonts/InstrumentSans-latin.woff2',
+  weight: ['300', '400'],
   variable: '--font-sp-sans',
   display: 'swap',
-  weight: '400 700',
 });
 
-export const spFontVariables = [spSerif, spHand, spSans].map((f) => f.variable).join(' ');
+export const spFontVariables = [spSerif, spSans].map((f) => f.variable).join(' ');

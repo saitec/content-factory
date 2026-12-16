@@ -32,6 +32,10 @@ export function Footer() {
       </ul>
       <p className="sp-foot-place">{f.place}</p>
       <p className="sp-foot-legal">{f.legal}</p>
+      {/* The wordmark across the whole width, its lower half off the page. */}
+      <div className="sp-foot-mark" aria-hidden="true">
+        <span className="sp-wordmark" />
+      </div>
     </footer>
   );
 }

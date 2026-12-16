@@ -1,28 +1,27 @@
-/* The ShopOS home on paper. Everything is scoped under .sp. */
+/*
+ * The ShopOS home on paper, in black and white. Everything is scoped under .sp.
+ *
+ * Type follows Little Plains' breakdown: one light old-style serif for what is
+ * said (18px text, 32–54px statements, italics for emphasis) and a light sans
+ * for small things; greys are the ink at 60%, never a colour of their own.
+ * Grid: a small label in a left rail, the content in one column beside it.
+ */
 
 .sp {
-  --paper: #fbfaf7;
-  --ink: #1d2340;
-  --ink-2: #4a5070;
-  --ink-room: #161a33;
-  --tile: #222848;
-  --blue: #2f6fe4;
-  --sun: #f5b82e;
-  --pink: #ef6fa3;
-  --green: #3fae6a;
-  --red: #e5533d;
-  --lilac: #a98be8;
-  --pad: clamp(20px, 4vw, 56px);
+  --paper: #fff;
+  --ink: #000;
+  --muted: rgb(0 0 0 / 0.6);
+  --line: rgb(0 0 0 / 0.1);
+  --pad: clamp(20px, 2.2vw, 32px);
+  --rail: 28%;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --serif: var(--font-sp-serif), Georgia, serif;
-  --hand: var(--font-sp-hand), 'Comic Sans MS', cursive;
   --sans: var(--font-sp-sans), system-ui, sans-serif;
 
   min-height: 100svh;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
-  font-optical-sizing: auto;
+  font: 300 18px/1.65 var(--serif);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -37,6 +36,10 @@
   margin: 0;
 }
 
+.sp :is(h1, h2, h3) {
+  font-weight: 300;
+}
+
 .sp ul {
   padding: 0;
   list-style: none;
@@ -48,7 +51,7 @@
 }
 
 .sp :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
@@ -67,7 +70,47 @@
   height: 0;
 }
 
-/* ── Doodles ─────────────────────────────────────────────────────────────── */
+/* ── The grid: label rail and one column ─────────────────────────────────── */
+.sp-sec {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  padding: 0 var(--pad);
+}
+
+.sp-rail {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  font: 300 18px/1.65 var(--serif);
+}
+
+.sp-col {
+  min-width: 0;
+  padding-right: clamp(0px, 6vw, 120px);
+}
+
+/* The type scale. */
+.sp-statement {
+  max-width: 22ch;
+  font-size: clamp(28px, 2.6vw, 38px);
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+}
+
+.sp-big {
+  max-width: 18ch;
+  font-size: clamp(34px, 3.8vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+
+.sp-body {
+  max-width: 36ch;
+  margin-top: 24px;
+  color: var(--muted);
+}
+
+/* ── Doodles: one black line ─────────────────────────────────────────────── */
 .sp-doodle {
   display: block;
   overflow: visible;
@@ -76,6 +119,7 @@
 
 .sp-doodle path {
   fill: none;
+  stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1 1.02;
@@ -86,14 +130,6 @@
 .sp-doodle[data-in] path {
   stroke-dashoffset: 0;
 }
-
-.sp-c-blue { stroke: var(--blue); }
-.sp-c-sun { stroke: var(--sun); }
-.sp-c-pink { stroke: var(--pink); }
-.sp-c-green { stroke: var(--green); }
-.sp-c-red { stroke: var(--red); }
-.sp-c-lilac { stroke: var(--lilac); }
-.sp-c-ink { stroke: var(--ink); }
 
 /* ── Words that come up out of a blur ────────────────────────────────────── */
 .sp-word {
@@ -112,7 +148,7 @@
 
   .sp-tile {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(24px);
   }
 }
 
@@ -125,11 +161,11 @@
 .sp-btn {
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  padding: 0 20px;
+  height: 40px;
+  padding: 0 18px;
   border-radius: 999px;
-  font: 500 15px/1 var(--sans);
-  transition: background-color 300ms var(--ease), color 300ms var(--ease), transform 300ms var(--ease);
+  font: 400 14px/1 var(--sans);
+  transition: transform 300ms var(--ease);
 }
 
 .sp .sp-btn-ink {
@@ -183,22 +219,22 @@
 .sp-nav-pill {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  padding: 6px 6px 6px 20px;
+  gap: clamp(12px, 2vw, 24px);
+  padding: 5px 5px 5px 18px;
   border-radius: 999px;
-  background: rgb(251 250 247 / 0.78);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  box-shadow: 0 1px 0 rgb(29 35 64 / 0.06), 0 8px 28px rgb(29 35 64 / 0.07);
+  background: rgb(255 255 255 / 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(0 0 0 / 0.05);
   color: var(--ink);
   pointer-events: auto;
   transition: background-color 400ms var(--ease), color 400ms var(--ease), box-shadow 400ms var(--ease);
 }
 
 .sp-nav-pill[data-dark] {
-  background: rgb(22 26 51 / 0.72);
+  background: rgb(0 0 0 / 0.7);
   color: var(--paper);
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.2);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
 }
 
 .sp .sp-nav-pill[data-dark] .sp-btn-ink {
@@ -212,7 +248,7 @@
 
 .sp-wordmark {
   display: block;
-  width: 84px;
+  width: 80px;
   aspect-ratio: 1116 / 261;
   background: currentColor;
   -webkit-mask: url('/images/glass-home/brand/shopos-wordmark-ink.svg') center / contain no-repeat;
@@ -221,8 +257,8 @@
 
 .sp-nav-links {
   display: flex;
-  gap: clamp(12px, 2vw, 24px);
-  font: 400 15px/1 var(--sans);
+  gap: clamp(12px, 2vw, 22px);
+  font: 400 14px/1 var(--sans);
 }
 
 /* ── Hero ────────────────────────────────────────────────────────────────── */
@@ -233,12 +269,10 @@
   min-height: 100svh;
   padding: 120px var(--pad) 80px;
   text-align: center;
-  /* What shows if WebGL can't: a still pearl. */
+  /* What shows if WebGL can't: a still silver. */
   background:
-    radial-gradient(60% 50% at 25% 30%, rgb(186 214 255 / 0.55), transparent 70%),
-    radial-gradient(50% 45% at 78% 28%, rgb(255 205 228 / 0.55), transparent 70%),
-    radial-gradient(55% 45% at 60% 70%, rgb(206 244 222 / 0.5), transparent 70%),
-    radial-gradient(40% 35% at 35% 72%, rgb(255 236 190 / 0.5), transparent 70%),
+    radial-gradient(60% 50% at 28% 30%, rgb(0 0 0 / 0.05), transparent 70%),
+    radial-gradient(50% 45% at 76% 62%, rgb(0 0 0 / 0.04), transparent 70%),
     var(--paper);
 }
 
@@ -259,14 +293,13 @@
   position: relative;
   display: grid;
   justify-items: center;
-  gap: clamp(18px, 2.4vw, 28px);
+  gap: 22px;
 }
 
 .sp-hero-title {
-  font-weight: 400;
-  font-size: clamp(56px, 10.5vw, 168px);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.02em;
   animation: sp-rise 1100ms var(--ease) both;
 }
 
@@ -278,109 +311,66 @@
 .sp-hero-swoosh {
   position: absolute;
   left: -2%;
-  right: -4%;
-  bottom: -0.08em;
-  width: 106%;
-  height: 0.16em;
+  bottom: -0.1em;
+  width: 104%;
+  height: 0.14em;
+}
+
+.sp-hero-swoosh path {
+  stroke-width: 3.5;
 }
 
 .sp-hero-line {
-  max-width: 30ch;
-  font-size: clamp(19px, 1.9vw, 26px);
-  line-height: 1.35;
-  color: var(--ink-2);
+  max-width: 34ch;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  color: var(--muted);
   animation: sp-rise 1100ms var(--ease) 120ms both;
 }
 
 .sp-hero-cta {
-  margin-top: 6px;
+  margin-top: 4px;
   animation: sp-rise 1100ms var(--ease) 220ms both;
 }
 
 @keyframes sp-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
     filter: blur(6px);
   }
 }
 
 /* ── What ShopOS is ──────────────────────────────────────────────────────── */
 .sp-intro {
-  display: grid;
-  justify-items: center;
-  gap: clamp(24px, 3vw, 40px);
-  padding: clamp(96px, 14vw, 200px) var(--pad);
-  text-align: center;
+  padding-top: clamp(96px, 12vw, 180px);
+  padding-bottom: clamp(96px, 12vw, 180px);
 }
 
 .sp-intro-art {
-  width: min(360px, 78vw);
-}
-
-.sp-intro-line {
-  max-width: 18ch;
-  font-weight: 400;
-  font-size: clamp(36px, 5.2vw, 80px);
-  line-height: 1.04;
-  letter-spacing: -0.025em;
+  width: min(300px, 70vw);
+  margin-bottom: 36px;
 }
 
 .sp-intro-tail {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2em 0.5em;
-  font-family: var(--hand);
-  font-size: clamp(24px, 2.6vw, 36px);
-  line-height: 1.2;
-}
-
-.sp-intro-tail span:first-child {
-  color: var(--blue);
-  transform: rotate(-2deg);
-}
-
-.sp-intro-tail span:last-child {
-  color: var(--pink);
-  transform: rotate(1.5deg);
-}
-
-.sp-intro-tail span {
-  display: inline-block;
+  margin-top: 16px;
+  font-size: clamp(28px, 2.6vw, 38px);
+  line-height: 1.32;
+  font-style: italic;
 }
 
 /* ── Why we exist ────────────────────────────────────────────────────────── */
 .sp-why-row {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 220px);
   align-items: center;
-  gap: clamp(24px, 6vw, 96px);
-  min-height: 86svh;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 var(--pad);
-}
-
-.sp-why-row[data-side='left'] {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-}
-
-.sp-why-row[data-side='left'] .sp-why-art {
-  order: -1;
-}
-
-.sp-why-text {
-  max-width: 17ch;
-  font-size: clamp(34px, 4.6vw, 68px);
-  line-height: 1.08;
-  letter-spacing: -0.022em;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 72svh;
+  border-top: 1px solid var(--line);
 }
 
 .sp-why-art {
   width: 100%;
-  max-width: 300px;
-  justify-self: center;
 }
 
 /* ── The studios: the wipe ───────────────────────────────────────────────── */
@@ -401,10 +391,10 @@
 .sp-wipe-call {
   display: flex;
   align-items: center;
-  gap: 0.3em;
+  gap: 0.35em;
   padding: 0 var(--pad);
-  font-size: clamp(36px, 5.6vw, 88px);
-  letter-spacing: -0.025em;
+  font-size: clamp(34px, 3.8vw, 56px);
+  letter-spacing: -0.015em;
   line-height: 1;
   opacity: calc(1 - var(--sp-wipe, 0) * 1.6);
 }
@@ -419,47 +409,29 @@
 .sp-wipe-ink {
   position: absolute;
   inset: 0;
-  background: var(--ink-room);
+  background: var(--ink);
   clip-path: circle(0 at 50% 50%);
   will-change: clip-path;
 }
 
-/* ── The studios: the dark room and its bento ────────────────────────────── */
+/* ── The studios: the dark room and its grid ─────────────────────────────── */
 .sp-room {
-  background: var(--ink-room);
+  --line: rgb(255 255 255 / 0.14);
+  --muted: rgb(255 255 255 / 0.6);
+  background: var(--ink);
   color: var(--paper);
-  padding: clamp(24px, 4vw, 48px) var(--pad) clamp(96px, 12vw, 160px);
+  padding-top: clamp(24px, 4vw, 48px);
+  padding-bottom: clamp(96px, 12vw, 160px);
 }
 
-.sp-room-title {
-  max-width: 1320px;
-  margin: 0 auto clamp(28px, 4vw, 48px);
-  font-weight: 400;
-  font-size: clamp(40px, 6vw, 96px);
-  letter-spacing: -0.03em;
-  line-height: 1;
+.sp-room .sp-big {
+  margin-bottom: clamp(36px, 5vw, 64px);
 }
 
 .sp-bento {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-rows: clamp(220px, 21vw, 320px);
-  gap: clamp(12px, 1.4vw, 20px);
-  max-width: 1320px;
-  margin: 0 auto;
-}
-
-.sp-tile[data-size='big'] {
-  grid-column: span 7;
-  grid-row: span 2;
-}
-
-.sp-tile[data-size='side'] {
-  grid-column: span 5;
-}
-
-.sp-tile[data-size='third'] {
-  grid-column: span 4;
+  gap: clamp(36px, 4vw, 56px) clamp(14px, 1.6vw, 24px);
 }
 
 .sp-tile {
@@ -472,27 +444,19 @@
 }
 
 .sp-tile-in {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 20px;
-  background: var(--tile);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.18);
-  transition: transform 500ms var(--ease), box-shadow 500ms var(--ease);
+  display: grid;
+  gap: 4px;
 }
 
-a.sp-tile-in:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.26);
-}
-
+/* Every picture in a row the same height: the width follows the span. */
 .sp-tile-pic {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  display: block;
+  height: clamp(200px, 22vw, 340px);
+  margin-bottom: 12px;
   overflow: hidden;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
 }
 
 .sp-tile-pic :is(img, video) {
@@ -505,75 +469,52 @@ a.sp-tile-in:hover {
 }
 
 a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
-  transform: scale(1.03);
-}
-
-.sp-tile-text {
-  display: grid;
-  gap: 4px;
-  padding: 14px 18px 16px;
+  transform: scale(1.025);
 }
 
 .sp-tile-name {
-  font-size: clamp(20px, 1.7vw, 26px);
-  letter-spacing: -0.01em;
-}
-
-.sp-tile-line {
-  font: 400 14px/1.4 var(--sans);
-  color: rgb(251 250 247 / 0.66);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 1.35;
 }
 
 .sp-tile-note {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 15px/1.5 var(--hand);
-  transform: rotate(3deg);
+  font: 300 14px/1 var(--sans);
+  color: var(--muted);
+  transition: color 300ms var(--ease);
+}
+
+a.sp-tile-in:hover .sp-tile-note {
+  color: var(--paper);
+}
+
+.sp-tile-line {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.4;
 }
 
 /* ── A brand is a world model ────────────────────────────────────────────── */
 .sp-world {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: clamp(96px, 11vw, 160px) var(--pad) clamp(48px, 6vw, 80px);
-}
-
-.sp-world-title {
-  font-weight: 400;
-  font-size: clamp(40px, 5vw, 76px);
-  line-height: 1.02;
-  letter-spacing: -0.028em;
-}
-
-.sp-world-body {
-  margin-top: 24px;
-  max-width: 34ch;
-  font-size: clamp(18px, 1.5vw, 21px);
-  line-height: 1.5;
-  color: var(--ink-2);
+  padding-top: clamp(120px, 14vw, 200px);
+  padding-bottom: clamp(48px, 6vw, 80px);
 }
 
 .sp-world-shot {
   position: relative;
-  padding: 56px 0;
+  margin-top: clamp(40px, 5vw, 64px);
+  padding: 52px 0;
 }
 
 .sp-world-shot img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 16px;
-  box-shadow: 0 2px 6px rgb(29 35 64 / 0.06), 0 24px 60px rgb(29 35 64 / 0.1);
-  transform: rotate(-1deg);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / 0.08);
 }
 
 .sp-note {
@@ -581,37 +522,34 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
   display: flex;
   align-items: center;
   gap: 4px;
-  font: 400 clamp(18px, 1.6vw, 23px)/1.1 var(--hand);
+  font-size: 19px;
+  font-style: italic;
   white-space: nowrap;
 }
 
 .sp-note-curl {
-  width: 56px;
+  width: 52px;
   flex: none;
 }
 
 .sp-note[data-n='0'] {
   top: 0;
-  left: 4%;
-  color: var(--blue);
+  left: 2%;
 }
 
 .sp-note[data-n='1'] {
   top: 4px;
-  right: 2%;
-  color: var(--pink);
+  right: 0;
   flex-direction: row-reverse;
 }
 
-.sp-note[data-n='1'] .sp-note-curl,
-.sp-note[data-n='3'] .sp-note-curl {
+.sp-note[data-n='1'] .sp-note-curl {
   transform: scaleX(-1);
 }
 
 .sp-note[data-n='2'] {
   bottom: 0;
-  left: -3%;
-  color: var(--green);
+  left: 0;
 }
 
 .sp-note[data-n='2'] .sp-note-curl {
@@ -620,8 +558,7 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
 
 .sp-note[data-n='3'] {
   bottom: 6px;
-  right: -2%;
-  color: var(--red);
+  right: 0;
   flex-direction: row-reverse;
 }
 
@@ -629,37 +566,35 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
   transform: scale(-1, -1);
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
+/* ── Footer, and the wordmark half off the page ─────────────────────────── */
 .sp-foot {
   display: grid;
   justify-items: center;
-  gap: clamp(18px, 2.2vw, 26px);
-  padding: clamp(64px, 8vw, 110px) var(--pad) 40px;
+  gap: 20px;
+  padding: clamp(64px, 8vw, 110px) var(--pad) 0;
   text-align: center;
 }
 
 .sp-foot-art {
-  width: min(560px, 92vw);
+  width: min(520px, 90vw);
   margin-bottom: 8px;
 }
 
 .sp-foot-title {
-  font-weight: 400;
-  font-size: clamp(36px, 5vw, 72px);
-  letter-spacing: -0.025em;
-  line-height: 1.04;
+  font-size: clamp(28px, 2.6vw, 38px);
+  line-height: 1.32;
 }
 
 .sp-foot-mail {
   position: relative;
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: 21px;
   font-style: italic;
 }
 
 .sp-foot-swoosh {
   position: absolute;
   left: 0;
-  bottom: -0.25em;
+  bottom: -0.2em;
   width: 100%;
   height: 0.3em;
 }
@@ -675,8 +610,7 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
 
 .sp-foot-socials {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 4px;
 }
 
 .sp-foot-socials a {
@@ -684,18 +618,16 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
   place-items: center;
   width: 44px;
   height: 44px;
-  color: var(--ink);
-  transition: transform 300ms var(--ease), color 300ms var(--ease);
+  transition: transform 300ms var(--ease);
 }
 
 .sp-foot-socials a:hover {
   transform: translateY(-3px) rotate(-4deg);
-  color: var(--blue);
 }
 
 .sp-foot-socials svg {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   overflow: visible;
   filter: url(#sp-wobble);
 }
@@ -703,73 +635,86 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
 .sp-foot-socials path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .sp-foot-place {
-  margin-top: 24px;
-  font: 400 20px/1.3 var(--hand);
-  color: var(--ink-2);
+  margin-top: 12px;
+  color: var(--muted);
 }
 
 .sp-foot-legal {
-  font: 400 13px/1 var(--sans);
-  color: var(--ink-2);
+  font: 300 13px/1 var(--sans);
+  color: var(--muted);
+}
+
+/* Only the top half of the wordmark shows: the box is half its height. */
+.sp-foot-mark {
+  justify-self: stretch;
+  margin-top: clamp(40px, 6vw, 80px);
+  aspect-ratio: 1116 / 130.5;
+  overflow: hidden;
+}
+
+.sp-foot-mark .sp-wordmark {
+  width: 100%;
 }
 
 /* ── Tablet ──────────────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
+  .sp {
+    --rail: 22%;
+  }
+
   .sp-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: clamp(220px, 36vw, 300px);
   }
 
-  .sp-tile[data-size='big'] {
-    grid-column: span 2;
+  .sp-bento .sp-tile[style] {
+    grid-column: auto !important;
   }
 
-  .sp-tile[data-size='side'],
-  .sp-tile[data-size='third'] {
-    grid-column: span 1;
-  }
-
-  .sp-tile[data-size='third']:last-child {
-    grid-column: span 2;
-  }
-
-  .sp-world {
-    grid-template-columns: minmax(0, 1fr);
+  .sp-tile-pic {
+    height: clamp(180px, 30vw, 260px);
   }
 }
 
-/* ── Phone ───────────────────────────────────────────────────────────────── */
+/* ── Phone: the label sits over its section ─────────────────────────────── */
 @media (max-width: 767px) {
   .sp-nav {
     inset: 10px 0 auto;
-  }
-
-  .sp-nav-pill {
-    gap: 10px;
-    padding-left: 14px;
   }
 
   .sp-nav-links {
     display: none;
   }
 
-  .sp-why-row,
-  .sp-why-row[data-side='left'] {
+  .sp-sec {
     grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 28px;
-    min-height: 78svh;
   }
 
-  .sp-why-row .sp-why-art {
+  .sp-rail {
+    position: static;
+    margin-bottom: 24px;
+    color: var(--muted);
+  }
+
+  .sp-col {
+    padding-right: 0;
+  }
+
+  .sp-why-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 24px;
+    min-height: 64svh;
+  }
+
+  .sp-why-art {
     order: -1;
-    max-width: 180px;
+    max-width: 150px;
   }
 
   .sp-wipe-call {
@@ -784,12 +729,10 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
 
   .sp-bento {
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: 280px;
   }
 
-  .sp-tile[data-size][data-size]:nth-child(n) {
-    grid-column: auto;
-    grid-row: auto;
+  .sp-tile-pic {
+    height: 220px;
   }
 
   .sp-world-shot {
@@ -798,7 +741,7 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
 
   .sp-world-notes {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     margin-top: 20px;
   }
 
@@ -819,7 +762,6 @@ a.sp-tile-in:hover .sp-tile-pic :is(img, video) {
   .sp-word,
   .sp-tile,
   .sp-roll-ch,
-  .sp-tile-in,
   .sp-tile-pic :is(img, video) {
     transition: none;
   }

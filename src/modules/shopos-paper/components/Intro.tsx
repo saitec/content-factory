@@ -6,14 +6,13 @@ import { Words } from './Words';
 export function Intro() {
   const { line, tail } = content.intro;
   return (
-    <section className="sp-intro" aria-label="What ShopOS is">
-      <Doodle name="studios" className="sp-intro-art" />
-      <Words as="h2" text={line} className="sp-intro-line" />
-      <p className="sp-intro-tail">
-        {tail.map((t) => (
-          <span key={t}>{t}</span>
-        ))}
-      </p>
+    <section className="sp-sec sp-intro" aria-label="What ShopOS is">
+      <p className="sp-rail">{content.labels.intro}</p>
+      <div className="sp-col">
+        <Doodle name="studios" className="sp-intro-art" />
+        <Words as="h2" text={line} className="sp-statement" />
+        <p className="sp-intro-tail">{tail.join(' ')}</p>
+      </div>
     </section>
   );
 }

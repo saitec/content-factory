@@ -1,6 +1,7 @@
 /** Everything the paper home says, in story order. */
 
-export type Size = 'big' | 'side' | 'third';
+/** How many of the grid's twelve columns a studio takes; each row adds to twelve. */
+export type Span = 5 | 6 | 7;
 
 export interface Studio {
   id: string;
@@ -10,7 +11,7 @@ export interface Studio {
   alt: string;
   video?: string;
   link?: string;
-  size: Size;
+  span: Span;
 }
 
 const CARDS = '/images/glass-home/cards';
@@ -28,6 +29,7 @@ export const content = {
     title: 'We roll up taste.',
     line: 'A collective of creative studios who get AI, and get it done for you.',
   },
+  labels: { intro: 'ShopOS', why: 'Why we exist', studios: 'Studios', world: 'Brand world' },
   intro: {
     line: 'The best creative studios in the world, under one roof.',
     tail: ['They get AI.', 'They get outcomes.'],
@@ -47,7 +49,7 @@ export const content = {
       poster: `${CARDS}/herdunherd-card-v2.webp`,
       alt: 'Herd Unherd’s site, its slot machine spinning',
       link: 'https://content-factory-liard.vercel.app/herdunherd',
-      size: 'big',
+      span: 7,
     },
     {
       id: 'content-factory',
@@ -56,7 +58,7 @@ export const content = {
       poster: `${CARDS}/content-factory-card-v2.webp`,
       alt: 'Content Factory’s clay character at his night kiosk',
       link: 'https://content-factory-liard.vercel.app/',
-      size: 'side',
+      span: 5,
     },
     {
       id: 'crafeed',
@@ -65,7 +67,7 @@ export const content = {
       poster: `${CARDS}/crafeed-card-v2.webp`,
       alt: 'Crafeed: performance marketing, creative and Shopify in one team',
       link: 'https://content-factory-liard.vercel.app/crafeed',
-      size: 'side',
+      span: 5,
     },
     {
       id: '4lunches',
@@ -73,7 +75,7 @@ export const content = {
       line: 'Voice agents that answer every call in your brand’s voice.',
       poster: `${CARDS}/4lunches-card-v2.webp`,
       alt: 'A 4Lunches voice agent on a live call',
-      size: 'third',
+      span: 7,
     },
     {
       id: 'ktlg',
@@ -82,7 +84,7 @@ export const content = {
       poster: `${CARDS}/ktlg-card-v2.webp`,
       alt: 'KTLG’s site: a 3D garment turning on a red sweep',
       link: 'https://katalog-virid.vercel.app/',
-      size: 'third',
+      span: 6,
     },
     // Off for now (Sai, 2026-12-16); keep for when it comes back.
     // {
@@ -92,7 +94,7 @@ export const content = {
     //   poster: `${CARDS}/jammie-card-v2.webp`,
     //   alt: 'Jammie’s feed of ideas beside its waving mascot',
     //   link: 'https://shop-os-feed.vercel.app/app.html',
-    //   size: 'third',
+    //   span: 6,
     // },
     {
       id: 'sloosh',
@@ -102,7 +104,7 @@ export const content = {
       video: `${CARDS}/sloosh-loop`,
       alt: 'A Sloosh film: a woman in a long black coat and her clones',
       link: 'https://sloosh.ai',
-      size: 'third',
+      span: 6,
     },
   ] satisfies Studio[] as Studio[],
   world: {
