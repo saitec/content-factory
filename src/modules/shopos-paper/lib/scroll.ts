@@ -24,13 +24,14 @@ export const WIPE_FROM = 0.1;
 export const WIPE_TO = 0.8;
 
 /**
- * The radius of the ink circle that wipes the studios in: closed until
- * WIPE_FROM, then growing until, at WIPE_TO, it reaches past every corner
- * of the screen from wherever it starts on it.
+ * The radius of the star that wipes the studios in: closed until
+ * WIPE_FROM, then small for a while, so it reads as a star arriving, and
+ * gathering speed until, at WIPE_TO, it reaches past every corner of the
+ * screen from wherever it starts on it.
  */
 export function wipeRadius(p: number, w: number, h: number): number {
-  const t = smooth((p - WIPE_FROM) / (WIPE_TO - WIPE_FROM));
-  return t === 0 ? 0 : t * Math.hypot(w, h) * 1.02;
+  const t = clamp01((p - WIPE_FROM) / (WIPE_TO - WIPE_FROM));
+  return t === 0 ? 0 : t ** 2.6 * Math.hypot(w, h) * 1.02;
 }
 
 /**
@@ -42,4 +43,23 @@ export function writeProgress(top: number, height: number, vh: number): number {
   const from = vh * 0.8;
   const to = vh * 0.5 - height / 2;
   return clamp01((from - top) / (from - to));
+}
+
+/** How far in a wipe star's waist sits, as a share of its tips. */
+export const STAR_WAIST = 0.52;
+
+/**
+ * The corners of the star that wipes into the studios: `tips` points round
+ * (cx, cy), the first straight up, turned by `turn` of a full circle. `r` is
+ * the waist, so everything within r of the centre is covered.
+ */
+export function starPoints(cx: number, cy: number, r: number, tips: number, turn: number): [number, number][] {
+  const out: [number, number][] = [];
+  const outer = r / STAR_WAIST;
+  for (let i = 0; i < tips * 2; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / tips + turn * 2 * Math.PI;
+    const len = i % 2 ? r : outer;
+    out.push([cx + Math.cos(a) * len, cy + Math.sin(a) * len]);
+  }
+  return out;
 }

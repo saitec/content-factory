@@ -31,10 +31,10 @@ export const content = {
     text: 'ShopOS is a collective of the best creative studios in the world, under one roof. They get AI, and they get outcomes: more made, more sold, and all of it still made by people with taste.',
   },
   why: [
-    { id: 'bots', text: 'The internet is filling up with bots, talking to bots.', doodle: 'bots' },
-    { id: 'slop', text: 'Moving at the speed of AI shouldn’t mean making AI slop.', doodle: 'slop' },
-    { id: 'lift', text: 'So we find studios with taste, bring them in, and supercharge them.', doodle: 'lift' },
-    { id: 'human', text: 'So brands can make and sell more, and still feel human.', doodle: 'heart' },
+    { id: 'bots', text: 'The internet is filling up with bots, talking to bots.', mark: 'talking to bots', doodle: 'bots', side: 'right' },
+    { id: 'slop', text: 'Moving at the speed of AI shouldn’t mean making AI slop.', mark: 'AI slop', doodle: 'slop', side: 'left' },
+    { id: 'lift', text: 'So we find studios with taste, bring them in, and supercharge them.', mark: 'supercharge them', doodle: 'lift', side: 'right' },
+    { id: 'human', text: 'So brands can make and sell more, and still feel human.', mark: 'still feel human', doodle: 'heart', side: 'left' },
   ] as const,
   studiosCall: 'Check out the studios',
   studios: [

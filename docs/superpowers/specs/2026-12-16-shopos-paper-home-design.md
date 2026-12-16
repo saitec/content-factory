@@ -114,3 +114,14 @@ The user found the colours bad: no rainbow, and no blue, grey or brown tints. Th
 - **Brand world:** three pinned pieces of the Warehouse (the kit, a search, the home) sit beside the words instead of one full screenshot.
 - **Length:** the wipe is shorter (165svh).
 - **Open:** the user named a scroll reference, "Khatul Kola's website". It isn't found yet and is waiting on a link.
+
+## Revision 3, 2026-12-16
+
+- **Hero:** the hero is a soft blue sky with drifting white clouds, fading to white at its foot. The whole sky fades out as the hero scrolls away. A CSS sky stands in when WebGL can't run.
+- **Why we exist:** this follows atulkhola.com.
+  - A big italic heading sits inside a yellow crayon loop.
+  - Below it, four lines in one centred column. Each waits in grey and lights up when it reaches the middle of the screen.
+  - The lit line's key words get a yellow crayon underline.
+  - Its doodle pops into the margin, right then left. On a phone the doodle sits above its line.
+- **Studios wipe:** an eight-point star, after the asterisk in the ShopOS mark, comes out of the arrow. It starts small, spins half a turn as it grows, and blacks out the screen. The wipe has 220svh of room so it can be read.
+- **Footer wordmark:** a third of the page wide (min(34vw, 460px)), centred, with its top half showing.

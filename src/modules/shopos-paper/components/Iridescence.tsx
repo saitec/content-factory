@@ -7,9 +7,9 @@ import { useReducedMotion } from '@/lib/motion';
 const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
 
 /**
- * Thin film on white, in black and white: slow noise sets how thick the
- * film is at each point, and the thickness sets a soft silver band, the
- * way satin catches the light. It melts into the paper at the bottom.
+ * A soft blue sky with white clouds drifting across it, a faint pearly
+ * sheen where the clouds are thickest, melting into the white paper at the
+ * bottom of the screen.
  */
 const FRAG = `precision mediump float;
 uniform vec2 r; uniform float t;
@@ -22,18 +22,25 @@ void main(){
   vec2 q = uv * vec2(r.x / r.y, 1.) * 1.3;
   float a = fbm(q + vec2(t*.025, -t*.018));
   float b = fbm(q*1.6 + a*1.8 + vec2(-t*.03, t*.02));
-  float film = b*2.4 + uv.x*.35 + uv.y*.5 + t*.015;
-  // Black and white only: the film shows as moving silver bands, no hue.
-  float band = .5 + .5*cos(6.2832*film);
-  float sheen = smoothstep(.3, .8, b);
-  float g = 1. - (.035 + .07*sheen) * band;
-  g += .025 * smoothstep(.62, .9, b);
-  g = mix(g, 1., smoothstep(.34, 0., uv.y));
-  vec3 col = vec3(min(g, 1.));
+  // Sky: a deeper blue up top, paler towards the horizon.
+  vec3 top = vec3(.36, .58, .93), low = vec3(.78, .87, .98);
+  vec3 col = mix(low, top, smoothstep(.15, 1., uv.y));
+  // Clouds: soft white where the noise is thick.
+  float cloud = smoothstep(.42, .78, b + .12*a);
+  col = mix(col, vec3(1.), cloud*.92);
+  // A faint pearl at the clouds' edges.
+  float film = b*2.4 + uv.x*.35 + t*.015;
+  col += .03 * cloud * (1. - cloud) * 4. * vec3(.5 + .5*cos(6.2832*(film + vec3(0., .33, .67))));
+  // Into the paper at the bottom.
+  col = mix(col, vec3(1.), smoothstep(.36, 0., uv.y));
   gl_FragColor = vec4(col, 1.);
 }`;
 
-/** The hero's iridescent sheen. Under reduced motion it stays still; without WebGL the CSS behind it shows. */
+/**
+ * The hero's sky. It fades away as the hero scrolls off, so the paper
+ * below is white. Under reduced motion it stays still; without WebGL the
+ * CSS sky behind it shows.
+ */
 export function Iridescence() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const still = useReducedMotion();
@@ -133,7 +140,17 @@ export function Iridescence() {
       draw(performance.now());
     };
 
+    // The sky fades as the hero scrolls away; the hero's own CSS sky goes with it.
+    const hero = c.parentElement;
+    const fade = () => {
+      const h = hero?.offsetHeight || window.innerHeight;
+      const k = Math.min(Math.max(window.scrollY / (h * 0.85), 0), 1);
+      hero?.style.setProperty('--sky', (1 - k).toFixed(3));
+    };
+
     start();
+    fade();
+    window.addEventListener('scroll', fade, { passive: true });
     io.observe(c);
     window.addEventListener('resize', onResize);
     c.addEventListener('webglcontextlost', onLost);
@@ -142,6 +159,7 @@ export function Iridescence() {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('scroll', fade);
       c.removeEventListener('webglcontextlost', onLost);
       c.removeEventListener('webglcontextrestored', start);
       release();

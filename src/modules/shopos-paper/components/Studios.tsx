@@ -5,15 +5,16 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '@/lib/motion';
 
 import { content, type Studio } from '../content';
-import { progress, wipeRadius } from '../lib/scroll';
+import { progress, starPoints, wipeRadius } from '../lib/scroll';
 import { useReveal } from '../lib/useReveal';
 import { Doodle } from './Doodle';
 
 /**
- * "Check out the studios" on the paper, then, as the page scrolls on, ink
- * spreads from the arrow in a circle until the screen is dark, and the
+ * "Check out the studios" on the paper, then, as the page scrolls on, a
+ * black star comes out of the arrow, spinning as it grows until the screen
+ * is dark, and the
  * studios come up in a bento on it. The nav inks over while it sits on the
- * dark. Under reduced motion there is no circle: the dark simply follows.
+ * dark. Under reduced motion there is no star: the dark simply follows.
  */
 export function Studios() {
   const wipe = useRef<HTMLDivElement>(null);
@@ -48,7 +49,9 @@ export function Studios() {
         const x = ab.left + ab.width * 0.85 - sb.left;
         const y = ab.top + ab.height / 2 - sb.top;
         const r = wipeRadius(p, vw, vh);
-        pane.style.clipPath = `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+        // Eight tips, like the asterisk in the ShopOS mark, half a turn over the wipe.
+        const star = starPoints(x, y, r, 8, p * 0.5);
+        pane.style.clipPath = `polygon(${star.map(([px, py]) => `${px.toFixed(1)}px ${py.toFixed(1)}px`).join(',')})`;
         st.style.setProperty('--sp-wipe', p.toFixed(3));
         const covered = Math.hypot(navX - (sb.left + x), navY - (sb.top + y)) < r;
         onDark = covered && sb.top <= navY && sb.bottom >= navY;

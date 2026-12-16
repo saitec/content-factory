@@ -181,6 +181,14 @@ export const DOODLES = {
     ],
   },
 
+  /** A loose crayon loop drawn round a heading, its ends crossing. */
+  loop: {
+    box: '0 0 300 90',
+    strokes: [
+      { d: 'M150 6 C240 2 296 22 292 46 C288 72 220 86 146 84 C70 82 6 70 8 44 C10 20 70 8 150 6 C190 5 236 10 262 20', c: 'sun', w: 3.4 },
+    ],
+  },
+
   /** A short curly arrow, for a note beside a picture. */
   curl: {
     box: '0 0 90 60',
