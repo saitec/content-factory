@@ -1,0 +1,128 @@
+/** Everything the paper home says, in story order. */
+
+export type Size = 'big' | 'side' | 'third';
+
+export interface Studio {
+  id: string;
+  name: string;
+  line: string;
+  poster: string;
+  alt: string;
+  video?: string;
+  link?: string;
+  size: Size;
+}
+
+const CARDS = '/images/glass-home/cards';
+
+export const content = {
+  meta: { title: 'ShopOS · We roll up taste.' },
+  nav: {
+    links: [
+      { label: 'Studios', href: '#studios' },
+      { label: 'What we do', href: '#why' },
+    ],
+    cta: { label: 'Get in touch', href: '/shopos-website/contact' },
+  },
+  hero: {
+    title: 'We roll up taste.',
+    line: 'A collective of creative studios who get AI, and get it done for you.',
+  },
+  intro: {
+    line: 'The best creative studios in the world, under one roof.',
+    tail: ['They get AI.', 'They get outcomes.'],
+  },
+  why: [
+    { id: 'bots', text: 'The internet is filling up with bots, talking to bots.', doodle: 'bots' },
+    { id: 'slop', text: 'Moving at the speed of AI shouldn’t mean making AI slop.', doodle: 'slop' },
+    { id: 'lift', text: 'So we find studios with taste, bring them in, and supercharge them.', doodle: 'lift' },
+    { id: 'human', text: 'So brands can make and sell more, and still feel human.', doodle: 'heart' },
+  ] as const,
+  studiosCall: 'Check out the studios',
+  studios: [
+    {
+      id: 'herdunherd',
+      name: 'Herd Unherd',
+      line: 'Makes the one thing nobody in your feed is making.',
+      poster: `${CARDS}/herdunherd-card-v2.webp`,
+      alt: 'Herd Unherd’s site, its slot machine spinning',
+      link: 'https://content-factory-liard.vercel.app/herdunherd',
+      size: 'big',
+    },
+    {
+      id: 'content-factory',
+      name: 'Content Factory',
+      line: 'Ideas to posts, shipped every day.',
+      poster: `${CARDS}/content-factory-card-v2.webp`,
+      alt: 'Content Factory’s clay character at his night kiosk',
+      link: 'https://content-factory-liard.vercel.app/',
+      size: 'side',
+    },
+    {
+      id: 'crafeed',
+      name: 'Crafeed',
+      line: 'Paid ads, the creative in them, and the store they land on.',
+      poster: `${CARDS}/crafeed-card-v2.webp`,
+      alt: 'Crafeed: performance marketing, creative and Shopify in one team',
+      link: 'https://content-factory-liard.vercel.app/crafeed',
+      size: 'side',
+    },
+    {
+      id: '4lunches',
+      name: '4Lunches',
+      line: 'Voice agents that answer every call in your brand’s voice.',
+      poster: `${CARDS}/4lunches-card-v2.webp`,
+      alt: 'A 4Lunches voice agent on a live call',
+      size: 'third',
+    },
+    {
+      id: 'ktlg',
+      name: 'KTLG',
+      line: 'Tests your product pictures and keeps the one that sells.',
+      poster: `${CARDS}/ktlg-card-v2.webp`,
+      alt: 'KTLG’s site: a 3D garment turning on a red sweep',
+      link: 'https://katalog-virid.vercel.app/',
+      size: 'third',
+    },
+    // Off for now (Sai, 2026-12-16); keep for when it comes back.
+    // {
+    //   id: 'jammie',
+    //   name: 'Jammie',
+    //   line: 'An ideas feed for your store.',
+    //   poster: `${CARDS}/jammie-card-v2.webp`,
+    //   alt: 'Jammie’s feed of ideas beside its waving mascot',
+    //   link: 'https://shop-os-feed.vercel.app/app.html',
+    //   size: 'third',
+    // },
+    {
+      id: 'sloosh',
+      name: 'Sloosh',
+      line: 'Every image and video model in one place.',
+      poster: `${CARDS}/sloosh-card-v2.webp`,
+      video: `${CARDS}/sloosh-loop`,
+      alt: 'A Sloosh film: a woman in a long black coat and her clones',
+      link: 'https://sloosh.ai',
+      size: 'third',
+    },
+  ] satisfies Studio[] as Studio[],
+  world: {
+    title: 'A brand is a world model.',
+    body: 'A brand is more than a kit. It’s who it talks to, what it’s tried, what worked, and why. Each one gets a Warehouse that remembers it all, and every studio and every AI tool, Claude and ChatGPT included, works from it.',
+    screen: '/images/glass-home/product/warehouse-home.webp',
+    screenSize: [1800, 1125] as const,
+    phone: '/images/glass-home/product/warehouse-home-phone.webp',
+    alt: 'The Warehouse: a brand’s kit, media, ads, moodboards, reviews and rules, in folders',
+    notes: ['who it talks to', 'what it’s tried', 'what worked, and why', 'Claude & ChatGPT read it too'],
+  },
+  footer: {
+    title: 'Tell us what you’re building.',
+    mail: 'hi@shopos.ai',
+    place: 'Made with care in Bengaluru.',
+    socials: [
+      { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/company/shopos-ai/' },
+      { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/shop.os.ai/' },
+      { id: 'x', label: 'X', href: 'https://x.com/shoposai' },
+    ],
+    legal: '© 2026 ShopOS',
+  },
+};
