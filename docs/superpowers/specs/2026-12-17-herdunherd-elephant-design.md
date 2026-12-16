@@ -111,3 +111,15 @@ Still open: the name and domain (Sai), the form's inbox (it opens a mailto to a 
   - The scroll pulls the camera back from his face until the whole figure fills the screen's height, and slides him aside for the copy. The lights use the same camera.
   - `film.ts` is now a plain 2D canvas that draws layers (frames or video) and stretches the backdrop past their edges. If the video can't play, or motion is reduced, the old frames carry on as before.
   - On the page now: the 480p draft (`public/unherd/film/walk.mp4`), soft in close-up. The 1080p final is quoted at 51.17 credits and waits on approval.
+
+## Round 5
+
+- **Font:** Anybody, set wide (126% on its width axis), picked from the five tried. It is the only family; the picker and the other four are gone.
+- **Hand-off into the walk, matched.** The film's last frame and the loop's first frame are the same picture (the loop was started from the still the film ends on; the loop's frame is the strip x 544.7 to 1050.9 of the film's 1600 x 900 frame, to within a pixel). So the film now plays to its end and the loop starts from its first frame at that moment, with a 0.25 second fade.
+  - The film's own camera backs away over its last 32 frames. Ours holds on to his sunglasses instead (`TRACK` in `stage.tsx`, measured from the frames and smoothed), so he stays close and ends at the resting close-up.
+  - The turn plays 1.5 times faster than shot and eases back to true speed as he starts to walk.
+  - The scroll never moves the film now, only the camera. If the video can't play, or motion is reduced, the film's last frame stands in for the loop.
+  - The loop on the page is the 1080p final (51.17 credits): `walk.mp4` at 1080 x 1920, `walk-m.mp4` at 720 x 1280 for phones. The master is `design/herdunherd-elephant/walk-final.mp4`, not committed.
+- **Menu, after the reference (aks-six-sigma.vercel.app):** three round glass buttons top centre (home, sound, menu); the menu is a blurred sheet over the whole screen with a short numbered list in the middle and a line of links under it. Ours is in the site's dark red, and the numerals are the same font (the reference uses a mono for them).
+- **Nothing at the foot of the screen.** The way to the contact page is a button top right, a little bigger; it steps aside while the film's last block shows its own, larger button. On the contact page it reads "Back home".
+- **Loader:** the logo is the progress bar (faint, filling from the left), with the count in large numerals bottom left.

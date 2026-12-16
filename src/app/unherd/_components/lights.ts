@@ -171,8 +171,8 @@ export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights 
     const sin = Math.sin(cam.yaw + look[0] * 0.05);
     const f = Math.max(W, H * 1.2) * 0.62;
     const cx = W / 2 + shiftX;
-    // On a phone the elephant fills the width, so in the white world (solid pink, not light) nothing may sit on it.
-    const wide = !add && W <= 760 ? 0.3 : 0;
+    // On a phone the elephant fills most of the width, so the column kept clear of lights is wider there.
+    const wide = W <= 760 ? (add ? 0.16 : 0.3) : 0;
     const cy = H * 0.46 + look[1] * 6;
     const view = (p: V3) => {
       const x = p[0] * cos - p[2] * sin;
@@ -195,9 +195,9 @@ export function createLights(canvas: HTMLCanvasElement, still: boolean): Lights 
       const near = v[2] < FOCUS ? 1 + (FOCUS - v[2]) * 0.9 : 1;
       const size = Math.min(46, Math.max(2, s.s * q.k * 2.2 * near));
       const tw = 0.55 + 0.45 * Math.sin(t * 1.2 + s.tw);
-      // Over the elephant a speck reads as a mark on it: solid ones stay off it, big soft ones go faint.
+      // Over the elephant a speck reads as a mark on it: big soft ones stay off it, small sharp ones go faint.
       const off = clamp((Math.abs(q.x - cx) / W - 0.1 - wide) / 0.1);
-      const a = (0.35 + 0.65 * lit) * tw * (lvl > 2 ? 0.32 * haze : 0.9) * (add ? (lvl > 2 ? 0.35 + 0.65 * off : 1) : off);
+      const a = (0.35 + 0.65 * lit) * tw * (lvl > 2 ? 0.32 * haze : 0.9) * (add ? (lvl > 2 ? off : 0.4 + 0.6 * off) : off);
       if (q.x < -size || q.x > W + size || q.y < -size || q.y > H + size) continue;
       items.push({
         z: v[2],
