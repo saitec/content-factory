@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 
 /** Seconds into the film at which the flower, then its petals, are open enough to be found. */
 const SEEN = { flower: 1.6, petals: 4.6 };
-/** The film fades out this long before its end, so the loop reads as blooming again. */
-const FADE = 0.8;
 /** Boxes on hand, the most shown at once, and how often one comes or goes. */
 const BOXES = 6;
 const MOST = 4;
@@ -45,15 +43,19 @@ function decode(el: HTMLElement, word: string) {
  * and the other boxes.
  *
  * The film starts as the loader goes, so the bloom is seen from the bud; one box comes on as the
- * flower opens and more once it is open (data-seen 0 → 1 → 2), and all go as the film fades to
- * bloom again.
+ * flower opens and more once it is open (data-seen 0 → 1 → 2). It blooms once: after that the
+ * open flower keeps moving gently and never closes.
  */
 export function Bloom({
   video,
+  hold,
   ratio,
   labels,
 }: {
+  /** The bloom, played once: the stem grows in and the flower opens. */
   video: string;
+  /** The open flower moving gently, forward then back, looped; it starts on the bloom's last frame. */
+  hold: string;
   ratio: number;
   labels: readonly string[];
 }) {
@@ -62,6 +64,7 @@ export function Bloom({
   useEffect(() => {
     const el = root.current;
     const film = el?.querySelector<HTMLVideoElement>(".sgb-film");
+    const open = el?.querySelector<HTMLVideoElement>(".sgb-hold");
     const stage = el?.querySelector<HTMLElement>(".sgb-stage");
     const hero = el?.closest<HTMLElement>(".sgb");
     if (!el || !film || !stage || !hero) return;
@@ -80,8 +83,8 @@ export function Bloom({
       const f = stage.getBoundingClientRect();
       const h = hero.getBoundingClientRect();
       const m = 24;
-      // The statement's lines (as wide as their words) and the top bar.
-      const avoid = [...hero.querySelectorAll(".sgb-title span, .sgb-top")]
+      // The words on the left and the top bar.
+      const avoid = [...hero.querySelectorAll(".sgb-copy > *, .sgb-top")]
         .map((n) => n.getBoundingClientRect())
         .map((r) => [r.left, r.top, r.right, r.bottom]);
       // Where the other boxes are up.
@@ -165,11 +168,21 @@ export function Bloom({
 
     if (still) {
       // No motion: the open flower, with a few boxes on it.
-      film.currentTime = 8.5;
+      film.currentTime = film.duration ? film.duration - 0.1 : 9.9;
       el.dataset.seen = "2";
       for (let i = 0; i < 3; i++) show(rest[0]);
       return;
     }
+
+    // Once open, the flower stays open: the bloom hands over to the looping hold on its last
+    // frame, which is the hold's first.
+    const settle = () => {
+      if (!open) return;
+      open.currentTime = 0;
+      void open.play().catch(() => {});
+      el.setAttribute("data-held", "");
+    };
+    film.addEventListener("ended", settle);
 
     let started = false;
     const tick = setInterval(() => {
@@ -178,10 +191,12 @@ export function Bloom({
         void film.play().catch(() => {});
       }
       const t = film.currentTime;
-      const out = started && film.duration > 0 && t > film.duration - FADE;
-      el.toggleAttribute("data-out", out);
       el.dataset.seen =
-        out || t < SEEN.flower ? "0" : t < SEEN.petals ? "1" : "2";
+        el.hasAttribute("data-held") || t >= SEEN.petals
+          ? "2"
+          : t < SEEN.flower
+            ? "0"
+            : "1";
     }, 160);
 
     // One box comes or goes at a time; none of them moves.
@@ -198,6 +213,7 @@ export function Bloom({
       if (shown.length > 1 || seen === "1") hideOldest();
     }, EVERY);
     return () => {
+      film.removeEventListener("ended", settle);
       clearInterval(tick);
       clearInterval(turn);
       decoding.forEach(clearInterval);
@@ -213,6 +229,13 @@ export function Bloom({
         <video
           className="sgb-film"
           src={video}
+          preload="auto"
+          muted
+          playsInline
+        />
+        <video
+          className="sgb-film sgb-hold"
+          src={hold}
           preload="auto"
           muted
           loop

@@ -3,7 +3,7 @@ import { Bloom } from "./Bloom";
 
 /**
  * The first screen after the loader, all black: the ShopOS logo and “Let’s talk” at the top,
- * the statement of what ShopOS is on the left, and low on the right a flower blooming out of
+ * what ShopOS is on the left (a big line and a smaller one), and low on the right a flower blooming out of
  * the dark, partly off the screen, with tracking boxes on it. The statement rises in as the
  * loader's columns roll away.
  */
@@ -23,11 +23,10 @@ export function Hero() {
           {t.top.cta.label}
         </a>
       </header>
-      <h1 className="sgb-title">
-        {t.title.map((line) => (
-          <span key={line}>{line} </span>
-        ))}
-      </h1>
+      <div className="sgb-copy">
+        <h1 className="sgb-title">{t.title}</h1>
+        <p className="sgb-sub">{t.sub}</p>
+      </div>
       <Bloom {...t.bloom} labels={t.labels} />
     </section>
   );

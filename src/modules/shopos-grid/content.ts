@@ -250,11 +250,9 @@ export const content = {
       home: { label: "ShopOS", href: "#top" },
       cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
     },
-    /** The one statement of what ShopOS is; on a wide screen, one line per entry. */
-    title: [
-      "ShopOS rolls up creative agencies with taste",
-      "and accelerates them with context and the best of AI.",
-    ],
+    /** What ShopOS is: one big line, in the words from the call, and a smaller one under it. */
+    title: "We roll up taste.",
+    sub: "ShopOS acquires creative agencies and accelerates them with context and the best of AI.",
     /**
      * The blooming flower beside the statement: a Seedance film of a clear iridescent glass
      * flower on black, its stem growing up from the foot of the frame before the bud opens (the
@@ -262,6 +260,8 @@ export const content = {
      */
     bloom: {
       video: "/videos/shopos-grid/bloom-glass-draft.mp4",
+      /** The open flower, 7–10 s of the bloom played forward then back, so it loops seamlessly. */
+      hold: "/videos/shopos-grid/bloom-glass-open.mp4",
       /** The film's shape, width over height. */
       ratio: 16 / 9,
     },
