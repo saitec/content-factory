@@ -317,21 +317,49 @@ export const content = {
       },
     ],
   },
-  /** The wall of studio logos right after the hero, on a ruled white grid with glass pieces. */
+  /** The wall of studio logos right after the hero, on the Warehouse dot wall. */
   wall: {
-    label: "The studios",
-    title: "A collective of the best creative studios in the world",
-    text: "who get AI and get outcomes done for you.",
-    /** Glass pieces in the flower's colours for the cells between, cut from one Sloosh sheet; an
-     * empty list draws soft iridescent glass shapes in CSS instead. */
-    glass: [] as string[],
+    title: ["A collection of the best", "creative studios"],
   },
-  studios: {
-    label: "The studios",
-    title: "Studios we’ve brought in",
-    text: "One at a time. Scroll to meet each of them.",
-    visit: "Visit the studio",
-    soon: "Coming soon",
+  /**
+   * Why ShopOS: the lines come in one at a time as you scroll, and the card beside them shows
+   * each step: a brand comes in, we take in all its context, the studios make the work, and the
+   * brand sells more. Lines after the user's own (the call notes on positioning).
+   */
+  why: {
+    label: "Why ShopOS",
+    steps: [
+      {
+        title: "A brand comes to us.",
+        text: "On an internet that’s going dead, run by bots.",
+      },
+      {
+        title: "We take in all of its context.",
+        text: "A brand is a world model: its voice, its products, its people.",
+      },
+      {
+        title: "Studios with taste make the work.",
+        text: "Moving at the speed of AI doesn’t mean making AI slop.",
+      },
+      {
+        title: "Brands make and sell more.",
+        text: "And they still feel human.",
+      },
+    ],
+    card: "Brand world model",
+    brand: "Your brand",
+    context: [
+      ["Voice", "Warm, direct"],
+      ["Products", "The whole catalogue"],
+      ["Audience", "Who buys, and why"],
+      ["Campaigns", "Everything you’ve made"],
+      ["Typography", "Your type"],
+      ["Colour", "Your palette"],
+      ["Reviews", "What buyers say"],
+      ["Competitors", "Who else is on the shelf"],
+    ] as [string, string][],
+    made: "Made by the studios",
+    sold: "Sales",
   },
   story: {
     label: "The story",
