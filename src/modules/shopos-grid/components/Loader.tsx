@@ -8,11 +8,13 @@ import { content, marks } from "../content";
 type Phase = "word" | "split" | "leave" | "done";
 
 /**
- * When each phase starts, in ms from load. Once “shop” and “os” part, the logos pop in one by
- * one, 120 ms apart, and are settled by about 2.1 s; the lineup holds for a beat, then the
- * sheet goes (LIFT), and the loader unmounts once it has.
+ * When each phase starts, in ms from load. Once “shop” and “os” have parted (GAP after the
+ * split), the logos fade up one by one, 120 ms apart, and are settled by about 2.4 s; the lineup
+ * holds for a beat, then the sheet goes (LIFT), and the loader unmounts once it has.
  */
-const AT = { split: 450, leave: 2700 };
+const AT = { split: 450, leave: 2900 };
+/** How long after the split the first logo starts to show: the gap is nearly open by then. */
+const GAP = 650;
 /**
  * The sheet goes in columns (ten, four on phones), word and logos and all, the way Herd Unherd's
  * pages change: each column rolls up to the top edge, left to right, one after another.
@@ -114,7 +116,7 @@ export function Loader() {
         <span className="sgl-logos" aria-hidden>
           <span className="sgl-row">
             {marks.map((j, i) => {
-              const style = { transitionDelay: `${80 + i * 120}ms` };
+              const style = { transitionDelay: `${GAP + i * 120}ms` };
               const wide = j.wide ? "" : undefined;
               if (flat && typeof j.flat !== "string")
                 return (
