@@ -402,10 +402,28 @@
   width: 100%;
   height: 100%;
 }
+/* The film changes colour by itself. */
+.sgb-art[data-film] {
+  animation: none;
+}
 .sgb-film {
   object-fit: cover;
-  /* The film is shot on white: multiply makes its ground vanish into the page. */
+  /* The film is shot on a pale ground: lifting it to white and multiplying makes the ground
+     vanish into the page, and the mask fades the frame's edges and the foot of the stem. */
+  filter: brightness(1.14) saturate(1.12);
   mix-blend-mode: multiply;
+  mask-image:
+    radial-gradient(circle at 50% 48%, #000 47%, transparent 64%),
+    linear-gradient(to bottom, #000 80%, transparent 98%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    radial-gradient(circle at 50% 48%, #000 47%, transparent 64%),
+    linear-gradient(to bottom, #000 80%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  transition: opacity 0.6s ease;
+}
+.sgb-bloom[data-out] .sgb-film {
+  opacity: 0;
 }
 .sgb-halo {
   position: absolute;
@@ -534,7 +552,7 @@
   inset: 30% 30% 30% 30%;
 }
 .sgb-box[data-petal] {
-  inset: 11% 68% 73% 16%;
+  inset: 20% 72% 62% 10%;
   animation-duration: 3.6s;
   animation-direction: alternate-reverse;
 }
@@ -606,6 +624,16 @@
   width: 10px;
   height: 10px;
   background: #f2801f;
+}
+
+/* With a film, the marks follow it: the flower's box once it is found, the rest once it is open. */
+.sgb-bloom[data-seen] .sgb-cv > * {
+  transition: opacity 0.35s ease;
+  transition-delay: 0s;
+}
+.sgb-bloom[data-seen="0"] .sgb-cv > *,
+.sgb-bloom[data-seen="1"] .sgb-cv > :not([data-main]) {
+  opacity: 0;
 }
 
 /* ---------- nav ---------- */

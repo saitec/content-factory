@@ -223,8 +223,13 @@ export const content = {
       "Brand, film, content, ads, pictures and voice,",
       "made for you by six studios working as one.",
     ],
-    /** The blooming flower beside the headline. Until the film is in, a drawn flower stands in. */
-    bloom: { video: undefined as string | undefined },
+    /**
+     * The blooming flower beside the headline: a Seedance film (the 480p draft for now, the
+     * 1080p final to follow). Set video to undefined and a drawn flower stands in.
+     */
+    bloom: {
+      video: "/videos/shopos-grid/bloom-draft.mp4" as string | undefined,
+    },
     cta: { label: "See the studios", href: "#studios" },
   },
   intro: {

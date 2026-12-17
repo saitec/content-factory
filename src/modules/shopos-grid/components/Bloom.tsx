@@ -72,12 +72,21 @@ function Flower() {
   );
 }
 
+/** Seconds into the film at which the flower, then its petals, are open enough to be found. */
+const SEEN = { flower: 1.2, petals: 4.6 };
+/** The film fades out this long before its end, so the loop reads as blooming again. */
+const FADE = 0.8;
+
 /**
  * A flower blooming, its colour turning all the while, with computer-vision marks reading it:
- * a tracked box with a label and a confidence, a second box on a petal, wires to a few nodes,
- * the frame count, and a swatch naming the colour it has turned to. With a film it plays the
- * film (multiplied onto the white page, so its white ground vanishes) and reads the colour off
- * the film itself; until then the drawn flower stands in.
+ * a tracked box with a label and a confidence, boxes on two petals, wires to a few nodes, the
+ * frame count, and a swatch naming the colour it has turned to.
+ *
+ * With a film: it starts as the loader lifts, so the bloom is seen from the bud; the marks come
+ * on as the flower opens (data-seen 0 → 1 → 2) and go as the film fades to bloom again; and the
+ * swatch reads the colour off the film itself. The film is multiplied onto the white page, so
+ * its pale ground vanishes. Without one, the drawn flower stands in and the colour is the CSS
+ * hue turn.
  */
 export function Bloom({ video }: { video?: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -85,7 +94,15 @@ export function Bloom({ video }: { video?: string }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const film = el.querySelector<HTMLVideoElement>(".sgb-film");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No motion: the open flower, with every mark on it.
+      if (film) {
+        film.currentTime = 8.5;
+        el.dataset.seen = "2";
+      }
+      return;
+    }
     const q = (k: string) => el.querySelector<HTMLElement>(`[data-v="${k}"]`);
     const hex = q("hex");
     const swatch = q("swatch");
@@ -93,17 +110,18 @@ export function Bloom({ video }: { video?: string }) {
     const xy = q("xy");
     const frame = q("frame");
     const art = el.querySelector<HTMLElement>(".sgb-art");
-    const film = el.querySelector<HTMLVideoElement>(".sgb-film");
+    const page = el.closest<HTMLElement>(".sg");
     const probe = document.createElement("canvas");
     probe.width = probe.height = 1;
     const ctx = probe.getContext("2d", { willReadFrequently: true });
-    let n = 240;
+    let n = 0;
+    let started = false;
 
-    /** The flower's colour now: off the film's middle, or the base colour turned by the hue. */
+    /** The flower's colour now: off the film's inner petals, or the base colour turned by the hue. */
     const colour = () => {
       if (film && ctx && film.readyState >= 2) {
         const { videoWidth: w, videoHeight: h } = film;
-        ctx.drawImage(film, w * 0.42, h * 0.42, w * 0.16, h * 0.16, 0, 0, 1, 1);
+        ctx.drawImage(film, w * 0.44, h * 0.36, w * 0.12, h * 0.06, 0, 0, 1, 1);
         const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
         return hueRotate([r, g, b], 0);
       }
@@ -111,31 +129,50 @@ export function Bloom({ video }: { video?: string }) {
       return hueRotate(BASE, ((t % HUE_MS) / HUE_MS) * 360);
     };
 
+    /** Start the film with the page, and keep the marks and the fade in step with it. */
+    const sync = () => {
+      if (!film) return;
+      if (!started && page?.hasAttribute("data-loaded")) {
+        started = true;
+        void film.play().catch(() => {});
+      }
+      const t = film.currentTime;
+      const out = started && film.duration > 0 && t > film.duration - FADE;
+      el.toggleAttribute("data-out", out);
+      el.dataset.seen =
+        out || t < SEEN.flower ? "0" : t < SEEN.petals ? "1" : "2";
+    };
+
     const id = setInterval(() => {
-      n += 8;
+      n++;
+      sync();
+      if (n % 2) return;
       const c = colour();
       if (hex) hex.textContent = c;
       if (swatch) swatch.style.background = c;
       if (conf) conf.textContent = (0.96 + Math.random() * 0.03).toFixed(2);
-      if (frame) frame.textContent = String(n % 10000).padStart(4, "0");
+      if (frame) {
+        const f = film ? Math.round(film.currentTime * 24) : 240 + n * 4;
+        frame.textContent = String(f % 10000).padStart(4, "0");
+      }
       if (xy) {
-        const x = 647 + Math.sin(n / 90) * 6;
-        const y = 468 + Math.cos(n / 70) * 5;
+        const x = 647 + Math.sin(n / 22) * 6;
+        const y = 468 + Math.cos(n / 17) * 5;
         xy.textContent = `${x.toFixed(2)}, ${y.toFixed(2)}`;
       }
-    }, 320);
+    }, 160);
     return () => clearInterval(id);
   }, []);
 
   return (
     <div className="sgb-bloom" ref={root} aria-hidden>
       <div className="sgb-stage">
-        <div className="sgb-art">
+        <div className="sgb-art" data-film={video ? "" : undefined}>
           {video ? (
             <video
               className="sgb-film"
               src={video}
-              autoPlay
+              preload="auto"
               muted
               loop
               playsInline
