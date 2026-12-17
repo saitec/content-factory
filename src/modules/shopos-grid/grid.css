@@ -253,6 +253,9 @@
   grid-template-columns: 1fr;
 }
 .sgl-row {
+  /* Down onto the middle of the lowercase letters, not the line box, so the logos look centred. */
+  position: relative;
+  top: 0.1em;
   display: flex;
   align-items: center;
   min-width: 0;
