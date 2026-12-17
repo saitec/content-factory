@@ -1324,6 +1324,31 @@
 .sgf-top {
   justify-self: end;
 }
+/* Along the very bottom, as wide as the screen: a street of warehouses in thin white lines,
+   screened onto the black so the grid shows through it. It rises into view as it is reached. On
+   a narrow screen it keeps its size and shows its middle. */
+.sgf-street {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(10px, 3vh, 34px);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 1.2s ease 0.1s,
+    transform 1.5s var(--settle) 0.1s;
+}
+.sgf-street[data-in] {
+  opacity: 0.86;
+  transform: none;
+}
+.sgf-street img {
+  display: block;
+  width: max(100%, 900px);
+  max-width: none;
+  height: auto;
+  margin-left: min(0px, calc((100% - 900px) / 2));
+}
 @media (max-width: 599px) {
   .sgf-in {
     grid-template-columns: 1fr 1fr;

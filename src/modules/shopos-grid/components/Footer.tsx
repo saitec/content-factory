@@ -1,12 +1,17 @@
+"use client";
+
 import { content, studios } from "../content";
 import { Lines } from "./Lines";
+import { useSeen } from "./useSeen";
 
 /**
  * The footer, black like the hero with the same faint grid: the ShopOS logo, the studios, where
- * to write, and one line at the foot.
+ * to write, one line, and along the very bottom a street of warehouses in thin white lines that
+ * rises into view as the footer is scrolled to.
  */
 export function Footer() {
   const t = content.footer;
+  const street = useSeen<HTMLDivElement>();
   return (
     <footer className="sgf">
       <Lines />
@@ -49,6 +54,16 @@ export function Footer() {
         <a className="sgf-top" href={t.home.href}>
           {t.top}
         </a>
+      </div>
+      <div className="sgf-street" ref={street}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- one wide drawing, sized by CSS */}
+        <img
+          src={t.street.src}
+          width={t.street.width}
+          height={t.street.height}
+          alt=""
+          loading="lazy"
+        />
       </div>
     </footer>
   );

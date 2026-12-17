@@ -277,7 +277,7 @@ export const content = {
       text: "for what we’re making",
     },
   },
-  /** The black footer: the logo, the studios, where to write, and one line at the foot. */
+  /** The black footer: the logo, the studios, where to write, one line, and a street of warehouses. */
   footer: {
     home: { label: "ShopOS", href: "#top" },
     studios: "Studios",
@@ -291,5 +291,10 @@ export const content = {
     ],
     place: "ShopOS AI Labs, 2026",
     top: "Back to top",
+    /**
+     * A street of warehouses along the very bottom: a fine line drawing from Sloosh in the same
+     * hand as the warehouse above, turned to white lines on black.
+     */
+    street: { src: `${IMG}/foot/street.jpg`, width: 2600, height: 552 },
   },
 };
