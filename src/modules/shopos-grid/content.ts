@@ -1,6 +1,6 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
- * a loader of 3D studio marks, an intro on a ruled grid, the studios as a templates panel,
+ * a loader of studio marks (3D, or flat with ?loader=2d), an intro on a ruled grid, the studios as a templates panel,
  * the story as six paintings that turn from blue dither to colour, and the way in.
  */
 
@@ -110,24 +110,62 @@ export const filters = [
   { id: "models", label: "Models" },
 ];
 
-/** The 3D studio marks of the loader, in the order they rise in between “shop” and “os”. */
-export const marks = [
-  { id: "shopos", name: "ShopOS", src: `${IMG}/marks/shopos.webp` },
+/**
+ * The studio marks of the loader, in the order they rise in between “shop” and “os”. Each has
+ * two looks: src is the glossy 3D mark, flat the plain 2D logo (shown with ?loader=2d).
+ * 4Lunches has no drawn logo, so its flat mark is the figure itself, set in type.
+ */
+export const marks: {
+  id: string;
+  name: string;
+  src: string;
+  flat: string | { glyph: string; colour: string };
+  wide?: boolean;
+}[] = [
+  {
+    id: "shopos",
+    name: "ShopOS",
+    src: `${IMG}/marks/shopos.webp`,
+    flat: `${IMG}/flat/shopos.svg`,
+  },
   {
     id: "herdunherd",
     name: "Herd Unherd",
     src: `${IMG}/marks/herdunherd.webp`,
+    flat: `${IMG}/flat/herdunherd.png`,
   },
   {
     id: "content-factory",
     name: "Content Factory",
     src: `${IMG}/marks/content-factory.webp`,
+    flat: `${IMG}/flat/content-factory.svg`,
     wide: true,
   },
-  { id: "crafeed", name: "Crafeed", src: `${IMG}/marks/crafeed.webp` },
-  { id: "4lunches", name: "4Lunches", src: `${IMG}/marks/4lunches.webp` },
-  { id: "ktlg", name: "KTLG", src: `${IMG}/marks/ktlg.webp` },
-  { id: "sloosh", name: "Sloosh", src: `${IMG}/marks/sloosh.webp`, wide: true },
+  {
+    id: "crafeed",
+    name: "Crafeed",
+    src: `${IMG}/marks/crafeed.webp`,
+    flat: `${IMG}/flat/crafeed.png`,
+  },
+  {
+    id: "4lunches",
+    name: "4Lunches",
+    src: `${IMG}/marks/4lunches.webp`,
+    flat: { glyph: "4", colour: "#f2a48f" },
+  },
+  {
+    id: "ktlg",
+    name: "KTLG",
+    src: `${IMG}/marks/ktlg.webp`,
+    flat: `${IMG}/flat/ktlg.png`,
+  },
+  {
+    id: "sloosh",
+    name: "Sloosh",
+    src: `${IMG}/marks/sloosh.webp`,
+    flat: `${IMG}/flat/sloosh.png`,
+    wide: true,
+  },
 ];
 
 export interface Chapter {
@@ -205,15 +243,17 @@ export const chapters: Chapter[] = [
 
 export const content = {
   meta: { title: "ShopOS · Studios with taste" },
-  /** The bar at the foot of the screen. Each link lights up while its section is in view. */
+  /**
+   * The bar at the foot of the screen: the ShopOS logo, then three links. Each link lights up
+   * while its section is in view.
+   */
   nav: {
     home: { label: "ShopOS", href: "#top" },
     links: [
+      { id: "reasons", label: "4 reasons", href: "#reasons" },
       { id: "studios", label: "Studios", href: "#studios" },
-      { id: "story", label: "Why ShopOS", href: "#story" },
-      { id: "contact", label: "Contact", href: "#contact" },
+      { id: "contact", label: "Let’s talk", href: "#contact" },
     ],
-    cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
   },
   loader: { word: ["shop", "os"], skip: "Skip" },
   hero: {
@@ -224,11 +264,27 @@ export const content = {
       "made for you by six studios working as one.",
     ],
     /**
-     * The blooming flower beside the headline: a Seedance film (the 480p draft for now, the
-     * 1080p final to follow). Set video to undefined and a drawn flower stands in.
+     * The blooming flower at the far end of the black hero: a Seedance film (the 480p draft for
+     * now). ground says what the film was shot on: a light ground is turned inside out so the
+     * flower glows out of the black; a dark one is shown as it is.
      */
     bloom: {
-      video: "/videos/shopos-grid/bloom-draft.mp4" as string | undefined,
+      video: "/videos/shopos-grid/bloom-draft.mp4",
+      ground: "light" as "light" | "dark",
+      /** The film's shape, width over height. */
+      ratio: 1,
+    },
+    /** The small print of the readout laid over the flower. */
+    hud: {
+      specimen: "Specimen 01",
+      note: [
+        "Subject: flower, blooming",
+        "Tracked frame by frame",
+        "Colour read off the film",
+      ],
+      channelsLabel: "Studios / 06",
+      channels: ["Brand", "Film", "Content", "Ads", "Pictures", "Voice"],
+      open: "Open",
     },
     cta: { label: "See the studios", href: "#studios" },
   },

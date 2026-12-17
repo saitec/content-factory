@@ -5,12 +5,15 @@ import { useEffect, useState } from "react";
 import { content } from "../content";
 
 /**
- * A black bar fixed to the foot of the screen, with rounded shoulders that flare into the edge,
- * in Helvetica Neue. The link for the section in view is white; the rest are grey.
+ * A bar fixed to the foot of the screen, with rounded shoulders that flare into the edge: the
+ * ShopOS logo and three links in Helvetica Neue. It is white while the black hero is behind
+ * it and black over the white page. The link for the section in view is full strength; the
+ * rest are grey.
  */
 export function BottomNav() {
   const n = content.nav;
   const [active, setActive] = useState<string | null>(null);
+  const [onDark, setOnDark] = useState(true);
 
   useEffect(() => {
     const sections = n.links
@@ -26,17 +29,28 @@ export function BottomNav() {
       { rootMargin: "-45% 0px -45% 0px" },
     );
     sections.forEach((s) => io.observe(s));
-    return () => io.disconnect();
+
+    // What is behind the bar: only the strip at the foot of the screen counts.
+    const hero = document.getElementById("top");
+    const foot = new IntersectionObserver(
+      ([e]) => setOnDark(e.isIntersecting),
+      { rootMargin: "-97% 0px 0px 0px" },
+    );
+    if (hero) foot.observe(hero);
+    return () => {
+      io.disconnect();
+      foot.disconnect();
+    };
   }, [n.links]);
 
   return (
-    <nav className="sgn" aria-label="Main">
-      <a
-        className="sgn-home"
-        href={n.home.href}
-        aria-current={active ? undefined : "true"}
-      >
-        {n.home.label}
+    <nav
+      className="sgn"
+      aria-label="Main"
+      data-on-dark={onDark ? "" : undefined}
+    >
+      <a className="sgn-home" href={n.home.href} aria-label={n.home.label}>
+        <span className="sgn-logo" />
       </a>
       {n.links.map((l) => (
         <a
@@ -47,9 +61,6 @@ export function BottomNav() {
           {l.label}
         </a>
       ))}
-      <a className="sgn-cta" href={n.cta.href}>
-        {n.cta.label}
-      </a>
     </nav>
   );
 }

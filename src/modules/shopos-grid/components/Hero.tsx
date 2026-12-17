@@ -2,9 +2,10 @@ import { content } from "../content";
 import { Bloom } from "./Bloom";
 
 /**
- * The first screen after the loader: a quiet Times headline and two lines on what ShopOS does
- * on the left (type after Immersive Garden), and a flower blooming on the right with
- * computer-vision marks reading it. It rises in from the bottom as the loader lifts away.
+ * The first screen after the loader, all black: a small Times headline and two lines on what
+ * ShopOS does on the left (type after Immersive Garden), and at the far end a flower blooming
+ * out of the black, under a technical readout that tracks it. The copy rises in from the bottom
+ * as the white loader lifts away.
  */
 export function Hero() {
   const t = content.hero;
@@ -22,12 +23,12 @@ export function Hero() {
               <span key={line}>{line} </span>
             ))}
           </p>
-          <a className="sg-btn sg-btn-ink sgb-cta" href={t.cta.href}>
+          <a className="sg-btn sg-btn-white sgb-cta" href={t.cta.href}>
             {t.cta.label}
           </a>
         </div>
       </div>
-      <Bloom video={t.bloom.video} />
+      <Bloom {...t.bloom} hud={t.hud} />
     </section>
   );
 }

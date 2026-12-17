@@ -1,6 +1,7 @@
 /* ShopOS on white, with thin rules and “+” where they cross (after the Wearhouse sign-in),
-   pastel pixel mosaics, Manrope, grainy gradients and one cobalt accent. The hero blooms beside
-   a serif headline, and the nav is a black bar at the foot of the screen. */
+   pastel pixel mosaics, Manrope, grainy gradients and one cobalt accent. The hero alone is
+   black, with a flower blooming out of it beside a small serif headline, and the nav is a bar
+   at the foot of the screen: white over the black hero, black over the white page. */
 
 .sg {
   --bg: #fff;
@@ -17,6 +18,8 @@
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   /* Quick off the mark, then a slow settle into place. */
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A quick, decisive move: off fast, there fast. */
+  --snap: cubic-bezier(0.76, 0, 0.24, 1);
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
@@ -106,7 +109,7 @@
   height: 42px;
   padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 999px;
   font:
     600 14px/1 var(--sg-font),
     system-ui,
@@ -154,7 +157,7 @@
   color: var(--ink);
 }
 .sg-btn-white:hover {
-  background: #e9ecfb;
+  background: #e4e4e4;
 }
 .sg-btn-ghost {
   border-color: rgba(255, 255, 255, 0.5);
@@ -201,15 +204,12 @@
   place-items: center;
   border-radius: 0 0 40px 40px;
   background: #fff;
-  /* Lifts like a sheet, so the hero comes up from the bottom underneath it. */
-  transition:
-    transform 1.1s var(--settle),
-    box-shadow 1.1s ease;
+  /* Lifts like a sheet, fast, so the hero comes up from the bottom underneath it. */
+  transition: transform 0.7s var(--snap);
   cursor: pointer;
 }
 .sgl[data-phase="leave"] {
   transform: translateY(-100%);
-  box-shadow: 0 30px 80px -30px rgba(23, 22, 26, 0.25);
   pointer-events: none;
 }
 .sgl-word {
@@ -222,8 +222,8 @@
   line-height: 1;
   color: var(--ink);
   transition:
-    transform 0.9s var(--settle),
-    opacity 0.6s ease;
+    transform 0.5s var(--snap),
+    opacity 0.3s ease;
   animation: sgl-in 0.9s var(--settle) backwards;
 }
 .sgl[data-phase="leave"] .sgl-word {
@@ -267,7 +267,6 @@
   transition:
     opacity 0.6s ease,
     transform 1.1s var(--settle);
-  filter: drop-shadow(0 0.04em 0.06em rgba(23, 22, 26, 0.12));
 }
 .sgl-mark:first-child {
   margin-left: 0.14em;
@@ -277,6 +276,21 @@
 }
 .sgl-mark[data-wide] {
   height: calc(var(--s) * 0.7);
+}
+/* The flat 2D logos (?loader=2d) sit a little smaller than the 3D marks, on the same centre. */
+.sgl[data-marks="flat"] .sgl-mark {
+  height: calc(var(--s) * 0.82);
+  margin: 0 0.09em;
+}
+.sgl[data-marks="flat"] .sgl-mark[data-wide] {
+  height: calc(var(--s) * 0.66);
+}
+.sgl[data-marks="flat"] .sgl-glyph {
+  height: auto;
+  font-size: 1.02em;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 0.8;
 }
 .sgl[data-phase="split"] .sgl-mark,
 .sgl[data-phase="leave"] .sgl-mark {
@@ -302,12 +316,14 @@
 
 /* ---------- hero ---------- */
 
+/* All black. The white loader lifts off it, and the flower blooms out of it at the far end. */
 .sgb {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  display: flex;
   min-height: 100svh;
   overflow: hidden;
+  background: #000;
+  color: #fff;
 }
 .sgb-copy {
   position: relative;
@@ -319,16 +335,15 @@
   padding: clamp(40px, 7vh, 88px) 0 clamp(120px, 16vh, 168px)
     clamp(20px, 5.4vw, 84px);
 }
-/* A plain Times at a quiet size, after Immersive Garden. */
+/* A plain Times at a small, quiet size, after Immersive Garden. */
 .sgb-title {
   display: flex;
   flex-direction: column;
   font-family: var(--sg-serif), "Times New Roman", Times, serif;
-  font-size: clamp(34px, 4.3vw, 68px);
+  font-size: clamp(25px, 2.5vw, 38px);
   font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.06;
-  color: #030303;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
 }
 .sgb-title span {
   white-space: nowrap;
@@ -337,19 +352,20 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 22px;
+  gap: 24px;
 }
 .sgb-text {
   font-family: var(--sans);
   font-size: clamp(14px, 1.1vw, 16px);
   line-height: 1.45;
-  color: #030303;
+  color: rgba(255, 255, 255, 0.72);
 }
 .sgb-text span {
   display: block;
   white-space: nowrap;
 }
 .sgb-cta {
+  padding: 0 24px;
   font-family: var(--sans);
   font-weight: 500;
 }
@@ -357,153 +373,68 @@
 .sgb-title span,
 .sgb-foot {
   transition:
-    transform 1.2s var(--settle),
-    opacity 0.9s ease;
+    transform 0.8s var(--settle) 0.12s,
+    opacity 0.5s ease 0.12s;
 }
 .sgb-title span:nth-child(2) {
-  transition-delay: 0.07s;
+  transition-delay: 0.17s;
 }
 .sgb-foot {
-  transition-delay: 0.2s;
+  transition-delay: 0.24s;
 }
 .sg:not([data-loaded]) .sgb-title span,
 .sg:not([data-loaded]) .sgb-foot {
   opacity: 0;
-  transform: translateY(40vh);
+  transform: translateY(22vh);
 }
 
+/* The flower and its readout fill the hero, behind the copy. */
 .sgb-bloom {
-  position: relative;
-}
-/* A square stage, so the marks sit on the flower at any screen shape. */
-.sgb-stage {
-  position: absolute;
-  top: 46%;
-  left: 48%;
-  width: min(100%, 84svh);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-}
-/* The colour turns all the way round, for ever. */
-.sgb-art {
   position: absolute;
   inset: 0;
-  animation: sgb-hue 18s linear infinite;
 }
-@keyframes sgb-hue {
-  to {
-    filter: hue-rotate(360deg);
-  }
+/* The film's stage, in the film's own shape and set towards the far end. The marks tied to the
+   flower are placed on it, so they stay on the flower at any screen shape. */
+.sgb-stage {
+  position: absolute;
+  top: 48%;
+  left: 66%;
+  height: 98%;
+  aspect-ratio: var(--sgb-ratio, 1);
+  transform: translate(-50%, -50%);
 }
-.sgb-film,
-.sgb-flower {
+.sgb-film {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-/* The film changes colour by itself. */
-.sgb-art[data-film] {
-  animation: none;
-}
-.sgb-film {
   object-fit: cover;
-  /* The film is shot on a pale ground: lifting it to white and multiplying makes the ground
-     vanish into the page, and the mask fades the frame's edges and the foot of the stem. */
-  filter: brightness(1.14) saturate(1.12);
-  mix-blend-mode: multiply;
+  /* Screened onto the black, with the frame's edges and the foot of the stem masked away, so
+     the flower has no frame and merges into the dark. */
+  mix-blend-mode: screen;
   mask-image:
-    radial-gradient(circle at 50% 48%, #000 47%, transparent 64%),
-    linear-gradient(to bottom, #000 80%, transparent 98%);
+    radial-gradient(ellipse at 50% 46%, #000 36%, transparent 64%),
+    linear-gradient(to bottom, #000 76%, transparent 96%);
   mask-composite: intersect;
   -webkit-mask-image:
-    radial-gradient(circle at 50% 48%, #000 47%, transparent 64%),
-    linear-gradient(to bottom, #000 80%, transparent 98%);
+    radial-gradient(ellipse at 50% 46%, #000 36%, transparent 64%),
+    linear-gradient(to bottom, #000 76%, transparent 96%);
   -webkit-mask-composite: source-in;
   transition: opacity 0.6s ease;
+}
+/* A film shot on a light ground is turned inside out: the ground goes black and the glass
+   flower becomes light, in its own colours (the hue turn undoes the invert's colour swap). */
+.sgb-film[data-ground="light"] {
+  filter: invert(1) hue-rotate(180deg) contrast(1.35) brightness(0.95)
+    blur(0.6px);
 }
 .sgb-bloom[data-out] .sgb-film {
   opacity: 0;
 }
-.sgb-halo {
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 170, 70, 0.5),
-    rgba(255, 130, 90, 0.22) 48%,
-    transparent 70%
-  );
-  filter: blur(34px);
-  transition: transform 3s var(--settle) 0.4s;
-}
-.sg:not([data-loaded]) .sgb-halo {
-  transform: scale(0.2);
-}
-/* The petals open from the heart, ring by ring (the delays are set per petal), then sway. */
-.sgb-petal {
-  transition:
-    transform 2.8s var(--settle),
-    opacity 1s ease;
-}
-.sg:not([data-loaded]) .sgb-petal {
-  opacity: 0;
-  transform: scale(0.16, 0.05);
-}
-.sgb-petal path:first-child {
-  fill-opacity: 0.74;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 3;
-  mix-blend-mode: multiply;
-}
-.sgb-petal path[data-ring="1"] {
-  fill-opacity: 0.8;
-}
-.sgb-petal path[data-ring="2"] {
-  fill-opacity: 0.9;
-}
-.sgb-vein {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.5);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.sgb-ring {
-  animation: sgb-sway 9s ease-in-out infinite alternate;
-}
-.sgb-ring:nth-child(2) {
-  animation-duration: 11s;
-  animation-direction: alternate-reverse;
-}
-.sgb-ring:nth-child(3) {
-  animation-duration: 7s;
-}
-@keyframes sgb-sway {
-  from {
-    transform: rotate(-4deg) scale(0.97);
-  }
-  to {
-    transform: rotate(4deg) scale(1.03);
-  }
-}
-.sgb-heart {
-  transition: opacity 1.2s ease 1.6s;
-}
-.sg:not([data-loaded]) .sgb-heart {
-  opacity: 0;
-}
-.sgb-heart path {
-  stroke: #7a3408;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.sgb-heart circle {
-  fill: #5c2606;
-}
 
-/* The computer-vision marks: boxes with label tabs, wires, nodes and small readouts. They come
-   on after the flower has opened, as if it had just been found. */
+/* The computer-vision marks: boxes with label tabs, wires, nodes and small readouts, in white
+   on the black. They follow the film: the flower's box once it is found, the rest once it is
+   open. */
 .sgb-cv {
   position: absolute;
   inset: 0;
@@ -512,23 +443,14 @@
   font-style: normal;
   line-height: 1;
   letter-spacing: 0.01em;
-  color: var(--ink);
+  color: rgba(255, 255, 255, 0.92);
 }
 .sgb-cv > * {
-  transition: opacity 0.5s ease 2.9s;
+  transition: opacity 0.35s ease;
 }
-.sgb-cv > .sgb-box[data-main] {
-  transition-delay: 2.5s;
-}
-.sgb-cv > .sgb-box[data-petal] {
-  transition-delay: 2.7s;
-}
-.sgb-cv > .sgb-tag {
-  transition-delay: 3.1s;
-}
-.sg:not([data-loaded]) .sgb-cv > * {
+.sgb-bloom[data-seen="0"] .sgb-cv > *,
+.sgb-bloom[data-seen="1"] .sgb-cv > :not([data-main]) {
   opacity: 0;
-  transition-delay: 0s;
 }
 .sgb-wires {
   position: absolute;
@@ -539,13 +461,13 @@
 }
 .sgb-wires path {
   fill: none;
-  stroke: var(--ink);
+  stroke: currentColor;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .sgb-box {
   position: absolute;
-  border: 1px solid var(--ink);
+  border: 1px solid currentColor;
   animation: sgb-track 5s ease-in-out infinite alternate;
 }
 .sgb-box[data-main] {
@@ -566,9 +488,9 @@
   bottom: 100%;
   left: -1px;
   padding: 4px 6px;
-  background: var(--ink);
+  background: #fff;
   font-weight: 500;
-  color: #fff;
+  color: #000;
   white-space: nowrap;
 }
 .sgb-box::before,
@@ -577,7 +499,7 @@
   position: absolute;
   width: 5px;
   height: 5px;
-  background: var(--ink);
+  background: #fff;
 }
 .sgb-box::before {
   top: -3px;
@@ -599,9 +521,9 @@
   position: absolute;
   width: 7px;
   height: 7px;
-  border: 1px solid var(--ink);
+  border: 1px solid #fff;
   border-radius: 50%;
-  background: #fff;
+  background: #000;
   transform: translate(-50%, -50%);
 }
 .sgb-tag {
@@ -610,51 +532,198 @@
   align-items: center;
   gap: 5px;
   padding: 4px 6px;
-  background: #fff;
   white-space: nowrap;
   transform: translate(8px, -50%);
-}
-.sgb-tag[data-up] {
-  transform: translate(-50%, calc(-100% - 8px));
-}
-.sgb-tag[data-left] {
-  transform: translate(calc(-100% - 8px), -50%);
 }
 .sgb-swatch {
   width: 10px;
   height: 10px;
-  background: #f2801f;
 }
 
-/* With a film, the marks follow it: the flower's box once it is found, the rest once it is open. */
-.sgb-bloom[data-seen] .sgb-cv > * {
-  transition: opacity 0.35s ease;
+/* The readout pinned to the hero's edges: cross-hairs through the flower, a ruler, and small
+   blocks of type. It comes on, piece by piece, once the flower is found. */
+.sgb-hud {
+  position: absolute;
+  inset: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+  pointer-events: none;
+}
+.sgb-hud > * {
+  position: absolute;
+  margin: 0;
+  transition: opacity 0.7s ease;
+}
+.sgb-hud > :nth-child(2n) {
+  transition-delay: 0.15s;
+}
+.sgb-hud > :nth-child(3n) {
+  transition-delay: 0.3s;
+}
+.sgb-bloom[data-seen="0"] .sgb-hud > * {
+  opacity: 0;
   transition-delay: 0s;
 }
-.sgb-bloom[data-seen="0"] .sgb-cv > *,
-.sgb-bloom[data-seen="1"] .sgb-cv > :not([data-main]) {
-  opacity: 0;
+.sgb-hud b {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+.sgb-line[data-h] {
+  top: 48%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent 8%,
+    rgba(255, 255, 255, 0.26) 38%,
+    rgba(255, 255, 255, 0.26)
+  );
+}
+.sgb-line[data-v] {
+  top: 0;
+  bottom: 0;
+  left: 66%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.24) 80%,
+    transparent
+  );
+}
+.sgb-note {
+  top: clamp(40px, 7vh, 88px);
+  left: 38%;
+  display: flex;
+  flex-direction: column;
+}
+.sgb-chart {
+  bottom: 22%;
+  left: 38%;
+  width: 160px;
+  height: 48px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.sgb-chart polyline {
+  stroke: rgba(255, 255, 255, 0.92);
+}
+.sgb-read {
+  right: clamp(20px, 3vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.sgb-read b {
+  font-size: clamp(22px, 2.5vw, 36px);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.sgb-read[data-at="top"] {
+  top: clamp(36px, 6vh, 80px);
+}
+.sgb-read[data-at="foot"] {
+  bottom: 20%;
+}
+/* The six studios as signal bars that keep moving. */
+.sgb-list {
+  top: 25%;
+  right: clamp(20px, 3vw, 44px);
+  display: grid;
+  gap: 3px;
+  width: 150px;
+}
+.sgb-list b {
+  margin-bottom: 4px;
+}
+.sgb-list p {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+}
+.sgb-list i {
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  animation: sgb-signal 5.2s ease-in-out infinite alternate;
+}
+@keyframes sgb-signal {
+  0% {
+    transform: scaleX(0.35);
+  }
+  40% {
+    transform: scaleX(0.9);
+  }
+  70% {
+    transform: scaleX(0.55);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+.sgb-ruler {
+  right: clamp(20px, 3vw, 44px);
+  bottom: 13%;
+  left: 38%;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  background: repeating-linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.4) 0 1px,
+      transparent 1px 14px
+    )
+    top / 100% 5px no-repeat;
 }
 
 /* ---------- nav ---------- */
 
-/* A black bar at the foot of the screen, rounded on top, its shoulders flaring into the edge. */
+/* Registered as a colour so the bar, and the two shoulders drawn from it, can fade between
+   black and white. */
+@property --sgn-bar {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+/* A bar at the foot of the screen, rounded on top, its shoulders flaring into the edge. Black
+   over the white page; white while the black hero is behind it. */
 .sgn {
   --r: 22px;
+  --sgn-bar: #000;
+  --sgn-ink: #fff;
+  --sgn-mute: #8a8a8a;
   position: fixed;
   bottom: 0;
   left: 50%;
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.4vw, 36px);
-  padding: 17px clamp(24px, 3vw, 44px) 19px;
+  gap: clamp(18px, 2.4vw, 34px);
+  padding: 17px clamp(24px, 3vw, 40px) 19px;
   border-radius: var(--r) var(--r) 0 0;
-  background: #000;
+  background: var(--sgn-bar);
   font-family: var(--sans);
   font-size: 14px;
   transform: translateX(-50%);
-  transition: transform 1.1s var(--settle) 0.35s;
+  transition:
+    transform 0.7s var(--settle) 0.25s,
+    --sgn-bar 0.4s ease;
+}
+.sgn[data-on-dark] {
+  --sgn-bar: #fff;
+  --sgn-ink: #000;
+  --sgn-mute: #767676;
 }
 .sg:not([data-loaded]) .sgn {
   transform: translate(-50%, 110%);
@@ -673,7 +742,7 @@
   background: radial-gradient(
     circle at 0 0,
     transparent calc(var(--r) - 0.5px),
-    #000 var(--r)
+    var(--sgn-bar) var(--r)
   );
 }
 .sgn::after {
@@ -681,17 +750,27 @@
   background: radial-gradient(
     circle at 100% 0,
     transparent calc(var(--r) - 0.5px),
-    #000 var(--r)
+    var(--sgn-bar) var(--r)
   );
 }
 .sgn a {
-  color: #8a8a8a;
+  color: var(--sgn-mute);
   white-space: nowrap;
-  transition: color 0.2s;
+  transition: color 0.3s;
 }
 .sgn a:hover,
-.sgn a[aria-current] {
-  color: #fff;
+.sgn a[aria-current],
+.sgn .sgn-home {
+  color: var(--sgn-ink);
+}
+/* The ShopOS logo, cut out of the link's colour. */
+.sgn-logo {
+  display: block;
+  width: 72px;
+  aspect-ratio: 181 / 43;
+  background: currentColor;
+  mask: url(/brand/shopos-logo.svg) center / contain no-repeat;
+  -webkit-mask: url(/brand/shopos-logo.svg) center / contain no-repeat;
 }
 
 /* ---------- intro ---------- */
@@ -1235,41 +1314,48 @@
   .sg-main {
     padding: 16px 14px 110px;
   }
-  .sgb {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(340px, 1fr);
-  }
   .sgb-copy {
     gap: 22px;
     padding: 56px 20px 0;
+    justify-content: flex-start;
   }
   .sgb-text span {
     display: inline;
     white-space: normal;
   }
   .sgb-stage {
-    top: 44%;
+    top: 66%;
     left: 50%;
-    width: min(92%, 52svh);
-  }
-  .sgb-bloom {
-    margin-bottom: 64px;
+    height: 56%;
   }
   .sgb-cv {
     font-size: 9px;
   }
   .sgb-box[data-low],
-  .sgb-tag[data-left] {
+  .sgb-note,
+  .sgb-chart,
+  .sgb-list,
+  .sgb-ruler,
+  .sgb-read[data-at="top"] {
     display: none;
+  }
+  .sgb-line[data-h] {
+    top: 66%;
+  }
+  .sgb-line[data-v] {
+    top: 38%;
+    left: 50%;
+  }
+  .sgb-read[data-at="foot"] {
+    bottom: 11%;
   }
   .sgn {
-    gap: 16px;
-    padding: 15px 20px 17px;
+    gap: 18px;
+    padding: 15px 22px 17px;
     font-size: 13px;
   }
-  .sgn .sgn-home,
-  .sgn .sgn-cta {
-    display: none;
+  .sgn-logo {
+    width: 62px;
   }
   .sgi-what {
     grid-template-columns: 1fr;

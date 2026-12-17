@@ -7,7 +7,7 @@ import { Crosses } from "./Decor";
 export function Intro() {
   const t = content.intro;
   return (
-    <section className="sgi">
+    <section className="sgi" id="reasons">
       <div className="sg-box sgi-what">
         <Crosses />
         <figure className="sgi-fig">
