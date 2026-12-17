@@ -6,11 +6,13 @@ import { useEffect, useRef } from "react";
 const SEEN = { flower: 1.2, petals: 4.6 };
 /** The film fades out this long before its end, so the loop reads as blooming again. */
 const FADE = 0.8;
-/** How many boxes track the flower, and how often one of them moves on. */
-const BOXES = 4;
-const EVERY = 1300;
+/** Boxes on hand, the most shown at once, and how often one comes or goes. */
+const BOXES = 6;
+const MOST = 4;
+const EVERY = 900;
 
-/** The open flower in the film's frame, as an ellipse in % of the frame: centre and radii. */
+/** The flower in the film's frame, as ellipses in % of the frame: the bud, and the open flower. */
+const BUD = { x: 50, y: 42, rx: 14, ry: 26 };
 const FLOWER = { x: 50, y: 46, rx: 42, ry: 46 };
 
 /** A word decoded in from noise, letter by letter, like a detector settling on a name. */
@@ -37,12 +39,14 @@ function decode(el: HTMLElement, word: string) {
 
 /**
  * Part of a flower blooming out of the black, behind the hero's statement, with boxes tracking
- * it. Each box carries a name (from labels) and, one after another, moves to another part of
- * the flower and decodes a new name, so the reading keeps changing. A box only goes where it is
- * fully in view, on the flower, and clear of the statement, the top bar and the other boxes.
+ * it. Boxes never move: one at a time, a new box locks on somewhere on the flower and decodes
+ * its name (from labels), or the oldest one goes, so the reading keeps changing. A box only
+ * appears where it is fully in view, on the flower, and clear of the statement, the top bar
+ * and the other boxes.
  *
- * The film starts as the loader lifts, so the bloom is seen from the bud; the boxes come on as
- * the flower opens (data-seen 0 → 1 → 2) and go as the film fades to bloom again.
+ * The film starts as the loader goes, so the bloom is seen from the bud; one box comes on as the
+ * flower opens and more once it is open (data-seen 0 → 1 → 2), and all go as the film fades to
+ * bloom again.
  */
 export function Bloom({
   video,
@@ -69,7 +73,7 @@ export function Bloom({
     const decoding: ReturnType<typeof setInterval>[] = [];
 
     /**
-     * A new place for box k, in % of the film's frame: somewhere on the flower, fully in view,
+     * A place for box k, in % of the film's frame: somewhere on the flower, fully in view,
      * clear of the statement, the top bar and the other boxes. Null if none turns up.
      */
     const place = (k: number) => {
@@ -80,7 +84,7 @@ export function Bloom({
         .map((q) => hero.querySelector(q)?.getBoundingClientRect())
         .filter((r): r is DOMRect => !!r)
         .map((r) => [r.left, r.top, r.right, r.bottom]);
-      // Where the other boxes are going, not where they are mid-glide.
+      // Where the other boxes are up.
       goal.forEach((g, j) => {
         if (j === k || !g) return;
         const x = f.left + (f.width * g[0]) / 100;
@@ -92,17 +96,17 @@ export function Bloom({
           y + (f.height * g[3]) / 100,
         ]);
       });
-      const side = Math.min(h.width, h.height);
-      for (let tries = 0; tries < 40; tries++) {
-        const w = side * (0.12 + Math.random() * 0.16);
+      // Sized to the flower, not the screen.
+      const side = f.height;
+      for (let tries = 0; tries < 60; tries++) {
+        const w = side * (0.14 + Math.random() * 0.16);
         const ht = w * (0.55 + Math.random() * 0.6);
         const x = h.left + m + Math.random() * (h.width - w - 2 * m);
         const y = h.top + m + 36 + Math.random() * (h.height - ht - 2 * m - 36);
-        // Its middle has to be on the flower, not on the black around it.
-        const cx =
-          (((x + w / 2 - f.left) / f.width) * 100 - FLOWER.x) / FLOWER.rx;
-        const cy =
-          (((y + ht / 2 - f.top) / f.height) * 100 - FLOWER.y) / FLOWER.ry;
+        // Its middle has to be on the flower (the bud, while it is one), not on the black.
+        const on = el.dataset.seen === "1" ? BUD : FLOWER;
+        const cx = (((x + w / 2 - f.left) / f.width) * 100 - on.x) / on.rx;
+        const cy = (((y + ht / 2 - f.top) / f.height) * 100 - on.y) / on.ry;
         if (cx * cx + cy * cy > 1) continue;
         const hit = avoid.some(
           ([l, t, r, b]) =>
@@ -119,14 +123,14 @@ export function Bloom({
       return null;
     };
 
-    /** Send box k to a new place on the flower with a new name. */
-    const move = (k: number) => {
-      const box = boxes[k];
+    const shown: number[] = [];
+    const rest = boxes.map((_, k) => k);
+
+    /** Box k appears at a new place on the flower with a new name. False if there is no room. */
+    const show = (k: number) => {
       const spot = place(k);
-      // Nowhere clear to go: the box waits out of sight.
-      box.toggleAttribute("data-idle", !spot);
-      goal[k] = spot;
-      if (!spot) return;
+      if (!spot) return false;
+      const box = boxes[k];
       const [l, t, w, h] = spot;
       Object.assign(box.style, {
         left: `${l}%`,
@@ -134,25 +138,40 @@ export function Bloom({
         width: `${w}%`,
         height: `${h}%`,
       });
+      goal[k] = spot;
       let next = Math.floor(Math.random() * labels.length);
       while (said.includes(next)) next = (next + 1) % labels.length;
       said[k] = next;
       const name = box.querySelector<HTMLElement>("b");
-      if (!name) return;
-      if (still) name.textContent = labels[next];
-      else decoding[k] = decode(name, labels[next]);
+      if (name) {
+        clearInterval(decoding[k]);
+        if (still) name.textContent = labels[next];
+        else decoding[k] = decode(name, labels[next]);
+      }
+      box.setAttribute("data-on", "");
+      rest.splice(rest.indexOf(k), 1);
+      shown.push(k);
+      return true;
     };
-    boxes.forEach((_, k) => move(k));
+
+    /** The box that has been up longest goes. */
+    const hideOldest = () => {
+      const k = shown.shift();
+      if (k === undefined) return;
+      boxes[k].removeAttribute("data-on");
+      goal[k] = null;
+      rest.push(k);
+    };
 
     if (still) {
-      // No motion: the open flower, with every box on it.
+      // No motion: the open flower, with a few boxes on it.
       film.currentTime = 8.5;
       el.dataset.seen = "2";
+      for (let i = 0; i < 3; i++) show(rest[0]);
       return;
     }
 
     let started = false;
-    let n = 0;
     const tick = setInterval(() => {
       if (!started && page?.hasAttribute("data-loaded")) {
         started = true;
@@ -164,12 +183,19 @@ export function Bloom({
       el.dataset.seen =
         out || t < SEEN.flower ? "0" : t < SEEN.petals ? "1" : "2";
     }, 160);
+
+    // One box comes or goes at a time; none of them moves.
     const turn = setInterval(() => {
-      if (el.dataset.seen === "0") return;
-      // The first box (the one shown alone while the flower opens) moves less often.
-      n++;
-      move(el.dataset.seen === "1" ? 0 : 1 + (n % (BOXES - 1)));
-      if (n % 4 === 0) move(0);
+      const seen = el.dataset.seen;
+      if (seen === "0") {
+        while (shown.length) hideOldest();
+        return;
+      }
+      const most = seen === "1" ? 1 : MOST;
+      if (shown.length > most) return hideOldest();
+      const more = shown.length < 2 || Math.random() < 0.55;
+      if (shown.length < most && more && show(rest[0])) return;
+      if (shown.length > 1 || seen === "1") hideOldest();
     }, EVERY);
     return () => {
       clearInterval(tick);
@@ -193,12 +219,7 @@ export function Bloom({
           playsInline
         />
         {Array.from({ length: BOXES }, (_, k) => (
-          <div
-            key={k}
-            className="sgb-box"
-            data-first={k === 0 ? "" : undefined}
-            data-idle=""
-          >
+          <div key={k} className="sgb-box">
             <b>{labels[k]}</b>
           </div>
         ))}

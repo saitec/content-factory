@@ -9,10 +9,12 @@ type Phase = "word" | "split" | "leave" | "done";
 
 /**
  * When each phase starts, in ms from load. The logos pop in 45 ms apart once “shop” and “os”
- * part and are settled by about 1.6 s; the lineup holds for a beat, then the screen lifts away
- * fast and the hero rises in from the bottom.
+ * part and are settled by about 1.6 s; the lineup holds for a beat, then the white drops away
+ * in columns (0.8 s each, 50 ms apart, after Herd Unherd's page transition) onto the hero.
  */
-const AT = { split: 450, leave: 2250, done: 2850 };
+const AT = { split: 450, leave: 2250, done: 3600 };
+/** Columns of the white sheet (four show on phones). */
+const COLUMNS = 10;
 
 /** ?loader=3d shows the glossy 3D marks in place of the flat logos. Read after hydration. */
 const noop = () => () => {};
@@ -21,9 +23,10 @@ const wants3d = () =>
 
 /**
  * “shopos” is written, then “shop” and “os” move apart and the studios' logos pop in
- * between them, after the “me [candy] like” reference. After a beat the
- * screen lifts away, quickly, and the hero comes up from the bottom (the root gets data-loaded,
- * which the hero keys its entrance on). Skipped for reduced motion; a click skips it. The
+ * between them, after the “me [candy] like” reference. After a beat the word goes and the
+ * white sheet drops away to the bottom in ten columns, one after another from left to right,
+ * as Herd Unherd's pages change (the root gets data-loaded, which the hero keys its entrance
+ * on). Skipped for reduced motion; a click skips it. The
  * logos are flat; with ?loader=3d they are the glossy 3D marks.
  */
 export function Loader() {
@@ -74,6 +77,11 @@ export function Loader() {
       onClick={skip}
       role="presentation"
     >
+      <span className="sgl-cols" aria-hidden>
+        {Array.from({ length: COLUMNS }, (_, i) => (
+          <i key={i} style={{ transitionDelay: `${i * 50}ms` }} />
+        ))}
+      </span>
       <p className="sgl-word" aria-label="ShopOS">
         <span className="sgl-part" aria-hidden>
           {shop}

@@ -201,15 +201,31 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  border-radius: 0 0 40px 40px;
-  background: #fff;
-  /* Lifts like a sheet, fast, so the hero comes up from the bottom underneath it. */
-  transition: transform 0.6s var(--snap);
   cursor: pointer;
 }
 .sgl[data-phase="leave"] {
-  transform: translateY(-100%);
   pointer-events: none;
+}
+/* The white sheet, in ten columns (four on phones) that drop to the bottom edge one after
+   another from left to right, as Herd Unherd's pages change: 0.8 s each, 50 ms apart, an
+   exponential ease in. */
+.sgl-cols {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.sgl-cols i {
+  flex: none;
+  width: 10%;
+  height: 100%;
+  background: #fff;
+  transform: scale(1.05, 1);
+  transform-origin: 0 100%;
+  transition: transform 0.8s cubic-bezier(0.7, 0, 0.84, 0);
+  will-change: transform;
+}
+.sgl[data-phase="leave"] .sgl-cols i {
+  transform: scale(1.05, 0);
 }
 .sgl-word {
   --s: 0.8em;
@@ -220,13 +236,15 @@
   letter-spacing: -0.045em;
   line-height: 1;
   color: var(--ink);
+  position: relative;
   transition:
-    transform 0.5s var(--snap),
-    opacity 0.3s ease;
+    transform 0.35s var(--snap),
+    opacity 0.25s ease;
   animation: sgl-in 0.55s var(--settle) backwards;
 }
+/* The word goes first, quickly, so the columns drop on a clean white. */
 .sgl[data-phase="leave"] .sgl-word {
-  transform: translateY(-1.2em);
+  transform: translateY(0.3em);
   opacity: 0;
 }
 @keyframes sgl-in {
@@ -334,7 +352,7 @@
   align-items: center;
   justify-content: space-between;
   padding: clamp(18px, 3vh, 32px) clamp(20px, 5.4vw, 84px);
-  transition: opacity 0.6s ease 0.3s;
+  transition: opacity 0.6s ease 0.7s;
 }
 .sg:not([data-loaded]) .sgb-top {
   opacity: 0;
@@ -364,27 +382,24 @@
   z-index: 2;
   max-width: 92vw;
   font-family: var(--sg-serif), "Times New Roman", Times, serif;
-  font-size: clamp(36px, 4.6vw, 76px);
+  font-size: clamp(26px, 2.9vw, 46px);
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.02;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
   pointer-events: none;
 }
 .sgb-title span {
   display: block;
   white-space: nowrap;
 }
-/* Rises in from the bottom as the loader lifts; the lines follow one another. */
+/* Rises in from the bottom as the loader's columns drop; the lines follow one another. */
 .sgb-title span {
   transition:
-    transform 0.8s var(--settle) 0.1s,
-    opacity 0.5s ease 0.1s;
+    transform 0.9s var(--settle) 0.55s,
+    opacity 0.6s ease 0.55s;
 }
 .sgb-title span:nth-child(2) {
-  transition-delay: 0.15s;
-}
-.sgb-title span:nth-child(3) {
-  transition-delay: 0.2s;
+  transition-delay: 0.62s;
 }
 .sg:not([data-loaded]) .sgb-title span {
   opacity: 0;
@@ -395,27 +410,22 @@
   position: absolute;
   inset: 0;
 }
-/* Black falls in from the lower left, so the statement sits on the dark, not on the petals. */
+/* A little black from the lower left, so the statement never sits on a petal. */
 .sgb-bloom::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top right,
-    #000 22%,
-    rgba(0, 0, 0, 0.6) 40%,
-    transparent 60%
-  );
+  background: linear-gradient(to top right, #000 18%, transparent 42%);
   pointer-events: none;
 }
-/* The film's frame, in its own shape and much bigger than the screen, set to the right and
-   low, so only part of the flower is in view. The boxes are placed on it, so they stay on the
-   flower at any screen shape. */
+/* The film's frame, in its own shape, up in the top right: the flower whole, at a modest size,
+   clear of the statement. The boxes are placed on it, so they stay on the flower at any screen
+   shape. */
 .sgb-stage {
   position: absolute;
-  top: 56%;
-  left: 86%;
-  width: max(124vw, 200svh);
+  top: 40%;
+  left: 66%;
+  width: min(66vw, 112svh);
   aspect-ratio: var(--sgb-ratio, 1);
   transform: translate(-50%, -50%);
 }
@@ -425,16 +435,16 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Screened onto the black. The left fades out under the statement and the top edge of the
-     frame melts away, so the flower has no frame. */
+  /* Screened onto the black. The frame's top edge melts into the smoke and the stem melts away
+     at the foot, so the flower floats with no frame around it. */
   mix-blend-mode: screen;
   mask-image:
-    linear-gradient(to right, transparent 4%, #000 30%),
-    linear-gradient(to bottom, transparent, #000 14%);
+    linear-gradient(to bottom, transparent, #000 16%),
+    linear-gradient(to top, transparent 2%, #000 30%);
   mask-composite: intersect;
   -webkit-mask-image:
-    linear-gradient(to right, transparent 4%, #000 30%),
-    linear-gradient(to bottom, transparent, #000 14%);
+    linear-gradient(to bottom, transparent, #000 16%),
+    linear-gradient(to top, transparent 2%, #000 30%);
   -webkit-mask-composite: source-in;
   transition: opacity 0.6s ease;
 }
@@ -442,33 +452,46 @@
   opacity: 0;
 }
 
-/* The boxes tracking the flower: a white frame with a name on a tab at its corner. Each one
-   glides to its next spot and drifts a little while it waits. */
+/* The boxes tracking the flower: a white frame with a name on a tab at its corner. They never
+   move: a box locks on where it appears (a little large, then snapping to size with a flicker)
+   and blinks out when it goes. */
 .sgb-box {
   position: absolute;
   border: 1px solid rgba(255, 255, 255, 0.9);
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1;
-  transition:
-    left 1.1s var(--settle),
-    top 1.1s var(--settle),
-    width 1.1s var(--settle),
-    height 1.1s var(--settle),
-    opacity 0.35s ease;
-  animation: sgb-track 4.5s ease-in-out infinite alternate;
-}
-.sgb-box:nth-child(3) {
-  animation-duration: 3.6s;
-  animation-direction: alternate-reverse;
-}
-.sgb-box:nth-child(4) {
-  animation-duration: 5.2s;
-}
-.sgb-bloom[data-seen="0"] .sgb-box,
-.sgb-bloom[data-seen="1"] .sgb-box:not([data-first]),
-.sgb-box[data-idle] {
   opacity: 0;
+  transform: scale(1.14);
+  transition:
+    opacity 0.18s ease,
+    transform 0s 0.2s;
+}
+.sgb-box[data-on] {
+  opacity: 1;
+  transform: none;
+  transition: transform 0.45s var(--settle);
+  animation: sgb-lock 0.4s steps(1) both;
+}
+.sgb-bloom[data-seen="0"] .sgb-box {
+  opacity: 0;
+}
+@keyframes sgb-lock {
+  0% {
+    opacity: 0.9;
+  }
+  20% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.35;
+  }
+  70% {
+    opacity: 1;
+  }
 }
 .sgb-box b {
   position: absolute;
@@ -495,14 +518,6 @@
 .sgb-box::after {
   bottom: -3px;
   left: -3px;
-}
-@keyframes sgb-track {
-  from {
-    transform: translate(-1.5%, 1.2%) scale(0.98);
-  }
-  to {
-    transform: translate(1.5%, -1.2%) scale(1.02);
-  }
 }
 
 /* ---------- intro ---------- */
@@ -1046,32 +1061,27 @@
   .sg-main {
     padding: 16px 14px 56px;
   }
+  /* Still two lines, so the type comes down to fit the longer one across the screen. */
   .sgb-title {
-    top: 96px;
-    bottom: auto;
-    font-size: clamp(34px, 10vw, 46px);
-  }
-  .sgb-title span {
-    display: inline;
-    white-space: normal;
+    bottom: 40px;
+    font-size: 5.1vw;
   }
   .sgb-stage {
-    top: 76%;
-    left: 74%;
-    width: 240vw;
+    top: 36%;
+    left: 50%;
+    width: 128vw;
   }
   .sgb-bloom::after {
-    background: linear-gradient(to bottom, #000 34%, transparent 52%);
-  }
-  .sgb-film {
-    /* One layer only, so nothing to intersect with. */
-    mask-image: linear-gradient(to bottom, transparent, #000 12%);
-    mask-composite: add;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%);
-    -webkit-mask-composite: source-over;
+    background: linear-gradient(to top, #000 20%, transparent 40%);
   }
   .sgb-box {
     font-size: 9.5px;
+  }
+  .sgl-cols i {
+    width: 25%;
+  }
+  .sgl-cols i:nth-child(n + 5) {
+    display: none;
   }
   .sgi-what {
     grid-template-columns: 1fr;

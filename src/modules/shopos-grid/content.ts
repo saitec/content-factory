@@ -253,8 +253,7 @@ export const content = {
     /** The one statement of what ShopOS is. On a wide screen, one line per entry. */
     title: [
       "ShopOS rolls up agencies with taste",
-      "and accelerates them",
-      "with the best of AI.",
+      "and accelerates them with the best of AI.",
     ],
     /**
      * The blooming flower behind the statement: a Seedance film of an iridescent glass flower,
