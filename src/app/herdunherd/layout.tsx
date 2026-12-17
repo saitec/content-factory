@@ -12,7 +12,7 @@ import "./herdunherd.css";
 export const metadata: Metadata = {
   title: { absolute: "herdunherd", template: "%s | herdunherd" },
   description:
-    "herdunherd is a creative studio for social and film. We know what the herd watches, and we make work that doesn't look like any of it.",
+    "herdunherd is a creative studio for a post-slop world: brand films, production, hybrid shoots and mixed media that don't look like anyone else's.",
 };
 
 export default function HerdunherdLayout({ children }: LayoutProps<"/herdunherd">) {

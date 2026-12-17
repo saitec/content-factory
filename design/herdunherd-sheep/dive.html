@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>herdunherd: scroll dive prototype</title>
+<style>
+  :root { --ink: #1d1a17; --paper: #f6f2ea; --pink: #e7a9b4; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--paper); color: var(--ink); font: 400 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif; }
+
+  .dive { height: 520svh; position: relative; }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #dfe3cf; }
+  .stage img { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity; user-select: none; pointer-events: none; }
+  #inside { opacity: 0; }
+  .veil { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(246,242,234,.85) 0%, rgba(246,242,234,0) 38%); }
+
+  .beat { position: absolute; left: 0; right: 0; padding: 0 6vw; text-align: center; opacity: 0; will-change: opacity, transform; }
+  .beat h1 { font-size: clamp(40px, 7.2vw, 112px); line-height: .95; letter-spacing: -.035em; font-weight: 600; }
+  .beat h2 { font-size: clamp(30px, 4.6vw, 72px); line-height: 1; letter-spacing: -.03em; font-weight: 600; }
+  .beat p { margin-top: 14px; font-size: clamp(15px, 1.25vw, 19px); opacity: .7; }
+  #b0 { top: 11svh; }
+  #b1 { top: 12svh; }
+  #b2 { bottom: 10svh; color: #fff; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+  .hint { position: absolute; bottom: 4svh; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
+
+  section.plain { max-width: 1120px; margin: 0 auto; padding: 18svh 6vw; }
+  .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; opacity: .55; }
+  section.plain h2 { font-size: clamp(34px, 4.4vw, 64px); line-height: 1; letter-spacing: -.03em; font-weight: 600; margin: 14px 0 48px; max-width: 16ch; }
+  .why { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 40px 56px; }
+  .why h3 { font-size: 22px; letter-spacing: -.01em; margin-bottom: 6px; }
+  .why h3::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pink); margin-right: 10px; vertical-align: 2px; }
+  .why p { opacity: .72; max-width: 44ch; }
+  .services { list-style: none; padding: 0; border-top: 1px solid rgba(0,0,0,.12); }
+  .services li { display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid rgba(0,0,0,.12); }
+  .services b { font-size: clamp(22px, 2.2vw, 30px); letter-spacing: -.02em; font-weight: 600; }
+  .services span { opacity: .72; }
+  footer { padding: 14svh 6vw 8svh; text-align: center; background: var(--ink); color: var(--paper); }
+  footer h2 { font-size: clamp(34px, 5vw, 76px); line-height: 1; letter-spacing: -.03em; font-weight: 600; }
+  footer a { display: inline-block; margin-top: 28px; color: var(--ink); background: var(--pink); padding: 14px 26px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+  footer small { display: block; margin-top: 64px; font-size: 11px; letter-spacing: .16em; opacity: .5; }
+  @media (max-width: 720px) {
+    .why { grid-template-columns: 1fr; }
+    .services li { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dive" id="dive">
+  <div class="stage" id="stage">
+    <img id="flock" src="flock-pink.jpg" alt="A huge flock of white cartoon sheep, one of them pink">
+    <img id="inside" src="inside.jpg" alt="The pink sheep, up close, among the white ones">
+    <div class="veil" id="veil"></div>
+
+    <div class="beat" id="b0">
+      <h1>A creative studio<br>for a post-slop world.</h1>
+      <p>Everyone's making the same thing now.</p>
+    </div>
+    <div class="beat" id="b1">
+      <h2>Look closer.</h2>
+    </div>
+    <div class="beat" id="b2">
+      <h2>There's always one.</h2>
+      <p style="opacity:.9">We make that one.</p>
+    </div>
+    <div class="hint" id="hint">Scroll</div>
+  </div>
+</div>
+
+<section class="plain">
+  <div class="kicker">Why it matters</div>
+  <h2>The feed is full of sheep. Yours shouldn't be.</h2>
+  <div class="why">
+    <div><h3>Memory</h3><p>We keep your brand in memory: the voice, the colours, what worked and what didn't. Every piece starts where the last one left off.</p></div>
+    <div><h3>We read the feed</h3><p>We watch what's moving before we make anything, so the work lands in today's feed, not last quarter's.</p></div>
+    <div><h3>Craft and AI</h3><p>Real shoots where they matter, AI where it's faster. You get the polish of one and the pace of the other.</p></div>
+    <div><h3>Taste</h3><p>Anyone can generate. Deciding what's good is the job, and it's the part we never hand to a machine.</p></div>
+  </div>
+</section>
+
+<section class="plain" style="padding-top:0">
+  <div class="kicker">What we do</div>
+  <h2>Services</h2>
+  <ul class="services">
+    <li><b>Brand films</b><span>Launch films and hero spots, shot, generated or both.</span></li>
+    <li><b>Social content</b><span>A steady stream of posts, reels and shorts made for the feed they live in.</span></li>
+    <li><b>Product imagery</b><span>Packshots and lifestyle scenes, at catalogue scale.</span></li>
+    <li><b>Ads and variants</b><span>One idea cut into every size, hook and market you run.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <h2>A creative studio<br>for a post-slop world.</h2>
+  <a href="#">Talk to us →</a>
+  <small>BUILT AT SHOPOS LABS</small>
+</footer>
+
+<script>
+  // The point between the pink sheep's eyes, as a fraction of each image
+  // (measured on the 5440px masters).
+  const FOCUS = { x: 0.4992, y: 0.5049 };  // in flock-pink.jpg
+  const FOCUS_IN = { x: 0.4984, y: 0.415 }; // in inside.jpg
+  // The face is this many times bigger in the close-up (eye spacing 447px vs 133px).
+  const RATIO = 3.361;
+  const INSIDE_SETTLE = 1.15;  // the close-up arrives slightly over-scaled and settles to 1
+  const ZOOM_CUT = RATIO * INSIDE_SETTLE; // flock zoom at the cut, where the two faces line up
+
+  const dive = document.getElementById('dive');
+  const flock = document.getElementById('flock');
+  const inside = document.getElementById('inside');
+  const veil = document.getElementById('veil');
+  const b0 = document.getElementById('b0'), b1 = document.getElementById('b1'), b2 = document.getElementById('b2');
+  const hint = document.getElementById('hint');
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const span = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const inOut = (p, a, b, c, d) => Math.min(span(p, a, b), 1 - span(p, c, d));
+
+  // Size an image to cover the screen, then zoom it so its focus point lands on
+  // the screen point (cx, cy). With no point given, the focus drifts from where
+  // it sits at rest toward the centre of the screen by `pull`.
+  function place(img, focus, zoom, pull, at) {
+    const W = innerWidth, H = innerHeight;
+    const iw = img.naturalWidth || 16, ih = img.naturalHeight || 9;
+    const s0 = Math.max(W / iw, H / ih);
+    const dw = iw * s0, dh = ih * s0;
+    const fx = (W - dw) / 2 + focus.x * dw, fy = (H - dh) / 2 + focus.y * dh;
+    const cx = at ? at.x : fx + (W / 2 - fx) * pull;
+    const cy = at ? at.y : fy + (H / 2 - fy) * pull;
+    const x = cx - focus.x * dw * zoom, y = cy - focus.y * dh * zoom;
+    img.style.width = dw + 'px';
+    img.style.height = dh + 'px';
+    img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${zoom})`;
+    return { x: cx, y: cy };
+  }
+
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    const r = dive.getBoundingClientRect();
+    const p = clamp(-r.top / (r.height - innerHeight));
+
+    // One camera move. .08 to .6: push into the flock until the pink sheep's
+    // face is the size it is in the close-up (times INSIDE_SETTLE).
+    const d = ease(span(p, .08, .6));
+    const zFlock = 1 + (ZOOM_CUT - 1) * d;
+    const face = place(flock, FOCUS, zFlock, d);
+    // .6 to .85: keep pushing, now on the close-up, settling to rest.
+    const s = ease(span(p, .6, .85));
+    const zIn = p < .6 ? zFlock / RATIO : INSIDE_SETTLE - (INSIDE_SETTLE - 1) * s;
+    // The close-up's face sits exactly on the flock's face, so the swap is seamless.
+    if (p < .6) place(inside, FOCUS_IN, zIn, 0, face);
+    else place(inside, FOCUS_IN, zIn, 1 - s);
+    inside.style.opacity = span(p, .5, .6);
+
+    veil.style.opacity = 1 - span(p, .05, .2);
+    b0.style.opacity = 1 - span(p, .04, .14);
+    b0.style.transform = `translateY(${-span(p, 0, .14) * 40}px)`;
+    b1.style.opacity = inOut(p, .2, .28, .4, .48);
+    b2.style.opacity = span(p, .74, .84);
+    b2.style.transform = `translateY(${(1 - span(p, .74, .84)) * 24}px)`;
+    hint.style.opacity = .55 * (1 - span(p, 0, .05));
+  }
+  const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  [flock, inside].forEach(i => i.complete ? ask() : i.addEventListener('load', ask));
+  ask();
+</script>
+</body>
+</html>

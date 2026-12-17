@@ -65,7 +65,7 @@ export const never = [
 ];
 
 export const voice = {
-  positioning: "herdunherd is the feed-fluent, herd-breaking creative studio: we read what everyone in your category posts, then make the one thing nobody in your feed is making.",
+  positioning: "herdunherd is a creative studio for a post-slop world: everyone is posting the same thing, so we make the other thing. Brand films, production, hybrid shoots and mixed media.",
   say: [
     ["We read the herd first.", "We leverage data-driven social listening."],
     ["Make something else.", "Disrupt the content landscape."],
