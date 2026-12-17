@@ -398,8 +398,8 @@
 .sgb-stage {
   position: absolute;
   top: 48%;
-  left: 66%;
-  height: 98%;
+  left: 64%;
+  width: min(70%, 118svh);
   aspect-ratio: var(--sgb-ratio, 1);
   transform: translate(-50%, -50%);
 }
@@ -409,17 +409,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* Screened onto the black, with the frame's edges and the foot of the stem masked away, so
-     the flower has no frame and merges into the dark. */
+  /* Screened onto the black, with the frame's edges masked away, so the flower has no frame
+     and its petal tips merge into the dark. */
   mix-blend-mode: screen;
-  mask-image:
-    radial-gradient(ellipse at 50% 46%, #000 36%, transparent 64%),
-    linear-gradient(to bottom, #000 76%, transparent 96%);
-  mask-composite: intersect;
-  -webkit-mask-image:
-    radial-gradient(ellipse at 50% 46%, #000 36%, transparent 64%),
-    linear-gradient(to bottom, #000 76%, transparent 96%);
-  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 50%, transparent 70%);
+  -webkit-mask-image: radial-gradient(
+    ellipse at 50% 50%,
+    #000 50%,
+    transparent 70%
+  );
   transition: opacity 0.6s ease;
 }
 /* A film shot on a light ground is turned inside out: the ground goes black and the glass
@@ -471,15 +469,15 @@
   animation: sgb-track 5s ease-in-out infinite alternate;
 }
 .sgb-box[data-main] {
-  inset: 30% 30% 30% 30%;
+  inset: 8% 27% 14% 27%;
 }
 .sgb-box[data-petal] {
-  inset: 20% 72% 62% 10%;
+  inset: 54% 70% 10% 8%;
   animation-duration: 3.6s;
   animation-direction: alternate-reverse;
 }
 .sgb-box[data-low] {
-  inset: 71% 16% 13% 68%;
+  inset: 48% 5% 16% 73%;
   animation-duration: 4.3s;
 }
 /* The label rides on the box's top-left corner, like a detector's. */
@@ -588,7 +586,7 @@
 .sgb-line[data-v] {
   top: 0;
   bottom: 0;
-  left: 66%;
+  left: 64%;
   width: 1px;
   background: linear-gradient(
     to bottom,
@@ -604,7 +602,7 @@
   flex-direction: column;
 }
 .sgb-chart {
-  bottom: 22%;
+  top: 15.5%;
   left: 38%;
   width: 160px;
   height: 48px;
@@ -1324,14 +1322,15 @@
     white-space: normal;
   }
   .sgb-stage {
-    top: 66%;
+    top: 62%;
     left: 50%;
-    height: 56%;
+    width: 128%;
   }
   .sgb-cv {
     font-size: 9px;
   }
   .sgb-box[data-low],
+  .sgb-box[data-petal],
   .sgb-note,
   .sgb-chart,
   .sgb-list,
@@ -1340,7 +1339,7 @@
     display: none;
   }
   .sgb-line[data-h] {
-    top: 66%;
+    top: 62%;
   }
   .sgb-line[data-v] {
     top: 38%;

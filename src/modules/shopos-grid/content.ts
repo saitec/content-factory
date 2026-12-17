@@ -264,15 +264,15 @@ export const content = {
       "made for you by six studios working as one.",
     ],
     /**
-     * The blooming flower at the far end of the black hero: a Seedance film (the 480p draft for
-     * now). ground says what the film was shot on: a light ground is turned inside out so the
-     * flower glows out of the black; a dark one is shown as it is.
+     * The blooming flower at the far end of the black hero: a Seedance film of an iridescent
+     * glass flower, shot on black (the 480p draft for now). ground says what the film was shot
+     * on: a dark ground is shown as it is; a light one would be turned inside out to glow.
      */
     bloom: {
-      video: "/videos/shopos-grid/bloom-draft.mp4",
-      ground: "light" as "light" | "dark",
+      video: "/videos/shopos-grid/bloom-iris-draft.mp4",
+      ground: "dark" as "light" | "dark",
       /** The film's shape, width over height. */
-      ratio: 1,
+      ratio: 16 / 9,
     },
     /** The small print of the readout laid over the flower. */
     hud: {

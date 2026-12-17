@@ -68,11 +68,11 @@ export function Bloom({
     let n = 0;
     let started = false;
 
-    /** The flower's colour as it shows on the page, read off the film's inner petals. */
+    /** The flower's colour as it shows on the page, read off a petal beside its heart. */
     const colour = () => {
       if (!ctx || film.readyState < 2) return null;
       const { videoWidth: w, videoHeight: h } = film;
-      ctx.drawImage(film, w * 0.44, h * 0.36, w * 0.12, h * 0.06, 0, 0, 1, 1);
+      ctx.drawImage(film, w * 0.31, h * 0.44, w * 0.08, h * 0.1, 0, 0, 1, 1);
       const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
       // The same turn the CSS gives a light-ground film: invert, then the hue back round.
       return ground === "light"
@@ -140,7 +140,7 @@ export function Bloom({
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
           >
-            <path d="M70 55 L81 57 M50 70 L50 90" />
+            <path d="M50 86 L50 97" />
           </svg>
           <div className="sgb-box" data-main>
             <b>
@@ -153,12 +153,12 @@ export function Bloom({
           <div className="sgb-box" data-low>
             <b>petal_07</b>
           </div>
-          <i className="sgb-node" style={{ left: "50%", top: "90%" }} />
-          <p className="sgb-tag" style={{ left: "81%", top: "57%" }}>
+          <i className="sgb-node" style={{ left: "50%", top: "97%" }} />
+          <p className="sgb-tag" style={{ left: "60%", top: "4.5%" }}>
             <span className="sgb-swatch" data-v="swatch" />
             <span data-v="hex">#000000</span>
           </p>
-          <p className="sgb-tag" style={{ left: "50%", top: "90%" }}>
+          <p className="sgb-tag" style={{ left: "50%", top: "97%" }}>
             frame <span data-v="frame">0000</span>
           </p>
         </div>
