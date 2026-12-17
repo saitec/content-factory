@@ -205,26 +205,27 @@ export const chapters: Chapter[] = [
 
 export const content = {
   meta: { title: "ShopOS · Studios with taste" },
-  /** The floating bar at the foot of the screen. Each link lights up while its section is in view. */
+  /** The bar at the foot of the screen. Each link lights up while its section is in view. */
   nav: {
-    home: { label: "shopos", href: "#top" },
+    home: { label: "ShopOS", href: "#top" },
     links: [
-      { id: "studios", label: "studios", href: "#studios" },
-      { id: "story", label: "why shopos", href: "#story" },
-      { id: "contact", label: "contact", href: "#contact" },
+      { id: "studios", label: "Studios", href: "#studios" },
+      { id: "story", label: "Why ShopOS", href: "#story" },
+      { id: "contact", label: "Contact", href: "#contact" },
     ],
-    cta: { label: "let’s talk", href: "mailto:hi@shopos.ai" },
+    cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
   },
   loader: { word: ["shop", "os"], skip: "Skip" },
   hero: {
-    title: ["Studios", "with taste,", "and the best of AI."],
-    text: "We find creative studios with taste, bring them in, and hand them every frontier model, so nothing your brand makes comes out as slop.",
-    /** The blooming flower beside the headline. Until the film is in, a blurred CSS bloom stands in. */
-    bloom: { video: undefined as string | undefined },
-    ctas: [
-      { label: "See the studios", href: "#studios" },
-      { label: "Why ShopOS", href: "#story" },
+    title: ["Studios with taste,", "and the best of AI."],
+    /** Two lines, no more. */
+    text: [
+      "Brand, film, content, ads, pictures and voice,",
+      "made for you by six studios working as one.",
     ],
+    /** The blooming flower beside the headline. Until the film is in, a drawn flower stands in. */
+    bloom: { video: undefined as string | undefined },
+    cta: { label: "See the studios", href: "#studios" },
   },
   intro: {
     label: "What we do",

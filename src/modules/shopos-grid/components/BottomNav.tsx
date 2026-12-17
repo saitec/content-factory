@@ -6,7 +6,7 @@ import { content } from "../content";
 
 /**
  * A black bar fixed to the foot of the screen, with rounded shoulders that flare into the edge,
- * set in a mono face. The link for the section in view is white; the rest are grey.
+ * in Helvetica Neue. The link for the section in view is white; the rest are grey.
  */
 export function BottomNav() {
   const n = content.nav;
