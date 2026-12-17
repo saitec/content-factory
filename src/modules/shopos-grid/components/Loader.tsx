@@ -7,8 +7,8 @@ import { content, jellies } from "../content";
 
 type Phase = "word" | "split" | "leave" | "done";
 
-/** When each phase starts, in ms from load. The logos pop in 90 ms apart once “shop” and “os” part. */
-const AT = { split: 750, leave: 2900, done: 3600 };
+/** When each phase starts, in ms from load. The logos rise in 70 ms apart once “shop” and “os” part. */
+const AT = { split: 800, leave: 3200, done: 3900 };
 
 /**
  * “shopos” is written, then “shop” and “os” move apart and the gummy logos of the
@@ -63,7 +63,7 @@ export function Loader() {
                 data-wide={j.wide ? "" : undefined}
                 src={j.src}
                 alt=""
-                style={{ transitionDelay: `${180 + i * 90}ms` }}
+                style={{ transitionDelay: `${120 + i * 70}ms` }}
               />
             ))}
           </span>
