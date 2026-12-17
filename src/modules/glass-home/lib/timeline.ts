@@ -8,12 +8,18 @@
  * cards (still set back behind them) as the white sheet rises straight on,
  * one scroll from the last card to the white.
  *
+ * After the last card, the cards and the mark go and three pillars follow
+ * on the dark room, one a screen, each resting like a card; one scroll from
+ * the last pillar to the white.
+ *
  * Before all that, the opening: the mark alone, big, then one scroll down
  * (to TITLE, where the scroll rests) it is smaller and higher with the line
  * beneath it, and the scroll after that sets everything above going.
  */
 export const TITLE = 0.7;
 export const CARD0 = TITLE + 1.6;
+/** How we accelerate the agencies: three pillars, one a screen, after the cards. */
+export const PILLARS = 3;
 const WHITE_AFTER_LAST = 0.35;
 const WHITE_SPAN = 1;
 
@@ -24,6 +30,8 @@ const ramp = (x: number, a: number, b: number) => clamp01((x - a) / (b - a));
 export interface Stops {
   /** Where the last card rests. */
   last: number;
+  /** Where the first pillar rests: a screen after the last card. */
+  pillar0: number;
   whiteFrom: number;
   whiteTo: number;
   /** The whole track: it ends as the sheet covers the screen. */
@@ -32,9 +40,10 @@ export interface Stops {
 
 export function stops(cards: number): Stops {
   const last = CARD0 + cards - 1;
-  const whiteFrom = last + WHITE_AFTER_LAST;
+  const pillar0 = last + 1;
+  const whiteFrom = pillar0 + PILLARS - 1 + WHITE_AFTER_LAST;
   const whiteTo = whiteFrom + WHITE_SPAN;
-  return { last, whiteFrom, whiteTo, end: whiteTo };
+  return { last, pillar0, whiteFrom, whiteTo, end: whiteTo };
 }
 
 export interface Stage {
@@ -54,12 +63,16 @@ export interface Stage {
   index: number;
   /** The mark leaving with the cards: 0 there, 1 gone. */
   gone: number;
+  /** The pillars' section: in once the cards are gone, out as the white rises. */
+  pillars: number;
+  /** Which pillar is up, fractional and unclamped (0 the first). */
+  pillar: number;
   /** The white sheet: 0 below the screen, 1 covering it. */
   white: number;
 }
 
 export function stageAt(s: number, cards: number): Stage {
-  const { last, whiteFrom, whiteTo } = stops(cards);
+  const { last, pillar0, whiteFrom, whiteTo } = stops(cards);
   const leave = 1 - ramp(s, TITLE + 0.04, TITLE + 0.15);
   return {
     title: ramp(s, 0, TITLE * 0.9),
@@ -70,17 +83,25 @@ export function stageAt(s: number, cards: number): Stage {
     cards: Math.min(ramp(s, TITLE + 0.3, TITLE + 0.9), 1 - ramp(s, last + 0.3, last + 0.7)),
     index: s - CARD0,
     gone: ramp(s, last + 0.3, last + 0.7),
+    pillars: Math.min(ramp(s, last + 0.5, last + 0.9), 1 - ramp(s, whiteFrom - 0.15, whiteFrom + 0.25)),
+    pillar: s - pillar0,
     white: ramp(s, whiteFrom, whiteTo),
   };
 }
 
 /**
  * The places the scroll rests, in order: the mark alone, the title, each
- * card, the white sheet all the way up. A scroll that stops between two is drawn onto the nearer.
+ * card, each pillar, the white sheet all the way up. A scroll that stops between two is drawn onto the nearer.
  */
 function restStops(cards: number): number[] {
-  const { whiteTo } = stops(cards);
-  return [0, TITLE, ...Array.from({ length: cards }, (_, i) => CARD0 + i), whiteTo];
+  const { pillar0, whiteTo } = stops(cards);
+  return [
+    0,
+    TITLE,
+    ...Array.from({ length: cards }, (_, i) => CARD0 + i),
+    ...Array.from({ length: PILLARS }, (_, i) => pillar0 + i),
+    whiteTo,
+  ];
 }
 
 /** How far from where it last rested a scroll must go to be carried on to the next resting place. */
@@ -93,7 +114,11 @@ const ONWARD = 0.06;
  * to where it began; a nudge too small to count settles back.
  */
 export function snapTarget(s: number, from: number, cards: number): number {
-  const all = restStops(cards);
+  return snapAmong(restStops(cards), s, from);
+}
+
+/** The same, among any resting places, in order (the story's paragraphs too). */
+export function snapAmong(all: number[], s: number, from: number): number {
   if (s <= all[0]) return all[0];
   if (s >= all[all.length - 1]) return all[all.length - 1];
   const b = all.findIndex((x) => x >= s);

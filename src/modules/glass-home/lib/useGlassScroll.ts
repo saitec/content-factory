@@ -7,9 +7,9 @@ import { glassStore } from './store';
 import { CARD0, TITLE, snapTarget, stageAt, stops } from './timeline';
 
 /** How long the scroll must be still before it drifts onto the nearest resting place. */
-const SETTLE_MS = 160;
+export const SETTLE_MS = 160;
 /** Starts moving at once and slows softly into place, like a magnet taking hold. */
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 /** Quicker off the mark and firmer into place: the zip to the title. */
 const zipEase = (t: number) => 1 - Math.pow(1 - t, 5);
 /** How far the first scroll goes before it zips on to the title, and how long the zip takes (s). */
@@ -110,6 +110,8 @@ export function useGlassScroll(
       set('--gh-hero', st.hero);
       set('--gh-cue', st.cue);
       set('--gh-cards', st.cards);
+      set('--gh-pillars', st.pillars);
+      set('--gh-pillar', st.pillar);
       set('--gh-white', st.white);
       setActive(Math.min(cards - 1, Math.max(0, Math.round(st.index))));
       setSheetUp(st.white > 0.72);

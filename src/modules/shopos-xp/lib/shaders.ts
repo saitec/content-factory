@@ -1,0 +1,231 @@
+/**
+ * GLSL for the experience. Mechanics follow the reference:
+ * - a sheet of paper stands up out of the ground and paints itself in three
+ *   noise-driven layers (pale wash, mid tone, detail) with darker rims where
+ *   the water front stops, over ~15 s;
+ * - the cursor leaves a wet trail (a decaying, bleeding field in screen space)
+ *   that deepens the pigment and paints in what is still unpainted;
+ */
+
+const noise = /* glsl */ `
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return v;
+}
+// fbm sits roughly in 0.15–0.8; stretch it to 0–1.
+float nfbm(vec2 p) { return clamp((fbm(p) - 0.18) / 0.6, 0.0, 1.0); }
+`;
+
+export const paperVertex = /* glsl */ `
+uniform float uCurve;
+uniform vec2 uSize;
+varying vec2 vUv;
+varying float vDepth;
+void main() {
+  vUv = uv;
+  vec3 p = position;
+  // While it unfolds the sheet is still bowed, like wet paper.
+  float k = 1.0 - uCurve;
+  float cx = (uv.x - 0.5) * 2.0;
+  p.z -= k * 0.1 * uSize.x * cx * cx;
+  p.z += k * 0.06 * uSize.y * (1.0 - uv.y) * (1.0 - uv.y);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vDepth = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}
+`;
+
+export const paperFragment = /* glsl */ `
+uniform sampler2D uMap;
+uniform sampler2D uWet;
+uniform vec4 uCrop;      // centre x, centre y (from the top), width, height in uv
+uniform vec2 uRes;       // drawing buffer size, for the wet map
+uniform float uAspect;   // sheet width / height
+uniform float uShape;    // 0 sheet, 1 blob
+uniform float uSeed;
+uniform float uReveal;   // seconds since it appeared, 0 → 6
+uniform float uAlpha;
+uniform float uHoverFx;
+uniform float uFog;      // 0 clear → 1 gone
+uniform vec3 uBg;
+varying vec2 vUv;
+varying float vDepth;
+${noise}
+
+const vec3 PAPER = vec3(0.957, 0.953, 0.937);
+
+vec2 cropUv(vec2 uv, vec4 c) {
+  return vec2(c.x + (uv.x - 0.5) * c.z, (1.0 - c.y) + (uv.y - 0.5) * c.w);
+}
+
+
+// The painting, as it sits on this sheet: a faint wobble as if the paper had cockled,
+// and a little granulation so it reads as pigment rather than a print.
+vec3 watercolour(vec2 uv) {
+  vec2 q = uv * vec2(uAspect, 1.0) * 6.0;
+  vec2 wob = (vec2(vnoise(q + uSeed), vnoise(q + uSeed + 7.3)) - 0.5) * 0.004;
+  vec3 c = texture2D(uMap, cropUv(uv + wob, uCrop)).rgb;
+  float g = vnoise(uv * vec2(uAspect, 1.0) * 170.0 + uSeed * 11.0);
+  return c * (0.97 + 0.05 * g);
+}
+
+float shapeMask(vec2 uv) {
+  vec2 a = vec2(uAspect, 1.0);
+  float n1 = fbm(uv * a * 3.2 + uSeed * 3.1);
+  float n2 = fbm(uv * a * 12.0 + uSeed * 1.7);
+  if (uShape < 0.5) {
+    vec2 p = (uv - 0.5) * a;
+    vec2 q = abs(p) - (a * 0.5 - 0.035);
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    d += (n1 - 0.47) * 0.08 + (n2 - 0.47) * 0.035;
+    return smoothstep(0.01, -0.006, d);
+  }
+  float e = length((uv - 0.5) * 2.0);
+  float d = e - 0.8 + (n1 - 0.47) * 0.75 + (n2 - 0.47) * 0.22;
+  return smoothstep(0.04, -0.01, d);
+}
+
+// The order in which the sheet takes paint: from the middle outward, along a slow, uneven front.
+float paintOrder(vec2 uv, vec2 a) {
+  float r = length((uv - 0.5) * a) / length(a * 0.5);
+  float n1 = nfbm(uv * a * 1.6 + uSeed * 5.0);
+  float n2 = nfbm(uv * a * 5.0 + uSeed * 9.0);
+  return r * 0.6 + n1 * 0.3 + n2 * 0.1;
+}
+
+void main() {
+  vec2 uv = vUv;
+  vec2 a = vec2(uAspect, 1.0);
+  float mask = shapeMask(uv);
+  if (mask < 0.003) discard;
+
+  float order = paintOrder(uv, a);
+  float t = clamp(uReveal / 5.5, 0.0, 1.0);
+
+  vec2 suv = gl_FragCoord.xy / uRes;
+  float wet = clamp(texture2D(uWet, suv).r, 0.0, 1.0) * uHoverFx;
+
+  // One soft wash spreading out; the paper under a cut-out runs a little ahead of the paint.
+  float cov = smoothstep(0.0, 0.32, t * 1.35 - order);
+  float sheet = smoothstep(0.0, 0.22, t * 1.8 - order);
+  cov = max(cov, smoothstep(0.12, 0.5, wet) * sheet);
+
+  vec3 col = mix(PAPER, watercolour(uv), cov);
+  // A faint tide line where the wash is still spreading.
+  col *= 1.0 - 0.05 * cov * (1.0 - cov) * 4.0;
+
+  // Wet trail: pigment pools and deepens, darker at the edge of the wet patch.
+  col = mix(col, col * col * 0.92, wet * 0.8 * sheet);
+  float wetEdge = smoothstep(0.04, 0.2, wet) * (1.0 - smoothstep(0.2, 0.55, wet));
+  col *= 1.0 - 0.14 * wetEdge * sheet;
+
+  float paint = uShape < 0.5 ? 1.0 : sheet;
+  float alpha = mask * paint * uAlpha;
+
+  float far = smoothstep(16.0, 30.0, vDepth);
+  col = mix(col, uBg, far);
+  alpha *= (1.0 - far * 0.85) * (1.0 - uFog);
+  if (alpha < 0.003) discard;
+  gl_FragColor = vec4(col, alpha);
+}
+`;
+
+export const groundVertex = /* glsl */ `
+varying vec2 vUv;
+varying float vDepth;
+void main() {
+  vUv = uv;
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vDepth = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}
+`;
+
+/** A wash of grass under each sheet with a soft shadow along its foot; it paints in with the sheet. */
+export const groundFragment = /* glsl */ `
+uniform float uReveal;
+uniform float uAlpha;
+uniform float uSeed;
+uniform float uAspect;
+uniform float uFog;
+uniform float uGrass;   // 0 shadow only → 1 full green wash
+uniform vec3 uBg;
+varying vec2 vUv;
+varying float vDepth;
+${noise}
+void main() {
+  vec2 a = vec2(uAspect, 1.0);
+  vec2 p = (vUv - 0.5) * 2.0;
+  float n1 = fbm(vUv * a * 2.6 + uSeed * 4.0);
+  float n2 = fbm(vUv * a * 9.0 + uSeed * 2.0);
+  float e = length(p * vec2(1.0, 1.15));
+  float grass = smoothstep(0.05, -0.05, e - 0.78 + (n1 - 0.47) * 0.9 + (n2 - 0.47) * 0.25);
+  float grow = clamp(uReveal / 3.5, 0.0, 1.0);
+  float n3 = nfbm(vUv * a * 2.0 + uSeed * 7.0);
+  grass *= smoothstep(0.0, 0.3, grow * 1.35 - (e * 0.65 + n3 * 0.35));
+
+  vec3 green = mix(vec3(0.62, 0.70, 0.47), vec3(0.545, 0.631, 0.404), n2);
+  green = mix(green, vec3(0.8, 0.83, 0.72), smoothstep(0.5, 1.0, e));
+  // Shadow: a soft dark band where the sheet meets the ground (v = 0.5), falling back behind it.
+  float s = exp(-pow((vUv.y - 0.53) / 0.07, 2.0)) * smoothstep(1.0, 0.55, abs(p.x));
+  vec3 col = mix(green, vec3(0.42, 0.44, 0.40), s * 0.5);
+  float alpha = max(grass * 0.6 * uGrass, s * 0.22 * clamp(uReveal / 2.0, 0.0, 1.0));
+
+  float far = smoothstep(16.0, 30.0, vDepth);
+  col = mix(col, uBg, far);
+  alpha *= uAlpha * (1.0 - far) * (1.0 - uFog);
+  if (alpha < 0.003) discard;
+  gl_FragColor = vec4(col, alpha);
+}
+`;
+
+export const quadVertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+/** One step of the wet field: bleed a little (unevenly), dry a little, add the cursor's stroke. */
+export const wetFragment = /* glsl */ `
+uniform sampler2D uPrev;
+uniform vec2 uTexel;
+uniform vec2 uMouse;
+uniform vec2 uMousePrev;
+uniform float uAspect;
+uniform float uRadius;
+uniform float uActive;
+uniform float uDecay;
+uniform float uTime;
+varying vec2 vUv;
+${noise}
+float seg(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+void main() {
+  vec2 j = (vec2(vnoise(vUv * 38.0 + uTime * 0.2), vnoise(vUv * 38.0 + 9.1 - uTime * 0.2)) - 0.5) * uTexel * 3.0;
+  float c = texture2D(uPrev, vUv + j).r;
+  float s = texture2D(uPrev, vUv + j + vec2(uTexel.x, 0.0)).r + texture2D(uPrev, vUv + j - vec2(uTexel.x, 0.0)).r
+          + texture2D(uPrev, vUv + j + vec2(0.0, uTexel.y)).r + texture2D(uPrev, vUv + j - vec2(0.0, uTexel.y)).r;
+  float v = mix(c, s * 0.25, 0.3) * uDecay;
+  vec2 k = vec2(uAspect, 1.0);
+  float d = seg(vUv * k, uMousePrev * k, uMouse * k);
+  float r = uRadius * (0.7 + 0.6 * vnoise(vUv * 22.0 + uTime));
+  v += exp(-d * d / (r * r)) * 0.22 * uActive;
+  gl_FragColor = vec4(clamp(v, 0.0, 1.0), 0.0, 0.0, 1.0);
+}
+`;

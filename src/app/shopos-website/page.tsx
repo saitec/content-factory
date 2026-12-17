@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 
-import { GlassHome } from '@/modules/glass-home/components';
-import content from '@/modules/glass-home/content/glass-home.json';
+import { GridHome, gridContent } from '@/modules/shopos-grid';
 
 import { SmoothScroll } from './smooth-scroll';
 
 export const metadata: Metadata = {
-  title: { absolute: content.meta.title },
+  title: { absolute: gridContent.meta.title },
   // A preview of the ShopOS home; shopos.ai is the page to index.
   robots: { index: false, follow: false },
 };
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 export default function ShoposWebsitePage() {
   return (
     <SmoothScroll>
-      <GlassHome />
+      <GridHome />
     </SmoothScroll>
   );
 }

@@ -1,0 +1,1425 @@
+/* ShopOS home as a folio: warm white paper in a navy frame, serif hellos, marker doodles,
+   a stamp book for the studios, a scrapbook Warehouse. Motion is plain: fade up, pop in, glide. */
+
+.fh {
+  --paper: #fffdf9;
+  --ink: #1d1a17;
+  --grey: #8a847d;
+  --navy: #16213b;
+  --blue: #2547b5;
+  --tomato: #ff5533;
+  --frame: 16px;
+  --nav-h: 72px;
+  --wide: min(1160px, 100% - 40px);
+  --serif: var(--font-f-serif), Georgia, serif;
+  --sans: var(--font-f-sans), system-ui, sans-serif;
+  --mono: var(--font-f-mono), ui-monospace, monospace;
+  --pen: var(--font-f-pen), cursive;
+
+  position: relative;
+  min-height: 100svh;
+  padding: 0 var(--frame) var(--frame);
+  overflow-x: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.fh *,
+.fh *::before,
+.fh *::after {
+  box-sizing: border-box;
+}
+
+/* Resets at no weight, so every class below wins over them. */
+:where(.fh) :where(p, h1, h2, h3, figure, dl, dd, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.fh) :where(a) {
+  color: inherit;
+}
+
+:where(.fh) :where(button) {
+  font: inherit;
+  color: inherit;
+}
+
+.fh-grey {
+  color: var(--grey);
+}
+
+.fh-label {
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fh-pen {
+  font-family: var(--pen);
+  font-size: 30px;
+  line-height: 0.95;
+}
+
+/* The navy frame: a fixed window with softened inner corners, painted over the page's edges. */
+.fh-frame {
+  position: fixed;
+  z-index: 60;
+  inset: var(--frame);
+  border-radius: 10px;
+  box-shadow: 0 0 0 80px var(--navy);
+  pointer-events: none;
+}
+
+/* ── Lines and marks ─────────────────────────────────────── */
+
+.fh-line {
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fh-mark {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  /* Drawn in left to right by a wipe: a dash animation breaks up once the mark is stretched. */
+  clip-path: inset(-20% 102% -20% -2%);
+  transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.35s;
+}
+
+.fh-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fh:not([data-live]) .fh-mark,
+[data-in] .fh-mark {
+  clip-path: inset(-20% -2% -20% -2%);
+}
+
+.fh-mark-strike {
+  top: 50%;
+  left: -6%;
+  width: 112%;
+  height: 18px;
+  transform: translateY(-50%);
+}
+
+.fh-mark-under {
+  bottom: -9px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+}
+
+/* ── Nav ─────────────────────────────────────────────────── */
+
+.fh-nav {
+  position: fixed;
+  z-index: 50;
+  top: var(--frame);
+  right: var(--frame);
+  left: var(--frame);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--nav-h);
+  padding: 0 40px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.fh-nav-side {
+  display: flex;
+  gap: 40px;
+}
+
+.fh-nav-right {
+  justify-content: flex-end;
+}
+
+.fh-nav-link {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.fh-nav-link .fh-mark {
+  inset: -8px -13px;
+  width: calc(100% + 26px);
+  height: calc(100% + 16px);
+}
+
+.fh .fh-nav .fh-mark {
+  clip-path: inset(-20% 102% -20% -2%);
+  transition-duration: 0.35s;
+  transition-delay: 0s;
+}
+
+.fh .fh-nav-link:hover .fh-mark,
+.fh .fh-nav-link:focus-visible .fh-mark {
+  clip-path: inset(-20% -2% -20% -2%);
+}
+
+.fh-nav-mark {
+  display: block;
+  margin: 0 32px;
+}
+
+.fh-nav-mark img {
+  display: block;
+  width: auto;
+  height: 26px;
+}
+
+/* ── Hello ───────────────────────────────────────────────── */
+
+.fh-hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: min(calc(100svh - var(--frame)), 940px);
+  padding-top: var(--nav-h);
+}
+
+.fh-field {
+  position: absolute;
+  top: calc(var(--nav-h) + 8px);
+  bottom: 150px;
+  left: 50%;
+  width: var(--wide);
+  transform: translateX(-50%);
+}
+
+.fh-doodle {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  transform: rotate(var(--r)) scale(var(--s, 1));
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  animation: fh-pop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  animation-delay: calc(var(--i) * 40ms + 150ms);
+}
+
+.fh-doodle:hover {
+  transform: rotate(calc(var(--r) + 10deg)) scale(calc(var(--s, 1) * 1.08));
+}
+
+@keyframes fh-pop {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--r) - 24deg)) scale(calc(var(--s, 1) * 0.3));
+  }
+}
+
+.fh-hello {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  justify-self: center;
+  max-width: 470px;
+  margin-top: 2vh;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fh-hello-text {
+  font-family: var(--serif);
+  font-size: clamp(34px, 3.3vw, 48px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.fh-hello-text > span:first-child {
+  display: block;
+}
+
+.fh-chat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 34px;
+  pointer-events: auto;
+}
+
+.fh-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #2a201b;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.fh-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -6px rgba(42, 32, 27, 0.35);
+}
+
+.fh-pill-quiet {
+  background: #ece8e1;
+  color: var(--grey);
+  cursor: default;
+}
+
+.fh-pill-quiet:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.fh-status {
+  display: flex;
+  flex-direction: column;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* The ground and its little scene. */
+.fh-ground {
+  position: relative;
+  justify-self: center;
+  width: var(--wide);
+  height: 150px;
+}
+
+.fh-ground > svg {
+  position: absolute;
+  overflow: visible;
+}
+
+.fh-ground-line {
+  bottom: 8px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+}
+
+.fh-cat {
+  bottom: 12px;
+  left: 17%;
+  width: 150px;
+}
+
+.fh-zzz {
+  fill: var(--grey);
+  font-family: var(--pen);
+  font-size: 20px;
+  animation: fh-zzz 3.2s ease-in-out infinite;
+}
+
+@keyframes fh-zzz {
+  50% {
+    opacity: 0.35;
+    transform: translateY(-3px);
+  }
+}
+
+.fh-shop {
+  right: 15%;
+  bottom: 11px;
+  width: 190px;
+}
+
+.fh-sign {
+  fill: var(--ink);
+  font-size: 17px;
+}
+
+.fh-plant {
+  right: calc(15% + 200px);
+  bottom: 11px;
+  width: 54px;
+}
+
+/* ── Rule with registration crosses ──────────────────────── */
+
+.fh-rule {
+  display: flex;
+  justify-content: space-between;
+  width: var(--wide);
+  height: 0;
+  margin: clamp(64px, 9vw, 120px) auto;
+  border-top: 1px solid rgba(29, 26, 23, 0.13);
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.fh-rule span {
+  transform: translate(-50%, -55%);
+}
+
+.fh-rule span:last-child {
+  transform: translate(50%, -55%);
+}
+
+/* ── About ───────────────────────────────────────────────── */
+
+.fh-about {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 64px;
+  width: var(--wide);
+  margin: 0 auto;
+}
+
+.fh-about-name {
+  font-size: 22px;
+}
+
+.fh-asterisk {
+  color: var(--tomato);
+}
+
+.fh-about-vol {
+  margin-top: 18px;
+  font-size: 15px;
+}
+
+.fh-about-years {
+  margin-top: 6px;
+  color: var(--grey);
+  font-size: 13px;
+}
+
+.fh-about-text {
+  margin-top: 16px;
+  font-size: clamp(24px, 2.45vw, 34px);
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+}
+
+.fh-about-text p + p {
+  margin-top: 0.55em;
+}
+
+.fh-about-cards {
+  display: grid;
+  grid-template-columns: 1.55fr 0.7fr 1fr;
+  gap: 16px;
+  margin-top: 52px;
+}
+
+.fh-card {
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.fh-card-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+  background: #f3f1ec;
+}
+
+.fh-card-facts dt {
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fh-card-facts dd {
+  margin-top: 5px;
+  font-size: 15px;
+}
+
+.fh-card-photo {
+  min-height: 200px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.fh-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fh-card-reach {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(29, 26, 23, 0.13);
+  font-size: 15px;
+}
+
+.fh-card-reach .fh-label {
+  font-size: 11px;
+}
+
+.fh-card-reach .fh-label + * {
+  margin-top: 6px;
+}
+
+.fh-card-reach * + .fh-label {
+  margin-top: 26px;
+}
+
+.fh-mail {
+  color: #e2492f;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.fh-mail:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── The studio book ─────────────────────────────────────── */
+
+.fh-book-wrap {
+  width: min(1240px, 100% - 40px);
+  margin: 0 auto;
+}
+
+.fh-book {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgba(29, 26, 23, 0.06),
+    0 36px 60px -34px rgba(60, 40, 20, 0.3);
+}
+
+.fh-page {
+  position: relative;
+  min-height: 660px;
+}
+
+.fh-page-left {
+  padding: 46px 50px;
+  background: #f6f5f1;
+}
+
+.fh-page-left::after {
+  content: '';
+  position: absolute;
+  top: 330px;
+  right: 50px;
+  bottom: 44px;
+  left: 50px;
+  background: repeating-linear-gradient(to bottom, transparent 0 37px, rgba(60, 50, 40, 0.13) 37px 38px);
+  pointer-events: none;
+}
+
+.fh-kicker {
+  color: #6f6962;
+  font-family: var(--serif);
+  font-size: 14px;
+}
+
+.fh-book-title {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: clamp(38px, 3.4vw, 50px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.fh-book-body {
+  max-width: 420px;
+  margin-top: 18px;
+  color: #4b453f;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.fh-prompt {
+  position: relative;
+  z-index: 1;
+  height: 220px;
+  margin-top: 56px;
+}
+
+.fh-ghost {
+  position: absolute;
+  top: 34px;
+  left: 30px;
+  width: 140px;
+  height: 120px;
+  border: 2px dashed rgba(60, 50, 40, 0.18);
+  border-radius: 4px;
+  transform: rotate(-6deg);
+}
+
+.fh-ghost-2 {
+  top: 50px;
+  left: 92px;
+  transform: rotate(5deg);
+}
+
+.fh-prompt .fh-pen {
+  position: absolute;
+  top: 98px;
+  left: 0;
+  color: #4b453f;
+  font-size: 32px;
+}
+
+.fh-prompt-arrow {
+  top: 70px;
+  left: 210px;
+  width: 140px;
+  height: 56px;
+  color: #4b453f;
+}
+
+.fh-detail {
+  position: relative;
+  z-index: 1;
+  margin-top: 44px;
+  padding: 24px 26px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 30px -18px rgba(60, 40, 20, 0.3);
+  animation: fh-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fh-detail h3 {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.fh-detail > p:not(.fh-label) {
+  margin-top: 8px;
+  color: #4b453f;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.fh-detail-foot {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.fh-text-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-transform: uppercase;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@keyframes fh-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.fh-page-right {
+  --sw: 168px;
+  --sh: 210px;
+
+  background-color: #f4f3ee;
+  background-image:
+    linear-gradient(rgba(70, 90, 110, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(70, 90, 110, 0.12) 1px, transparent 1px);
+  background-position: -1px -1px;
+  background-size: 26px 26px;
+  box-shadow: inset 20px 0 26px -20px rgba(40, 30, 20, 0.22);
+}
+
+.fh-holes {
+  position: absolute;
+  top: 40px;
+  bottom: 40px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.fh-holes span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #dedbd3;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.18);
+}
+
+.fh-holes span:nth-child(2),
+.fh-holes span:nth-child(5) {
+  height: 22px;
+  border-radius: 7px;
+}
+
+.fh-tools {
+  position: absolute;
+  z-index: 25;
+  top: 20px;
+  left: 50%;
+  display: flex;
+  gap: 26px;
+  transform: translateX(-50%);
+}
+
+.fh-tool {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font-family: var(--pen);
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fh-tool svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fh-tool:hover,
+.fh-tool[aria-pressed='true'] {
+  color: var(--blue);
+}
+
+.fh-sheet {
+  position: absolute;
+  inset: 76px 74px 58px 60px;
+}
+
+.fh-stamp-hold {
+  position: absolute;
+  top: calc((100% - var(--sh)) * var(--y) / 62);
+  left: calc((100% - var(--sw)) * var(--x) / 72);
+  width: var(--sw);
+  height: var(--sh);
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 7px 10px rgba(50, 35, 20, 0.16));
+  cursor: pointer;
+  transform: rotate(var(--r));
+  transition:
+    top 0.75s cubic-bezier(0.2, 0.8, 0.2, 1),
+    left 0.75s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s ease,
+    filter 0.3s ease;
+}
+
+.fh-stamp-hold:hover {
+  transform: rotate(var(--r)) translateY(-5px) scale(1.03);
+}
+
+.fh-stamp-hold[aria-pressed='true'] {
+  filter: drop-shadow(0 16px 18px rgba(50, 35, 20, 0.24));
+  transform: rotate(0deg) scale(1.07);
+}
+
+.fh-stamp-hold[data-dim] {
+  opacity: 0.18;
+  cursor: default;
+}
+
+.fh-stamp-hold[data-dim]:hover {
+  transform: rotate(var(--r));
+}
+
+.fh-stamp-hold:focus-visible {
+  outline: none;
+}
+
+.fh-stamp-hold:focus-visible .fh-stamp {
+  background: #fff4d6;
+}
+
+.fh-stamp {
+  display: grid;
+  grid-template:
+    'img img' 1fr
+    'name no' auto / 1fr auto;
+  gap: 8px 6px;
+  width: 100%;
+  height: 100%;
+  padding: 15px 15px 12px;
+  background: #fffdf7;
+  text-align: left;
+  -webkit-mask:
+    radial-gradient(circle at center, #0000 4.3px, #000 4.9px) -7px -7px / 14px 14px,
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+  mask:
+    radial-gradient(circle at center, #0000 4.3px, #000 4.9px) -7px -7px / 14px 14px,
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat;
+}
+
+.fh-stamp img {
+  grid-area: img;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.fh-stamp-name {
+  grid-area: name;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fh-stamp-no {
+  grid-area: no;
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.fh-tabs {
+  position: absolute;
+  z-index: 25;
+  top: 52px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fh-tab {
+  width: 30px;
+  padding: 14px 0;
+  border: 0;
+  border-radius: 8px 0 0 8px;
+  background: var(--tone);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  cursor: pointer;
+  writing-mode: vertical-rl;
+  transition:
+    opacity 0.2s ease,
+    width 0.2s ease;
+}
+
+.fh-tab:hover {
+  opacity: 0.9;
+}
+
+.fh-tab[aria-selected='true'] {
+  width: 38px;
+  opacity: 1;
+}
+
+.fh-tabs {
+  align-items: flex-end;
+}
+
+.fh-page-foot {
+  position: absolute;
+  right: 60px;
+  bottom: 18px;
+  left: 60px;
+  display: flex;
+  justify-content: space-between;
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Warehouse scrapbook ─────────────────────────────────── */
+
+.fh-ware {
+  width: min(1000px, 100% - 40px);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.fh-struck {
+  position: relative;
+  display: inline-block;
+  color: #6f6962;
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fh-struck .fh-mark,
+.fh-struck-pen .fh-mark,
+.fh-ware-title .fh-mark,
+.fh-readby-label .fh-mark {
+  color: var(--blue);
+}
+
+.fh-ware-title {
+  position: relative;
+  display: table;
+  margin: 14px auto 0;
+  color: var(--blue);
+  font-family: var(--pen);
+  font-size: clamp(42px, 4.6vw, 62px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.fh-collage {
+  position: relative;
+  max-width: 860px;
+  height: 540px;
+  margin: 46px auto 0;
+}
+
+.fh-snap {
+  position: absolute;
+  padding: 10px 10px 30px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(20, 30, 60, 0.05),
+    0 18px 30px -16px rgba(20, 30, 60, 0.32);
+}
+
+.fh-snap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fh-snap-a {
+  top: 12%;
+  left: 3%;
+  width: 39%;
+  transform: rotate(-5deg);
+}
+
+.fh-snap-b {
+  top: 2%;
+  right: 3%;
+  width: 41%;
+  transform: rotate(4deg);
+}
+
+.fh-snap-c {
+  z-index: 3;
+  top: 33%;
+  left: 36%;
+  width: 27%;
+  transform: rotate(-1.5deg);
+}
+
+.fh-clip {
+  position: absolute;
+  z-index: 4;
+  top: -36px;
+  left: 26px;
+  width: 22px;
+  transform: rotate(-4deg);
+}
+
+.fh-postmark {
+  position: absolute;
+  z-index: 5;
+  top: 56%;
+  right: 1%;
+  width: 190px;
+  opacity: 0.88;
+  font-family: var(--mono);
+  mix-blend-mode: multiply;
+  transform: rotate(-10deg);
+}
+
+.fh-blue {
+  position: absolute;
+  z-index: 6;
+  overflow: visible;
+}
+
+.fh-blue .fh-line {
+  stroke: var(--blue);
+  stroke-width: 2.2px;
+}
+
+.fh-blue-1 {
+  top: 2%;
+  left: 46%;
+  width: 40px;
+  transform: rotate(14deg);
+}
+
+.fh-blue-2 {
+  top: 84%;
+  left: 66%;
+  width: 34px;
+}
+
+.fh-blue-3 {
+  top: -2%;
+  left: 30%;
+  width: 40px;
+  transform: rotate(-20deg);
+}
+
+.fh-blue-4 {
+  top: 26%;
+  left: 60%;
+  width: 26px;
+  transform: rotate(12deg);
+}
+
+.fh-ware-note {
+  position: absolute;
+  z-index: 6;
+  top: 74%;
+  left: -12%;
+  width: 230px;
+  color: var(--blue);
+  font-size: 27px;
+  text-align: left;
+}
+
+.fh-ware-note .fh-mark-arrow {
+  top: -48px;
+  right: -86px;
+  width: 92px;
+  height: 40px;
+  color: var(--blue);
+  transform: rotate(-12deg);
+}
+
+.fh-readby {
+  margin-top: 24px;
+  color: var(--blue);
+  font-size: 36px;
+}
+
+.fh-readby-label,
+.fh-struck-pen {
+  position: relative;
+  display: inline-block;
+}
+
+.fh-ware-body {
+  max-width: 520px;
+  margin: 18px auto 0;
+  color: var(--grey);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* ── Last hello ──────────────────────────────────────────── */
+
+.fh-foot {
+  width: var(--wide);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.fh-foot-title {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.fh-foot-line {
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+.fh-socials {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  margin-top: 40px;
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  list-style: none;
+  text-transform: uppercase;
+}
+
+.fh-socials a {
+  text-decoration: none;
+}
+
+.fh-socials a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.fh-credit {
+  margin-top: 46px;
+  color: var(--grey);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fh-foot-mark {
+  width: min(34vw, 440px);
+  margin: 44px auto 0;
+  overflow: hidden;
+  aspect-ratio: 1116 / 140;
+}
+
+.fh-foot-mark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Fade up on arrival ──────────────────────────────────── */
+
+[data-reveal] {
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fh[data-live] [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.fh-about-cards > :nth-child(2) {
+  transition-delay: 0.08s;
+}
+
+.fh-about-cards > :nth-child(3) {
+  transition-delay: 0.16s;
+}
+
+/* ── Tablet ──────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .fh-about {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .fh-book {
+    grid-template-columns: 1fr;
+  }
+
+  .fh-page-left {
+    min-height: 0;
+  }
+
+  .fh-page-left::after {
+    display: none;
+  }
+
+  .fh-ware-note {
+    left: -2%;
+  }
+}
+
+/* ── Phone ───────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .fh {
+    --frame: 8px;
+    --nav-h: 58px;
+    --wide: calc(100% - 24px);
+  }
+
+  .fh-frame {
+    border-radius: 8px;
+  }
+
+  .fh-nav {
+    padding: 0 12px;
+  }
+
+  .fh-nav-side {
+    gap: 12px;
+  }
+
+  .fh-nav-link {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .fh-nav-mark {
+    margin: 0 12px;
+  }
+
+  .fh-nav-mark img {
+    height: 17px;
+  }
+
+  .fh-hero {
+    min-height: 700px;
+  }
+
+  .fh-field {
+    bottom: 130px;
+  }
+
+  .fh-doodle {
+    --s: 0.72;
+  }
+
+  .fh-doodle-wide {
+    display: none;
+  }
+
+  .fh-hello {
+    align-self: start;
+    max-width: 330px;
+    margin-top: 190px;
+  }
+
+  .fh-hello-text {
+    font-size: 33px;
+  }
+
+  .fh-ground {
+    height: 120px;
+  }
+
+  .fh-cat {
+    left: 2%;
+    width: 112px;
+  }
+
+  .fh-shop {
+    right: 2%;
+    width: 140px;
+  }
+
+  .fh-plant {
+    display: none;
+  }
+
+  .fh-about-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .fh-card-photo {
+    height: 220px;
+  }
+
+  .fh-book-wrap {
+    width: calc(100% - 16px);
+  }
+
+  .fh-page-left {
+    padding: 30px 24px;
+  }
+
+  .fh-prompt {
+    height: 150px;
+    margin-top: 30px;
+  }
+
+  .fh-ghost {
+    left: 10px;
+    width: 110px;
+    height: 92px;
+  }
+
+  .fh-ghost-2 {
+    left: 60px;
+  }
+
+  .fh-prompt .fh-pen {
+    top: 70px;
+    font-size: 28px;
+  }
+
+  .fh-prompt-arrow {
+    top: 40px;
+    left: 170px;
+    width: 110px;
+    transform: rotate(70deg);
+  }
+
+  .fh-page-right {
+    --sw: 84px;
+    --sh: 112px;
+
+    min-height: 440px;
+  }
+
+  .fh-sheet {
+    inset: 66px 46px 52px 38px;
+  }
+
+  .fh-stamp {
+    gap: 5px 4px;
+    padding: 10px 10px 8px;
+  }
+
+  .fh-stamp-name {
+    font-size: 8px;
+  }
+
+  .fh-stamp-no {
+    display: none;
+  }
+
+  .fh-tools {
+    gap: 18px;
+  }
+
+  .fh-tool {
+    font-size: 22px;
+  }
+
+  .fh-tab {
+    width: 24px;
+    padding: 10px 0;
+    font-size: 9px;
+  }
+
+  .fh-tab[aria-selected='true'] {
+    width: 30px;
+  }
+
+  .fh-holes {
+    left: 10px;
+  }
+
+  .fh-holes span {
+    width: 9px;
+    height: 9px;
+  }
+
+  .fh-page-foot {
+    right: 38px;
+    left: 38px;
+    font-size: 9px;
+  }
+
+  .fh-collage {
+    height: 400px;
+  }
+
+  .fh-snap {
+    padding: 6px 6px 18px;
+  }
+
+  .fh-snap-a {
+    top: 8%;
+    left: 0;
+    width: 54%;
+  }
+
+  .fh-snap-b {
+    right: 0;
+    width: 54%;
+  }
+
+  .fh-snap-c {
+    top: 38%;
+    left: 28%;
+    width: 42%;
+  }
+
+  .fh-postmark {
+    top: 72%;
+    right: -4%;
+    width: 120px;
+  }
+
+  .fh-collage {
+    margin-bottom: 64px;
+  }
+
+  .fh-ware-note {
+    top: calc(100% + 8px);
+    right: 0;
+    left: 0;
+    width: auto;
+    font-size: 24px;
+    text-align: center;
+  }
+
+  .fh-ware-note .fh-mark {
+    display: none;
+  }
+
+  .fh-readby {
+    font-size: 28px;
+  }
+
+  .fh-socials {
+    gap: 20px;
+  }
+
+  .fh-foot-mark {
+    width: 62vw;
+  }
+}
+
+/* ── Less motion ─────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .fh-doodle,
+  .fh-zzz,
+  .fh-detail {
+    animation: none;
+  }
+
+  .fh-doodle,
+  .fh-stamp-hold,
+  [data-reveal],
+  .fh-mark {
+    transition: none;
+  }
+}

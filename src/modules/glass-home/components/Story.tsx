@@ -1,12 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useLenis } from 'lenis/react';
 
 import content from '../content/glass-home.json';
-import { STORY_SCENES, type StoryGrid } from '../lib/story';
-import { PITCH, clamp01, drawStoryDots, edgePad, isNarrow, paperDot, smooth } from '../lib/storyDots';
+import { STORY_SCENES, type Piece, type StoryGrid } from '../lib/story';
+import { PITCH, clamp01, edgePad, isNarrow, paperDot, smooth } from '../lib/paper';
+import { placePiece } from '../lib/place';
+import { storyRest, wordsOf, type Word } from '../lib/storyScroll';
+import { SETTLE_MS, easeOut } from '../lib/useGlassScroll';
 
 const PARTS = content.story.parts;
+const WORDS = PARTS.map(wordsOf);
 const SCENES = PARTS.map((part) => STORY_SCENES[part.id]);
 const N = PARTS.length;
 /**
@@ -126,6 +131,48 @@ function layGrid(g: StoryGrid, count: number, vw: number, vh: number, hw: number
   return laid;
 }
 
+/** A paragraph's words, each lit in its turn off the paragraph's --p. */
+function Words({ words }: { words: Word[] }) {
+  return words.map((w, j) =>
+    w.index === null ? (
+      w.text
+    ) : (
+      <span key={j} className="gh-word" style={{ ['--wi' as string]: w.index }}>
+        {w.text}
+      </span>
+    )
+  );
+}
+
+/** A piece put down by hand: a sticker, a product screen or a chat. */
+function Placed({ piece }: { piece: Piece }) {
+  return (
+    <figure
+      className="gh-story-item"
+      data-piece={piece.kind}
+      style={{ ['--h' as string]: piece.h, ['--a' as string]: piece.aspect }}
+    >
+      {piece.kind === 'chat' ? (
+        <div className="gh-chat">
+          <div className="gh-chat-in">
+            <p className="gh-mono gh-chat-app">{piece.app}</p>
+            <p className="gh-chat-ask">{piece.ask}</p>
+            <p className="gh-mono gh-chat-read">Reading the Warehouse · {piece.read}</p>
+            <div className="gh-chat-answer">
+              {piece.answer.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- placed by hand, every frame
+        <img src={piece.src} alt="" loading="lazy" decoding="async" />
+      )}
+    </figure>
+  );
+}
+
 /**
  * On the white: what ShopOS does, a paragraph at a time, written in the
  * middle of the page. The white rests empty once it is up; a scroll brings
@@ -134,23 +181,21 @@ function layGrid(g: StoryGrid, count: number, vw: number, vh: number, hw: number
  * the centre (it rests there a moment), lights it while the others stay dim,
  * underlines its key words, and brings up what it talks about around it: a
  * few drafts either side, the good one turning up among the slop;
- * the studios' logos as stickers; the memory and the harness in dots drawn
- * out of the paper's own; the sides filled with the models.
+ * the studios' logos as stickers; the Warehouse and Sloosh as they look; a
+ * chat in Claude and one in ChatGPT, the Warehouse read in each.
  */
 export function Story({ reduceMotion }: { reduceMotion: boolean }) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
+  const lenis = useLenis();
 
   useEffect(() => {
     const sec = section.current;
     const col = column.current;
     const stg = stage.current;
-    const cnv = canvas.current;
-    const ctx = cnv?.getContext('2d');
-    if (!sec || !col || !stg || !cnv || !ctx) return;
+    if (!sec || !col || !stg) return;
     const paras = Array.from(col.querySelectorAll<HTMLElement>('.gh-story-p'));
     const scenes = Array.from(sec.querySelectorAll<HTMLElement>('.gh-story-scene'));
     const items = scenes.map((s) => Array.from(s.querySelectorAll<HTMLElement>('.gh-story-item')));
@@ -161,17 +206,10 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
     let grids: (ReturnType<typeof layGrid> | null)[] = [];
     let raf = 0;
     let shown = -1;
-    let dpr = 1;
     // What the last frame was drawn for: one is only drawn again when the
-    // scroll or the layout has moved, or the dot art on show is moving.
+    // scroll or the layout has moved.
     let lastRaw = NaN;
     let stale = true;
-    let timed = false;
-    // Whether the canvas has anything on it to clear.
-    let inked = false;
-    // The mono face, for the labels the dot art writes on the canvas.
-    const mono = counter.current ? getComputedStyle(counter.current).fontFamily : 'monospace';
-    const start = performance.now();
 
     const measure = () => {
       const vw = window.innerWidth;
@@ -179,10 +217,6 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       heights = paras.map((p) => p.offsetHeight);
       centres = paras.map((p, i) => p.offsetTop + heights[i] / 2);
       colHW = col.offsetWidth / 2;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      cnv.width = Math.round(vw * dpr);
-      cnv.height = Math.round(vh * dpr);
-      inked = false;
       stale = true;
       const hh = Math.max(...heights) / 2;
       grids = SCENES.map((def, i) => {
@@ -200,19 +234,17 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       });
     };
 
-    const frame = (now: number) => {
+    const frame = () => {
       raf = requestAnimationFrame(frame);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const narrow = isNarrow(vw);
-      const t = reduceMotion ? 0 : (now - start) / 1000;
       // Screens past the sheet being all the way up: -1 as it starts to
       // rise, 0 once it covers the screen.
       const raw = Math.min(N - 1 + ENTER + HOLD, -sec.getBoundingClientRect().top / vh - LEAD);
-      if (!stale && !timed && raw === lastRaw) return;
+      if (!stale && raw === lastRaw) return;
       lastRaw = raw;
       stale = false;
-      timed = false;
       // The white rests empty; a scroll on, the words come up in the middle.
       const show = clamp01((raw - 0.12) / 0.5);
       stg.style.opacity = show.toFixed(3);
@@ -233,10 +265,14 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       col.style.transform = `translate3d(-50%, ${vh / 2 - (a + (b - a) * (qe - i0)) + drop}px, 0)`;
 
       paras.forEach((p, i) => {
-        const lit = clamp01(1 - Math.abs(qe - i) * 1.4);
-        // On a phone the art comes close to the lines either side: dimmer still.
+        // Its words light one after another as it comes to the middle (the
+        // first's as the page comes up)...
+        const lights = i === 0 ? clamp01((raw - 0.15) / (ENTER + REVEAL - 0.15)) : clamp01((qe - i + 0.8) / 0.7);
+        p.style.setProperty('--p', lights.toFixed(3));
+        // ...and it dims as it goes on up. On a phone the art comes close to
+        // the lines either side: dimmer still.
         const dim = narrow ? 0.05 : 0.1;
-        p.style.opacity = (dim + (1 - dim) * lit).toFixed(3);
+        p.style.opacity = (1 - (1 - dim) * clamp01((qe - i) * 1.4)).toFixed(3);
         // The key words are marked once the paragraph is nearly in the middle
         // (the first's on the reveal).
         const k = i === 0 ? reveal : clamp01((qe - i + 0.45) / 0.35);
@@ -249,26 +285,12 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
         counter.current.textContent = `${pad2(at + 1)} / ${pad2(N)}`;
       }
 
-      // The paragraph being read, for the dots to keep clear of.
-      const box = { hw: colHW, hh: heights[at] / 2, mono };
-      if (inked) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, vw, vh);
-        inked = false;
-      }
 
       scenes.forEach((scene, i) => {
         const v = clamp01(1 - Math.abs(qe - i) * 1.7) * show;
         scene.style.visibility = v > 0 ? 'visible' : 'hidden';
         if (v <= 0) return;
         const def = SCENES[i];
-        if (def.dots) {
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          drawStoryDots(ctx, def.dots, vw, vh, reduceMotion ? Math.min(1, v * 2) : v, t, box);
-          inked = true;
-          // The dot art moves on its own: keep drawing while it shows.
-          timed = !reduceMotion;
-        }
         const laid = grids[i];
         if (def.grid && laid) {
           // On the grid: they pop up in place, from the text outwards, and
@@ -289,14 +311,14 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
             el.style.opacity = (clamp01(vj * 2) * back).toFixed(3);
           }
         } else if (!def.grid) {
-          // Stickers: stuck down where they were put, a place of their own on a phone.
+          // Stickers, screens and chats: put down where they were put, a place of their own on a phone.
           def.items.forEach((item, j) => {
             const el = items[i][j];
             const vj = clamp01(v * 1.35 - j * 0.04);
             const pop = reduceMotion ? 1 : backOut(vj);
-            const [px, py] = narrow ? item.phone : [item.x, item.y];
-            const s = (0.35 + 0.65 * pop) * (narrow ? 0.62 : 1);
-            el.style.transform = `translate3d(${((px * vw) / 2).toFixed(1)}px, ${((py * vh) / 2).toFixed(1)}px, 0) translate(-50%, -50%) rotate(${item.r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+            const at = placePiece(item, vw, vh, colHW, narrow);
+            const s = (0.35 + 0.65 * pop) * at.s;
+            el.style.transform = `translate3d(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${item.r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
             el.style.opacity = clamp01(vj * 2).toFixed(3);
           });
         }
@@ -308,16 +330,47 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       cancelAnimationFrame(raf);
       if (entry.isIntersecting) raf = requestAnimationFrame(frame);
     });
+    // Settling: once the scroll stops among the paragraphs, onto the nearest
+    // (carried on to the next if it had gone a little way), as the cards do.
+    const first = ENTER + HOLD;
+    const rawNow = () => -sec.getBoundingClientRect().top / window.innerHeight - LEAD;
+    let from = rawNow();
+    let timer = 0;
+    const settle = () => {
+      const raw = rawNow();
+      const target = storyRest(raw, from, first, N);
+      if (target === null) {
+        from = raw;
+        return;
+      }
+      from = target;
+      if (Math.abs(target - raw) < 0.003) return;
+      const top = sec.getBoundingClientRect().top + window.scrollY + (target + LEAD) * window.innerHeight;
+      if (lenis && !reduceMotion) {
+        // Not locked: a new scroll takes over at once.
+        lenis.scrollTo(top, { duration: 0.7 + 0.4 * Math.min(1, Math.abs(target - raw)), easing: easeOut });
+      } else {
+        window.scrollTo({ top });
+      }
+    };
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, SETTLE_MS);
+    };
+
     measure();
     io.observe(sec);
     window.addEventListener('resize', measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.fonts?.ready.then(measure);
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', onScroll);
     };
-  }, [reduceMotion]);
+  }, [reduceMotion, lenis]);
 
   return (
     <section
@@ -329,7 +382,6 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
       {/* Where the nav's link lands: the sheet all the way up, the first paragraph in the middle. */}
       <span id="story" className="gh-anchor" style={{ top: `${(LEAD + ENTER + REVEAL) * 100}svh` }} />
       <div ref={stage} className="gh-story-stage">
-        <canvas ref={canvas} className="gh-story-dots" aria-hidden="true" />
         <div className="gh-story-props" aria-hidden="true">
           {PARTS.map((part, i) => {
             const scene = SCENES[i];
@@ -341,33 +393,17 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
                         key={j}
                         className="gh-story-item"
                         data-grid="true"
-                        data-tile={item.label ? 'true' : undefined}
                         data-reveal={item.reveal ? 'true' : undefined}
                       >
-                        {item.src ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- placed by hand, every frame
-                          <img src={item.src} alt="" loading="lazy" decoding="async" />
-                        ) : item.label ? (
-                          <span className="gh-story-mono">{item.label.slice(0, 1)}</span>
-                        ) : null}
+                        {/* eslint-disable-next-line @next/next/no-img-element -- placed by hand, every frame */}
+                        <img src={item.src} alt="" loading="lazy" decoding="async" />
                         {item.reveal ? (
                           // eslint-disable-next-line @next/next/no-img-element -- the good draft, over the slop
                           <img className="gh-story-good" src={item.reveal} alt="" loading="lazy" decoding="async" />
                         ) : null}
-                        {item.label ? <figcaption className="gh-mono">{item.label}</figcaption> : null}
                       </figure>
                     ))
-                  : scene.items.map((item, j) => (
-                      <figure
-                        key={j}
-                        className="gh-story-item"
-                        data-sticker="true"
-                        style={{ ['--h' as string]: item.h, ['--a' as string]: item.aspect }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- placed by hand, every frame */}
-                        <img src={item.src} alt="" loading="lazy" decoding="async" />
-                      </figure>
-                    ))}
+                  : scene.items.map((item, j) => <Placed key={j} piece={item} />)}
               </div>
             );
           })}
@@ -377,13 +413,13 @@ export function Story({ reduceMotion }: { reduceMotion: boolean }) {
           {content.story.label}
         </h2>
         <div ref={column} className="gh-story-col">
-          {PARTS.map((part) => (
-            <p key={part.id} className="gh-story-p">
-              {part.before}
+          {PARTS.map((part, i) => (
+            <p key={part.id} className="gh-story-p" style={{ ['--n' as string]: WORDS[i].count }}>
+              <Words words={WORDS[i].before} />
               <mark className="gh-story-key" data-short={part.key.length < 16}>
-                {part.key}
+                <Words words={WORDS[i].key} />
               </mark>
-              {part.after}
+              <Words words={WORDS[i].after} />
             </p>
           ))}
         </div>

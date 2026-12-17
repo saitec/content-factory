@@ -1,0 +1,300 @@
+/**
+ * Everything the ShopOS site says and shows, in the order it is seen:
+ * a loader of studio logos (flat, or 3D with ?loader=3d), the black bloom hero, the wall of studio
+ * logos, Memory with what we provide, where to write, and the footer.
+ */
+
+const IMG = "/images/shopos-grid";
+const CARDS = "/images/glass-home/cards";
+
+export interface Studio {
+  id: string;
+  name: string;
+  /** One of the panel's filters. */
+  category: string;
+  meta: string;
+  line: string;
+  detail: string;
+  poster: string;
+  video?: { mp4: string; webm: string };
+  link?: string;
+  /** Two colours for the grainy gradient behind the poster. */
+  glow: [string, string];
+  /** The studio's wordmark in ink for white, and its width over its height; none means type. */
+  wordmark?: { src: string; ratio: number };
+}
+
+export const studios: Studio[] = [
+  {
+    id: "herdunherd",
+    wordmark: { src: `${IMG}/wordmarks/herdunherd.png`, ratio: 900 / 112 },
+    name: "Herd Unherd",
+    category: "brand",
+    meta: "Brand · Film · Social",
+    line: "Makes the one thing nobody in your feed is making.",
+    detail:
+      "A brand and film studio for the work that has to stop the scroll: launch films, brand worlds and the odd pink sheep.",
+    poster: `${CARDS}/herdunherd-card-v2.webp`,
+    link: "https://content-factory-liard.vercel.app/herdunherd",
+    glow: ["#ff9db5", "#ffd3c2"],
+  },
+  {
+    id: "content-factory",
+    wordmark: { src: `${IMG}/wordmarks/content-factory.png`, ratio: 332 / 180 },
+    name: "Content Factory",
+    category: "content",
+    meta: "Content · Social · Daily",
+    line: "Turns ideas into posts, every day.",
+    detail:
+      "Posts, reels and carousels shipped daily in your voice, planned from what your audience actually responds to.",
+    poster: `${CARDS}/content-factory-card-v2.webp`,
+    link: "https://content-factory-liard.vercel.app/",
+    glow: ["#b6e36b", "#e5f5b8"],
+  },
+  {
+    id: "crafeed",
+    wordmark: { src: `${IMG}/wordmarks/crafeed.png`, ratio: 900 / 157 },
+    name: "Crafeed",
+    category: "ads",
+    meta: "Paid ads · Creative · Store",
+    line: "Runs the ads, the creative in them, and the store they land on.",
+    detail:
+      "Performance creative tested every week, with the landing pages and store fixes that turn clicks into orders.",
+    poster: `${CARDS}/crafeed-card-v2.webp`,
+    link: "https://content-factory-liard.vercel.app/crafeed",
+    glow: ["#7fb2ff", "#cfe0ff"],
+  },
+  {
+    id: "4lunches",
+    name: "4Lunches",
+    category: "voice",
+    meta: "Voice · Agents · Soon",
+    line: "Answers every call in your brand’s voice.",
+    detail:
+      "Voice agents that pick up, know your products and sound like you, day and night.",
+    poster: `${CARDS}/4lunches-card-v2.webp`,
+    glow: ["#7fdcb0", "#d4f3e2"],
+  },
+  {
+    id: "ktlg",
+    wordmark: { src: `${IMG}/wordmarks/ktlg.png`, ratio: 517 / 180 },
+    name: "KTLG",
+    category: "pictures",
+    meta: "Product pictures · Testing",
+    line: "Tests your product pictures and keeps the one that sells.",
+    detail:
+      "Every product shot made in many versions, put in front of buyers, and narrowed to the one that converts.",
+    poster: `${CARDS}/ktlg-card-v2.webp`,
+    link: "https://katalog-virid.vercel.app/",
+    glow: ["#ffa463", "#ffdcc0"],
+  },
+  {
+    id: "sloosh",
+    wordmark: { src: `${IMG}/wordmarks/sloosh.png`, ratio: 405 / 180 },
+    name: "Sloosh",
+    category: "models",
+    meta: "Image · Video · Models",
+    line: "Puts every image and video model in one place.",
+    detail:
+      "The studio floor the others work on: every frontier image and video model, your brand kit and your Warehouse, side by side.",
+    poster: `${CARDS}/sloosh-card-v2.webp`,
+    video: {
+      mp4: `${CARDS}/sloosh-loop.mp4`,
+      webm: `${CARDS}/sloosh-loop.webm`,
+    },
+    link: "https://sloosh.ai",
+    glow: ["#ffd84d", "#fff0b3"],
+  },
+];
+
+export const filters = [
+  { id: "all", label: "All" },
+  { id: "brand", label: "Brand & film" },
+  { id: "content", label: "Content" },
+  { id: "ads", label: "Ads & store" },
+  { id: "voice", label: "Voice" },
+  { id: "pictures", label: "Product pictures" },
+  { id: "models", label: "Models" },
+];
+
+/**
+ * The studio marks of the loader, in the order they rise in between “shop” and “os”. Each has
+ * two looks: flat is the plain 2D logo (the default), src the glossy 3D mark (?loader=3d).
+ * 4Lunches has no drawn logo, so its flat mark is the figure itself, set in type.
+ */
+export const marks: {
+  id: string;
+  name: string;
+  src: string;
+  flat: string | { glyph: string; colour: string };
+  wide?: boolean;
+}[] = [
+  {
+    id: "shopos",
+    name: "ShopOS",
+    src: `${IMG}/marks/shopos.webp`,
+    flat: `${IMG}/flat/shopos.svg`,
+  },
+  {
+    id: "herdunherd",
+    name: "Herd Unherd",
+    src: `${IMG}/marks/herdunherd.webp`,
+    flat: `${IMG}/flat/herdunherd.png`,
+  },
+  {
+    id: "content-factory",
+    name: "Content Factory",
+    src: `${IMG}/marks/content-factory.webp`,
+    flat: `${IMG}/flat/content-factory.svg`,
+    wide: true,
+  },
+  {
+    id: "crafeed",
+    name: "Crafeed",
+    src: `${IMG}/marks/crafeed.webp`,
+    flat: `${IMG}/flat/crafeed.png`,
+  },
+  {
+    id: "4lunches",
+    name: "4Lunches",
+    src: `${IMG}/marks/4lunches.webp`,
+    flat: { glyph: "4", colour: "#f2a48f" },
+  },
+  {
+    id: "ktlg",
+    name: "KTLG",
+    src: `${IMG}/marks/ktlg.webp`,
+    flat: `${IMG}/flat/ktlg.png`,
+  },
+  {
+    id: "sloosh",
+    name: "Sloosh",
+    src: `${IMG}/marks/sloosh.webp`,
+    flat: `${IMG}/flat/sloosh.png`,
+    wide: true,
+  },
+];
+
+export const content = {
+  meta: { title: "ShopOS · Studios with taste" },
+  loader: { word: ["shop", "os"], skip: "Skip" },
+  hero: {
+    /** The bar at the top of the first screen: the ShopOS logo and one button. */
+    top: {
+      home: { label: "ShopOS", href: "#top" },
+      cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
+    },
+    /** What ShopOS is: one big line, in the words from the call, and a smaller one under it. */
+    title: "We roll up taste.",
+    sub: "ShopOS acquires creative agencies and accelerates them with context and the best of AI.",
+    /**
+     * The blooming flower beside the statement: a Seedance film of a clear iridescent glass
+     * flower on black, its stem growing up from the foot of the frame before the bud opens. It is
+     * the 480p draft upscaled to twice the size (Topaz), with its black brought back to true
+     * black so no frame shows on the page.
+     */
+    bloom: {
+      video: "/videos/shopos-grid/bloom-glass-2x.mp4",
+      /** The open flower, 7–10 s of the bloom played forward then back, so it loops seamlessly. */
+      hold: "/videos/shopos-grid/bloom-glass-open-2x.mp4",
+      /** The film's shape, width over height. */
+      ratio: 16 / 9,
+    },
+    /** The names the tracking boxes on the flower keep turning through. */
+    labels: [
+      "flower.bloom",
+      "studio.taste",
+      "agency.acquired",
+      "growth.accelerated",
+      "memory.kept",
+      "film.cut",
+      "content.daily",
+      "ads.tested",
+      "voice.cast",
+      "pictures.shot",
+      "ai.frontier",
+      "taste.human",
+      "craft.kept",
+      "store.lifted",
+    ],
+  },
+  /** The wall of studio logos right after the hero, on the Warehouse dot wall. */
+  wall: {
+    title: "A collection of the best creative studios",
+  },
+  /**
+   * Memory (the Warehouse), as a card that plays on its own: a brand's kit and context run into
+   * Memory, which ticks off what it holds; then everything in it rolls past. Under the card, what
+   * we provide, in the user's own lines.
+   */
+  memory: {
+    name: "Memory",
+    brand: "Your brand",
+    kit: "Brand kit",
+    contextLabel: "Context",
+    holds: ["Voice", "Products", "People", "Everything made"],
+    context: [
+      ["Voice", "Warm, direct"],
+      ["Products", "The whole catalogue"],
+      ["Audience", "Who buys, and why"],
+      ["Campaigns", "Everything you’ve made"],
+      ["Typography", "Your type"],
+      ["Colour", "Your palette"],
+      ["Reviews", "What buyers say"],
+      ["Competitors", "Who else is on the shelf"],
+    ] as [string, string][],
+    provide: [
+      {
+        title: "Studios",
+        text: "Six teams who know good work when they see it.",
+      },
+      {
+        title: "The best of AI",
+        text: "Every frontier model, in the hands of people with taste.",
+      },
+      {
+        title: "The Warehouse",
+        text: "One memory of every brand, under every studio.",
+      },
+      {
+        title: "One team",
+        text: "Brand, film, content, ads, pictures and voice, working as one.",
+      },
+    ],
+  },
+  /** Where to write: a line drawing of the warehouse, one line, and the address. */
+  contact: {
+    /** A fine line drawing from Sloosh, on white: a brick warehouse with a water tower. */
+    picture: { src: `${IMG}/foot/warehouse.jpg`, width: 1200, height: 1102 },
+    line: "Tell us what you’re building.",
+    mail: "hi@shopos.ai",
+    mailFor: "for brands and agencies",
+    copy: "Copy the address",
+    copied: "Copied",
+    link: {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/company/shopos-ai/",
+      text: "for what we’re making",
+    },
+  },
+  /** The black footer: the logo, the studios, where to write, one line, and a street of warehouses. */
+  footer: {
+    home: { label: "ShopOS", href: "#top" },
+    studios: "Studios",
+    contact: "Contact",
+    links: [
+      { label: "hi@shopos.ai", href: "mailto:hi@shopos.ai" },
+      {
+        label: "LinkedIn",
+        href: "https://www.linkedin.com/company/shopos-ai/",
+      },
+    ],
+    place: "ShopOS AI Labs, 2026",
+    top: "Back to top",
+    /**
+     * A street of warehouses along the very bottom: a fine line drawing from Sloosh in the same
+     * hand as the warehouse above, turned to white lines on black.
+     */
+    street: { src: `${IMG}/foot/street.jpg`, width: 2600, height: 552 },
+  },
+};

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Prototype · Glass home"
+    "title": "ShopOS · We acquire agencies & accelerate them with AI"
   },
   "wordmarkAlt": "ShopOS",
   "home": "/shopos-website",
@@ -8,6 +8,10 @@
     {
       "label": "Studios",
       "href": "/shopos-website#studios"
+    },
+    {
+      "label": "Product",
+      "href": "/shopos-website#product"
     },
     {
       "label": "What we do",
@@ -19,7 +23,7 @@
     "href": "/shopos-website/contact"
   },
   "hero": {
-    "line": ["We roll up *taste.*"],
+    "line": ["We acquire agencies &", "*accelerate* them with AI."],
     "scroll": "Scroll to explore"
   },
   "cards": [
@@ -107,6 +111,41 @@
       "logoAspect": 2.25
     }
   ],
+  "pillars": {
+    "label": "How we accelerate them",
+    "items": [
+      {
+        "id": "in-house",
+        "title": "Built in‑house.",
+        "body": "We build the tools our agencies make their work in. Sloosh puts every image and video model in one place, so each job gets the best one.",
+        "screen": "/images/glass-home/product/sloosh-models.webp",
+        "phone": "/images/glass-home/product/sloosh-models-phone.webp",
+        "phoneSize": [1100, 854],
+        "size": [1800, 1063],
+        "alt": "Sloosh’s models page: every image and video model, each with what it’s best at"
+      },
+      {
+        "id": "warehouse",
+        "title": "The Warehouse.",
+        "body": "Every brand gets one: its kit, its rules and everything it has taught us, kept. It plugs into Claude, ChatGPT, Cursor and Codex, so every tool knows the brand.",
+        "screen": "/images/glass-home/product/warehouse-home.webp",
+        "phone": "/images/glass-home/product/warehouse-home-phone.webp",
+        "size": [1800, 1125],
+        "phoneSize": [1091, 1100],
+        "alt": "The Warehouse for Olio Pizza: its folders on shelves, Brand kit, Media, Ads, Moodboards, Reviews and competitors, Rules and Toolkit"
+      },
+      {
+        "id": "together",
+        "title": "Built together.",
+        "body": "Our engineers work inside each agency, building around how their best people already work. Brands brief, review and approve in one place.",
+        "screen": "/images/glass-home/product/studio-home.webp",
+        "phone": "/images/glass-home/product/studio-home-phone.webp",
+        "size": [1800, 1125],
+        "phoneSize": [1100, 790],
+        "alt": "The Studio dashboard a brand works in: what they need, and the plans, statics and reels waiting for their review"
+      }
+    ]
+  },
   "cursor": {
     "visit": "Visit",
     "soon": "Soon"
@@ -123,26 +162,26 @@
       {
         "id": "acquire",
         "before": "So ShopOS ",
-        "key": "acquires creative agencies",
-        "after": " with taste, and supercharges them."
+        "key": "acquires agencies with taste",
+        "after": ", and accelerates them with AI."
       },
       {
         "id": "memory",
         "before": "Every agency gets ",
-        "key": "a memory",
+        "key": "a Warehouse",
         "after": ", so nothing a client has taught them is lost."
       },
       {
         "id": "models",
         "before": "",
         "key": "Every model",
-        "after": " in one place, the best one for each job."
+        "after": " in one place, in Sloosh, the best one for each job."
       },
       {
         "id": "harness",
         "before": "And ",
-        "key": "a harness",
-        "after": " that puts their taste into everything the models make."
+        "key": "it works inside Claude and ChatGPT",
+        "after": ", with the brand’s taste built in."
       },
       {
         "id": "human",
@@ -176,11 +215,15 @@
         "href": "https://x.com/shoposai"
       }
     ],
-    "about": "ShopOS acquires creative agencies with taste, and gives them every model in one place and a harness that runs on how they work.",
+    "about": "ShopOS acquires agencies with taste and accelerates them with AI: a Warehouse for every brand, every model in Sloosh, and all of it inside Claude and ChatGPT.",
     "links": [
       {
         "label": "Studios",
         "href": "/shopos-website#studios"
+      },
+      {
+        "label": "Product",
+        "href": "/shopos-website#product"
       },
       {
         "label": "What we do",

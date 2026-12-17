@@ -113,18 +113,12 @@
   font-weight: 400;
   letter-spacing: -0.02em;
   padding-right: 0.06em;
-  background: linear-gradient(90deg, #ffffff, #aeb3ba 40%, #f3f4f6 68%, #a2a7ae);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
 }
 
-/* The same quiet silver for the page's other big words on black. */
+/* The page's other big words on black: plain white, like the hero. */
 .gh-silver {
-  background: linear-gradient(180deg, #ffffff 25%, #b9bdc3);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
   padding-bottom: 0.08em;
 }
 
@@ -264,6 +258,129 @@
   border-radius: 9999px;
   background: rgb(255 255 255 / 0.09);
   color: rgb(255 255 255 / 0.82);
+}
+
+/* ── How we accelerate them: three cards, stacking ───────────────────────── */
+
+.gh-pillars {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: var(--gh-pillars);
+  /* Seen only while up, but always there for a screen reader, like the captions. */
+  pointer-events: none;
+}
+
+/* A card each: it slides up over the one before, which steps back a little
+   and dims, its top edge left showing above the new one. */
+.gh-pillar {
+  /* Still to come: 1 a screen below, 0 up. Gone by: 0 up, 1 a screen on. */
+  --u: clamp(0, var(--i) - var(--gh-pillar), 1.2);
+  --b: clamp(0, var(--gh-pillar) - var(--i), 1);
+  position: absolute;
+  inset: 96px var(--gh-pad) 28px;
+  z-index: calc(var(--i) + 1);
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  overflow: hidden;
+  border-radius: clamp(20px, 2vw, 32px);
+  background: linear-gradient(180deg, #161619, #0c0c0d 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 -24px 64px rgb(0 0 0 / 0.55);
+  transform: translateY(calc(var(--u) * 100svh - var(--b) * 18px)) scale(calc(1 - var(--b) * 0.05));
+  transform-origin: 50% 0;
+}
+
+.gh-pillar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: calc(var(--b) * 0.6);
+  pointer-events: none;
+}
+
+.gh-pillar-text {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(32px, 4.2vw, 72px);
+}
+
+.gh-pillar-count {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.56;
+}
+
+.gh-h.gh-pillar-title[class] {
+  margin-top: auto;
+  font-size: calc(clamp(36px, 3.8vw, 64px) * var(--gh-display-scale, 1));
+  line-height: 1;
+  color: #fff;
+}
+
+.gh-pillar-body {
+  margin: 22px 0 0;
+  max-width: 36ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  color: #a3a8b0;
+}
+
+/* The product, its top left corner in the card and the rest running off
+   the card's right and bottom edges. */
+.gh-pillar-screen {
+  position: relative;
+  margin: clamp(32px, 4.2vw, 72px) 0 0;
+  min-width: 0;
+}
+
+/* As tall as the room under its top edge, so it always runs off the bottom. */
+.gh-pillar-screen img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: auto;
+  max-width: none;
+  height: calc(100% + 2px);
+  border-radius: 14px 0 0 0;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+@media (max-width: 767px) {
+  .gh-pillar {
+    inset: 80px 12px 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .gh-pillar-text {
+    padding: 26px 24px 0;
+  }
+
+  .gh-h.gh-pillar-title[class] {
+    margin-top: 40px;
+    font-size: 38px;
+  }
+
+  .gh-pillar-body {
+    margin-top: 14px;
+    font-size: 16px;
+  }
+
+  .gh-pillar-screen {
+    margin: 28px 0 0 24px;
+  }
+
+  .gh-pillar-screen img {
+    height: auto;
+    width: 125%;
+  }
 }
 
 /* ── The white sheet ─────────────────────────────────────────────────────── */
@@ -553,13 +670,6 @@
   visibility: hidden;
 }
 
-.gh-story-dots {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 /* The paragraphs, one over the other; Story.tsx slides the column so the one
    being read sits in the middle. */
 .gh-story-col {
@@ -584,13 +694,33 @@
   opacity: 0.1;
 }
 
-/* The key words: one thick underline, a marker in the ink's grey laid along
-   the foot of the words, swept in line after line as the paragraph comes to
-   the middle. */
+/* Each word lights in its turn as the paragraph comes to the middle: --p is
+   how far through its words the paragraph is (Story.tsx), --n its words,
+   --wi this one's place. Unread, a word is a faint grey on the paper. */
+.gh-word {
+  --w0: 0.14;
+  opacity: clamp(var(--w0), calc(var(--w0) + (var(--p, 0) * var(--n) - var(--wi)) * (1 - var(--w0))), 1);
+}
+
+/* On a phone the art comes close to the lines either side: fainter still. */
+@media (max-width: 767px) {
+  .gh-word {
+    --w0: 0.08;
+  }
+}
+
+/* The key words: inked over, white on black, the ink swept across them as
+   the paragraph settles in the middle. */
 .gh-story-key {
-  color: inherit;
-  background: linear-gradient(rgb(11 11 12 / 0.2), rgb(11 11 12 / 0.2)) no-repeat 0 92% /
-    calc(var(--k, 0) * 100%) 0.38em;
+  /* The ink reaches a little past the words, more into the space before than
+     towards the comma or stop that may follow. */
+  padding: 0 0.07em 0 0.11em;
+  margin: 0 -0.04em 0 -0.11em;
+  border-radius: 0.12em;
+  color: color-mix(in srgb, #fff calc(var(--k, 0) * 100%), var(--gh-paper-ink));
+  background: linear-gradient(var(--gh-paper-ink), var(--gh-paper-ink)) no-repeat 0 0 / calc(var(--k, 0) * 100%) 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* A short key stays on one line ("a memory", never "a" then "memory"). */
@@ -648,62 +778,8 @@
 
 /* The slop, toned right down: near grey, a little flat, so the page stays
    quiet and the good draft is the one thing in full colour when it turns up. */
-.gh-story-item[data-grid]:not([data-tile]) img:not(.gh-story-good) {
+.gh-story-item[data-grid] img:not(.gh-story-good) {
   filter: saturate(0.2) contrast(0.9) brightness(1.04);
-}
-
-/* A model: its mark on a white tile, its name under it. Every tile is laid
-   out the same: the mark in the same place, the name starting on the same
-   line under it, one line or two. All of it scales off the tile's size,
-   --s, which Story.tsx sets. */
-.gh-story-item[data-tile] {
-  --s: 84px;
-  --label: max(9px, calc(var(--s) * 0.084));
-  box-sizing: border-box;
-  display: grid;
-  grid-template-rows: 1fr calc(2.5 * var(--label));
-  place-items: center;
-  gap: calc(var(--s) * 0.05);
-  padding: calc(var(--s) * 0.12) calc(var(--s) * 0.06) calc(var(--s) * 0.09);
-  border-radius: calc(var(--s) * 0.2);
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.04),
-    0 4px 12px -8px rgb(28 28 60 / 0.12);
-}
-
-.gh-story-item[data-tile] img {
-  width: auto;
-  height: calc(var(--s) * 0.32);
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.gh-story-item[data-tile] figcaption {
-  align-self: start;
-  width: 100%;
-  color: #5d626b;
-  font-size: var(--label);
-  line-height: 1.25;
-  letter-spacing: 0.02em;
-  text-align: center;
-  text-wrap: balance;
-}
-
-/* A model with no mark: its initial. */
-.gh-story-mono {
-  display: grid;
-  place-items: center;
-  height: calc(var(--s) * 0.32);
-  aspect-ratio: 1;
-  border-radius: 30%;
-  background: var(--gh-paper-ink);
-  color: #fff;
-  font-family: var(--gh-display);
-  font-size: calc(var(--s) * 0.17);
-  font-weight: 700;
 }
 
 /* The good draft: it turns up over the slop in its cell, ringed in ink, a
@@ -741,8 +817,98 @@
 
 /* A studio's logo as a die-cut sticker (made in Sloosh, cut out by scripts/glass-home/cut_stickers.py),
    lying on the paper: a soft shadow under it. */
-.gh-story-item[data-sticker] img {
+.gh-story-item[data-piece='sticker'] img {
   filter: drop-shadow(0 1px 1.5px rgb(28 28 60 / 0.16)) drop-shadow(0 3px 6px rgb(28 28 60 / 0.06));
+}
+
+/* Screens and chats: over the dim lines either side of the one being read,
+   like the grid (they never cover that one). */
+.gh-story-item:is([data-piece='screen'], [data-piece='chat']) {
+  z-index: 16;
+}
+
+/* A product screen, as captured: a thin edge and a soft shadow on the paper. */
+.gh-story-item[data-piece='screen'] img {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 10px 28px -12px rgb(28 28 60 / 0.22);
+}
+
+/* A chat with the Warehouse plugged in: our own card, not either app's
+   screen. Everything in it scales off the card's width. */
+.gh-chat {
+  container-type: size;
+  width: calc(var(--h) * 100svh * var(--a));
+  height: calc(var(--h) * 100svh);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--gh-paper-ink);
+  text-align: left;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 10px 28px -12px rgb(28 28 60 / 0.22);
+}
+
+.gh-chat-in {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 7cqw;
+}
+
+:where(.gh-chat) p {
+  margin: 0;
+}
+
+.gh-chat-app {
+  font-size: 3.6cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7079;
+}
+
+/* What was asked: the user's bubble, on the right. */
+.gh-chat-ask {
+  align-self: flex-end;
+  max-width: 82%;
+  margin-top: 7cqw;
+  padding: 3.6cqw 4.6cqw;
+  border-radius: 5cqw 5cqw 1.4cqw 5cqw;
+  background: #f1f2f4;
+  font-size: 4.6cqw;
+  line-height: 1.35;
+}
+
+.gh-chat-read {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin-top: 6cqw;
+  font-size: 3cqw;
+  color: #6b7079;
+}
+
+/* A folder, drawn: the Warehouse being read. */
+.gh-chat-read::before {
+  content: '';
+  flex: none;
+  width: 4.2cqw;
+  height: 3.2cqw;
+  border: 1.5px solid currentColor;
+  border-radius: 0.6cqw;
+  border-top-left-radius: 0;
+}
+
+.gh-chat-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  margin-top: 4.4cqw;
+  font-size: 4.6cqw;
+  line-height: 1.38;
 }
 
 .gh-story-foot {
@@ -882,18 +1048,14 @@
 .gh-socials a {
   display: grid;
   place-items: center;
-  width: 44px;
+  width: 36px;
   height: 44px;
-  border-radius: 50%;
   color: #fff;
-  background: #141518;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-  transition: transform 380ms var(--gh-ease), background 200ms, color 200ms;
+  transition: transform 380ms var(--gh-ease), color 200ms;
 }
 
 .gh-socials a:hover {
-  color: #000;
-  background: #fff;
+  color: #aeb3ba;
   transform: translateY(-3px);
 }
 
@@ -932,18 +1094,17 @@
   color: #aeb3ba;
 }
 
-/* A dotted rule, then the small print. */
+/* The small print. */
 .gh-foot-base {
   display: flex;
   justify-content: space-between;
   margin-top: auto;
   padding: 18px 0 0;
-  border-top: 1px dotted rgb(255 255 255 / 0.28);
   color: #6b7079;
   font-size: 11px;
 }
 
-/* The wordmark, whole and full width on the bottom edge: a tone just off the
+/* The wordmark, full width, its lower half off the bottom edge: a tone just off the
    black, as the references' are a deeper shade of their own ground (the brand
    SVG as its mask, so its colours don't show, and the mask clips the light
    over it too). A band of light sweeps across it once as it comes up
@@ -952,7 +1113,9 @@
 .gh-foot-big {
   position: relative;
   width: calc(100% + 2 * var(--gh-pad) - 32px);
-  margin: 20px calc(16px - var(--gh-pad)) clamp(14px, 1.6vw, 24px);
+  /* Half its height below the sheet, where .gh-contact clips it: a margin's
+     percent is of the sheet's width, the wordmark's own width over 2 × 1116/261. */
+  margin: 20px calc(16px - var(--gh-pad)) calc((100% + 2 * var(--gh-pad) - 32px) * -0.1169);
   aspect-ratio: 1116 / 261;
   background: linear-gradient(180deg, #2a2c31, #141518 85%);
   -webkit-mask: url('/images/glass-home/brand/shopos-wordmark-white.svg') 50% 0 / 100% auto no-repeat;
