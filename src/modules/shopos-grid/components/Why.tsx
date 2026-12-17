@@ -6,9 +6,11 @@ import { content, studios } from "../content";
 
 /**
  * Why ShopOS, told in four steps as you scroll: the lines come in one at a time on the left (the
- * one you are on in ink, the ones before it faded), and the card beside them shows each step. A
- * brand comes in; its context runs past as a list, the brand world model; the studios join it;
- * and the work comes out, with sales going up. The section holds still while the steps change.
+ * one you are on in ink, the ones before it faded), and the card beside them shows each step as
+ * a glass flower in the hero's colours (a bud; the bud drawing its context in; petals gathering
+ * round it; the full bloom), with the step's detail along the card's foot: the brand, its
+ * context streaming past, the studios, and what comes out with sales going up. The section holds
+ * still while the steps change.
  */
 export function Why() {
   const t = content.why;
@@ -76,7 +78,20 @@ export function Why() {
             <span>{t.card}</span>
           </header>
 
-          {/* 1. A brand comes in. */}
+          {/* The flower, one stage per step: a bud, the bud drawing its context in, petals
+              gathering round it, and the full bloom. */}
+          {t.art.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- four stills, cross-faded by CSS
+            <img
+              key={src}
+              className="sgy-art"
+              src={src}
+              alt=""
+              data-on={step === i ? "" : undefined}
+            />
+          ))}
+
+          {/* Along the bottom, what each step is about. 1. The brand. */}
           <div
             className="sgy-scene sgy-arrive"
             data-on={step === 0 ? "" : undefined}
@@ -87,12 +102,11 @@ export function Why() {
             </span>
           </div>
 
-          {/* 2. All of its context, running past. */}
+          {/* 2. Its context, streaming past. */}
           <div
             className="sgy-scene sgy-context"
             data-on={step === 1 ? "" : undefined}
           >
-            <span className="sgy-lens" />
             <ul className="sgy-roll">
               {list.map(([k, v], i) => (
                 <li key={i} className="sgy-pill">
@@ -107,20 +121,16 @@ export function Why() {
             </ul>
           </div>
 
-          {/* 3. The studios join the brand. */}
+          {/* 3. The studios, one after another. */}
           <div
             className="sgy-scene sgy-studios"
             data-on={step === 2 ? "" : undefined}
           >
-            <span className="sgy-brand sgy-brand-small">
-              <span className="sgy-brand-mark" />
-              {t.brand}
-            </span>
             {studios.map((s, i) => (
               <span
                 key={s.id}
-                className="sgy-orbit"
-                style={{ "--i": i, "--n": studios.length } as CSSProperties}
+                className="sgy-chip"
+                style={{ "--i": i } as CSSProperties}
               >
                 {s.wordmark ? (
                   // eslint-disable-next-line @next/next/no-img-element -- small logos
@@ -136,31 +146,26 @@ export function Why() {
             ))}
           </div>
 
-          {/* 4. The work comes out, and sales go up. */}
+          {/* 4. What comes out, and sales going up. */}
           <div
             className="sgy-scene sgy-out"
             data-on={step === 3 ? "" : undefined}
           >
-            <div className="sgy-work">
-              {t.work.map((w, i) => (
-                <span
-                  key={w}
-                  className="sgy-bloom"
-                  style={{ "--i": i } as CSSProperties}
-                >
-                  <b>{w}</b>
-                </span>
-              ))}
-            </div>
-            <div className="sgy-chart">
+            {t.work.map((w, i) => (
+              <span
+                key={w}
+                className="sgy-chip"
+                style={{ "--i": i } as CSSProperties}
+              >
+                <b>{w}</b>
+              </span>
+            ))}
+            <span className="sgy-chart">
               <span>{t.sold}</span>
               <svg viewBox="0 0 200 60" preserveAspectRatio="none">
-                <path
-                  pathLength={1}
-                  d="M0 52 C 30 50, 50 46, 70 42 S 110 34, 130 24 S 170 10, 200 4"
-                />
+                <path d="M0 52 C 30 50, 50 46, 70 42 S 110 34, 130 24 S 170 10, 200 4" />
               </svg>
-            </div>
+            </span>
           </div>
         </div>
       </div>

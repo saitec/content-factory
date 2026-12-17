@@ -274,6 +274,8 @@ export const content = {
       },
     ],
     card: "Brand world model",
+    /** The glass flower at each step, from one Sloosh sheet (on white, multiplied onto the card). */
+    art: [1, 2, 3, 4].map((n) => `${IMG}/why/bloom-${n}.jpg`),
     brand: "Your brand",
     context: [
       ["Voice", "Warm, direct"],

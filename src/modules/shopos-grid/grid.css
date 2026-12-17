@@ -813,11 +813,18 @@
   background: #ffc28f;
   transform: rotate(-4deg);
 }
+/* Each step's detail sits along the card's foot. */
 .sgy-scene {
   position: absolute;
-  inset: 70px 0 0;
-  display: grid;
-  place-items: center;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 84px;
+  padding: 0 22px 18px;
   opacity: 0;
   transform: translateY(12px);
   transition:
@@ -829,25 +836,44 @@
   opacity: 1;
   transform: none;
 }
-/* 1. The brand drops in, and rings go out from it. */
+/* The flower fills the card between its name and its foot, one stage per step, cross-fading
+   and settling a touch larger. */
+.sgy-art {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 64px - 84px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 0.7s ease,
+    transform 1.2s var(--settle);
+}
+.sgy-art[data-on] {
+  opacity: 1;
+  transform: none;
+}
+/* 1. The brand drops in. */
 .sgy-brand {
-  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 18px 9px 9px;
+  padding: 8px 16px 8px 8px;
   border-radius: 999px;
   background: #fff;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.08),
     0 10px 24px -12px rgba(23, 22, 26, 0.3);
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
 }
 .sgy-brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: conic-gradient(
     from 90deg,
@@ -862,68 +888,35 @@
 .sgy-arrive[data-on] .sgy-brand {
   animation: sgy-drop 0.9s var(--settle) both 0.1s;
 }
-.sgy-arrive::before,
-.sgy-arrive::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 160px;
-  height: 160px;
-  margin: -80px 0 0 -80px;
-  border: 1px solid rgba(127, 157, 255, 0.35);
-  border-radius: 50%;
-  opacity: 0;
-}
-.sgy-arrive[data-on]::before,
-.sgy-arrive[data-on]::after {
-  animation: sgy-ring 2.8s ease-out infinite 0.6s;
-}
-.sgy-arrive[data-on]::after {
-  animation-delay: 2s;
-}
 @keyframes sgy-drop {
   from {
     opacity: 0;
-    transform: translateY(-36px);
+    transform: translateY(14px);
   }
 }
-@keyframes sgy-ring {
-  from {
-    opacity: 0.9;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-/* 2. Its context runs past, a column of pills fading at the top and bottom. */
+/* 2. Its context streams past, sideways, fading at both ends. */
 .sgy-context {
+  justify-content: flex-start;
   overflow: hidden;
-  -webkit-mask: linear-gradient(transparent, #000 30%, #000 70%, transparent);
-  mask: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  padding-left: 0;
+  padding-right: 0;
+  -webkit-mask: linear-gradient(
+    90deg,
+    transparent,
+    #000 18%,
+    #000 82%,
+    transparent
+  );
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
 }
 .sgy-roll {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  align-self: start;
-  animation: sgy-roll 18s linear infinite;
-}
-.sgy-lens {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 62%;
-  height: 46px;
-  margin: -23px 0 0 -31%;
-  border-radius: 999px;
-  background: rgba(127, 157, 255, 0.07);
+  flex: none;
+  animation: sgy-roll 26s linear infinite;
 }
 .sgy-pill {
   display: inline-flex;
@@ -946,169 +939,76 @@
   color: var(--mute);
 }
 .sgy-dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
   background: hsl(var(--h) 75% 78%);
 }
 @keyframes sgy-roll {
   to {
-    transform: translateY(-50%);
+    transform: translateX(calc(-50% - 5px));
   }
 }
-/* 3. The studios gather round the brand on a slowly turning dashed ring. */
-.sgy-studios::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 70%;
-  height: 66%;
-  border: 1px dashed rgba(0, 0, 0, 0.16);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-.sgy-orbit {
-  --a: calc(var(--i) / var(--n) * 1turn - 0.25turn);
-  position: absolute;
-  top: calc(50% + sin(var(--a)) * 33%);
-  left: calc(50% + cos(var(--a)) * 35%);
+/* 3 and 4. Small white chips that come up one after another. */
+.sgy-chip {
   display: grid;
   place-items: center;
-  height: 38px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   background: #fff;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.07),
     0 8px 18px -12px rgba(23, 22, 26, 0.35);
   opacity: 0;
-  transform: translate(-50%, -50%) translateY(10px);
-  transition:
-    opacity 0.5s ease,
-    transform 0.7s var(--settle);
-}
-.sgy-studios[data-on] .sgy-orbit {
-  opacity: 1;
-  transform: translate(-50%, -50%);
-  transition-delay: calc(0.2s + var(--i) * 90ms);
-}
-.sgy-orbit img {
-  display: block;
-  width: calc(22px * sqrt(var(--r, 3)));
-  height: auto;
-}
-.sgy-orbit b {
-  font-family: var(--sans);
-  font-size: 14px;
-  letter-spacing: -0.02em;
-}
-/* 4. The work comes out as soft blooms in the flower's colours, and sales go up. */
-.sgy-out {
-  align-content: center;
-  justify-items: center;
-  gap: 26px;
-}
-.sgy-work {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  width: 78%;
-}
-/* An inner bloom: glows of the flower's colours drifting inside a pale tile. */
-.sgy-bloom {
-  position: relative;
-  display: grid;
-  align-items: end;
-  overflow: hidden;
-  aspect-ratio: 3 / 4;
-  padding: 12px;
-  border-radius: 12px;
-  background: #f7f6fa;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
-  opacity: 0;
   transform: translateY(10px);
   transition:
     opacity 0.5s ease,
     transform 0.7s var(--settle);
 }
-.sgy-bloom::before {
-  content: "";
-  position: absolute;
-  inset: -30%;
-  background:
-    radial-gradient(
-      circle at 35% 40%,
-      rgba(159, 231, 255, 0.95),
-      transparent 38%
-    ),
-    radial-gradient(
-      circle at 65% 55%,
-      rgba(255, 159, 216, 0.9),
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 45% 70%,
-      rgba(255, 199, 163, 0.85),
-      transparent 36%
-    ),
-    radial-gradient(
-      circle at 60% 30%,
-      rgba(127, 157, 255, 0.8),
-      transparent 34%
-    );
-  filter: blur(14px);
-  animation: sgy-bloom 9s ease-in-out infinite alternate;
-  animation-delay: calc(var(--i) * -3s);
-}
-.sgy-bloom b {
-  position: relative;
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-}
-.sgy-out[data-on] .sgy-bloom {
+.sgy-scene[data-on] .sgy-chip {
   opacity: 1;
   transform: none;
-  transition-delay: calc(0.15s + var(--i) * 110ms);
+  transition-delay: calc(0.2s + var(--i) * 90ms);
 }
-@keyframes sgy-bloom {
-  from {
-    transform: rotate(0deg) scale(1);
-  }
-  to {
-    transform: rotate(50deg) scale(1.15);
-  }
+.sgy-chip img {
+  display: block;
+  width: calc(17px * sqrt(var(--r, 3)));
+  height: auto;
+}
+.sgy-chip b {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .sgy-chart {
   display: grid;
-  gap: 6px;
-  width: 78%;
+  gap: 2px;
+  width: 140px;
+  margin-left: 10px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mute);
 }
 .sgy-chart svg {
   width: 100%;
-  height: 54px;
+  height: 26px;
   overflow: visible;
+  /* The line draws in from the left. */
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.4s var(--settle) 0.6s;
+}
+.sgy-out[data-on] .sgy-chart svg {
+  clip-path: inset(0 0 0 0);
 }
 .sgy-chart path {
   fill: none;
   stroke: var(--ink);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
-}
-/* The line draws in from the left. */
-.sgy-chart svg {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1.4s var(--settle) 0.6s;
-}
-.sgy-out[data-on] .sgy-chart svg {
-  clip-path: inset(0 0 0 0);
 }
 
 /* ---------- intro ---------- */
@@ -1302,6 +1202,24 @@
   }
   .sgy-text .sg-eyebrow {
     margin-bottom: 14px;
+  }
+  .sgy-art {
+    height: calc(100% - 64px - 108px);
+  }
+  .sgy-scene {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px;
+    height: 108px;
+    padding: 0 14px 14px;
+  }
+  .sgy-chip {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+  }
+  .sgy-chip img {
+    width: calc(13px * sqrt(var(--r, 3)));
   }
   .sgy-steps {
     display: grid;
