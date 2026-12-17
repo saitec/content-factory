@@ -1,7 +1,7 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
  * a loader of studio logos (flat, or 3D with ?loader=3d), the black bloom hero, the wall of studio
- * logos, why ShopOS as a scroll story, an intro on a ruled grid, and the way in.
+ * logos, why ShopOS, the brand world model, and the foot.
  */
 
 const IMG = "/images/shopos-grid";
@@ -217,13 +217,18 @@ export const content = {
       "store.lifted",
     ],
   },
-  intro: {
-    label: "What we do",
-    engraving: {
-      src: `${IMG}/engraving.webp`,
-      alt: "An engraving of a craftsman painting at his workbench",
-      caption: "Fig. 1 — The craftsman",
-    },
+  /** The wall of studio logos right after the hero, on the Warehouse dot wall. */
+  wall: {
+    title: "A collection of the best creative studios",
+  },
+  /**
+   * Why ShopOS, for an agency: what happens when it joins, and the four things it gets (how we
+   * tech-enable it). The cells' lines are the user's own.
+   */
+  why: {
+    label: "Why ShopOS",
+    title: "When an agency joins us, we tech-enable it.",
+    text: "It keeps its taste. We add context, the best of AI and a team to work with.",
     cells: [
       {
         title: "Studios",
@@ -232,11 +237,10 @@ export const content = {
       {
         title: "The best of AI",
         text: "Every frontier model, in the hands of people with taste.",
-        filled: true,
       },
       {
         title: "The Warehouse",
-        text: "One memory of your brand, under every studio.",
+        text: "One memory of every brand, under every studio.",
       },
       {
         title: "One team",
@@ -244,39 +248,17 @@ export const content = {
       },
     ],
   },
-  /** The wall of studio logos right after the hero, on the Warehouse dot wall. */
-  wall: {
-    title: "A collection of the best creative studios",
-  },
   /**
-   * Why ShopOS: the lines come in one at a time as you scroll, and the card beside them shows
-   * each step: a brand comes in, we take in all its context, the studios make the work, and the
-   * brand sells more. Lines after the user's own (the call notes on positioning).
+   * The brand world model, which is our memory (the Warehouse): a card that plays on its own. A
+   * brand's kit and context run into the model, which ticks off what it holds; then everything in
+   * it rolls past. A title and a line sit under the card.
    */
-  why: {
-    label: "Why ShopOS",
-    steps: [
-      {
-        title: "A brand comes to us.",
-        text: "On an internet that’s going dead, run by bots.",
-      },
-      {
-        title: "We take in all of its context.",
-        text: "A brand is a world model: its voice, its products, its people.",
-      },
-      {
-        title: "Studios with taste make the work.",
-        text: "Moving at the speed of AI doesn’t mean making AI slop.",
-      },
-      {
-        title: "Brands make and sell more.",
-        text: "And they still feel human.",
-      },
-    ],
-    card: "Brand world model",
-    /** The glass flower at each step, from one Sloosh sheet (on white, multiplied onto the card). */
-    art: [1, 2, 3, 4].map((n) => `${IMG}/why/bloom-${n}.jpg`),
+  memory: {
+    name: "Brand world model",
     brand: "Your brand",
+    kit: "Brand kit",
+    contextLabel: "Context",
+    holds: ["Voice", "Products", "People", "Everything made"],
     context: [
       ["Voice", "Warm, direct"],
       ["Products", "The whole catalogue"],
@@ -287,22 +269,21 @@ export const content = {
       ["Reviews", "What buyers say"],
       ["Competitors", "Who else is on the shelf"],
     ] as [string, string][],
-    made: "Made by the studios",
-    /** What the studios make, on the soft blooms of the last step. */
-    work: ["Films", "Feeds", "Stores"],
-    sold: "Sales",
+    title: "The Warehouse is our memory of your brand.",
+    text: "Every studio works from the same brand world model, so each one starts where the last left off.",
   },
-  contact: {
-    label: "Contact",
-    title: "Become a ShopOS brand.",
-    text: "Start with one studio and add the rest later. Every one of them starts where the last left off.",
-    ctas: [
-      { label: "hi@shopos.ai", href: "mailto:hi@shopos.ai", primary: true },
-      {
-        label: "Follow on LinkedIn",
-        href: "https://www.linkedin.com/company/shopos-ai/",
-      },
-    ],
+  /** The foot of the page: a line drawing of the warehouse, one line, and where to write. */
+  foot: {
+    line: "Tell us what you’re building.",
+    mail: "hi@shopos.ai",
+    mailFor: "for brands and agencies",
+    copy: "Copy the address",
+    copied: "Copied",
+    link: {
+      label: "LinkedIn",
+      href: "https://www.linkedin.com/company/shopos-ai/",
+      text: "for what we’re making",
+    },
+    place: "ShopOS AI Labs, 2026",
   },
-  footer: { left: "ShopOS AI Labs", right: "© 2026" },
 };

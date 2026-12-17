@@ -1,20 +1,28 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { content, marks } from "../content";
+import { easedTime } from "../lib/grid";
 
 type Phase = "word" | "split" | "leave" | "done";
 
 /**
- * When each phase starts, in ms from load. Once “shop” and “os” have parted (GAP after the
- * split), the logos fade up one by one, 120 ms apart, and are settled by about 2.4 s; the lineup
- * holds for a beat, then the sheet goes (LIFT), and the loader unmounts once it has.
+ * When each phase starts, in ms from load. The words part over PART ms and each logo fades up as
+ * a word's edge passes it, so the lineup fills in while they are still moving; it holds for a
+ * beat, then the sheet goes (LIFT), and the loader unmounts once it has.
  */
-const AT = { split: 450, leave: 2900 };
-/** As the words part, the logos fade up from the middle outwards, this far apart. */
-const FROM_MIDDLE = 130;
+const AT = { split: 450, leave: 2700 };
+/** How long the words take to part, and how they are eased (grid.css reads both). */
+const PART = 1100;
+const PART_EASE = [0.65, 0, 0.35, 1] as const;
 /**
  * The sheet goes in columns (ten, four on phones), word and logos and all, the way Herd Unherd's
  * pages change: each column rolls up to the top edge, left to right, one after another.
@@ -30,7 +38,7 @@ const wants3d = () =>
 
 /**
  * “shopos” is written, then “shop” and “os” slide apart and the studios' logos (the ShopOS mark
- * in black and white) fade up between them from the middle outwards, after the “me [candy] like” reference. After a beat the whole sheet,
+ * in black and white) fade up between them as the words pass, the middle ones first, after the “me [candy] like” reference. After a beat the whole sheet,
  * word included, rolls up to the top in columns (the root gets data-loaded, which the hero
  * keys its entrance on). Skipped for reduced motion; a click skips it. The
  * logos are flat; with ?loader=3d they are the glossy 3D marks.
@@ -102,11 +110,22 @@ export function Loader() {
     const el = row.current;
     const word = el?.closest<HTMLElement>(".sgl-word");
     if (!el || !word) return;
-    const fit = () =>
-      word.style.setProperty(
-        "--half",
-        `${el.getBoundingClientRect().width / 2}px`,
-      );
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      const half = r.width / 2;
+      word.style.setProperty("--half", `${half}px`);
+      // A word's inner edge starts at the middle and runs out to the row's end. Each logo starts
+      // to fade up when that edge reaches the logo's own middle.
+      for (const m of el.children) {
+        const b = m.getBoundingClientRect();
+        const away = Math.abs(b.left + b.width / 2 - (r.left + half));
+        const t = half ? easedTime(...PART_EASE, away / half) : 0;
+        (m as HTMLElement).style.setProperty(
+          "--wait",
+          `${Math.round(t * PART)}ms`,
+        );
+      }
+    };
     fit();
     const seen = new ResizeObserver(fit);
     seen.observe(el);
@@ -127,24 +146,29 @@ export function Loader() {
       onClick={skip}
       role="presentation"
     >
-      <p className="sgl-word" aria-label="ShopOS">
+      <p
+        className="sgl-word"
+        aria-label="ShopOS"
+        style={
+          {
+            "--part": `${PART}ms`,
+            "--part-ease": `cubic-bezier(${PART_EASE.join(",")})`,
+          } as CSSProperties
+        }
+      >
         <span className="sgl-part" aria-hidden>
           {shop}
         </span>
         <span className="sgl-logos" aria-hidden>
           <span className="sgl-row" ref={row}>
-            {marks.map((j, i) => {
-              const away = Math.abs(i - (marks.length - 1) / 2);
-              const style = {
-                transitionDelay: `${120 + away * FROM_MIDDLE}ms`,
-              };
+            {marks.map((j) => {
               const wide = j.wide ? "" : undefined;
               if (flat && typeof j.flat !== "string")
                 return (
                   <span
                     key={j.id}
                     className="sgl-mark sgl-glyph"
-                    style={{ ...style, color: j.flat.colour }}
+                    style={{ color: j.flat.colour }}
                   >
                     {j.flat.glyph}
                   </span>
@@ -158,7 +182,6 @@ export function Loader() {
                   data-mono={j.id === "shopos" ? "" : undefined}
                   src={flat ? (j.flat as string) : j.src}
                   alt=""
-                  style={style}
                 />
               );
             })}

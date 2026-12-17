@@ -1,56 +1,23 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 import { content, studios, type Studio } from "../content";
-import { DotWall } from "./DotWall";
+import { useSeen } from "./useSeen";
 
-/** Dots 12px apart (a plus every 144px) on a wide screen; on a phone, two cells fill the width. */
-const WIDE = 820;
-const DOTS = 12;
-const PER = 12;
-/** Nearer the top of the screen than this, the tooltip opens below the pointer. */
-const FLIP = 260;
+/** With less room than this above the pointer, the tooltip opens below it. */
+const FLIP = 270;
 
 /**
- * Right after the hero: one small line, then every studio's logo in a block on the Warehouse wall,
- * each cell running from plus to plus. Hovering a logo brings up a tooltip with a picture of the
+ * Right after the hero: one small line, then every studio's logo in a block on the Warehouse wall
+ * (Sheet.tsx draws it and sets the cell size), each cell running from plus to plus. Hovering a logo brings up a tooltip with a picture of the
  * studio and what it does; a click opens the studio's own site.
  */
 export function Wall() {
   const t = content.wall;
-  const grid = useRef<HTMLDivElement>(null);
+  const grid = useSeen<HTMLDivElement>();
   const [tip, setTip] = useState<Studio | null>(null);
   const [open, setOpen] = useState(false);
-  const [cell, setCell] = useState(DOTS);
-
-  // The spacing of the dots, so that the block is a whole number of plus marks wide.
-  useEffect(() => {
-    const fit = () =>
-      setCell(
-        window.innerWidth >= WIDE
-          ? DOTS
-          : Math.floor((window.innerWidth - 32) / 2) / PER,
-      );
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-  }, []);
-
-  useEffect(() => {
-    const el = grid.current;
-    if (!el) return;
-    const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        el.setAttribute("data-in", "");
-        seen.disconnect();
-      },
-      { rootMargin: "0px 0px -15% 0px" },
-    );
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
 
   const show = (s: Studio) => {
     setTip(s);
@@ -64,21 +31,20 @@ export function Wall() {
     const r = el.getBoundingClientRect();
     el.style.setProperty("--tx", `${x - r.left}px`);
     el.style.setProperty("--ty", `${y - r.top}px`);
-    el.toggleAttribute("data-below", y < FLIP);
+    // Room above runs to the top of the screen or of the white page, whichever is nearer: the
+    // tooltip never reaches up into the black hero.
+    const page = el.closest(".sg-sheet")?.getBoundingClientRect().top ?? 0;
+    el.toggleAttribute("data-below", y - Math.max(0, page) < FLIP);
   };
 
   return (
-    <section
-      className="sgw"
-      id="studios"
-      style={{ "--G": `${cell * PER}px` } as CSSProperties}
-    >
-      <DotWall anchor={grid} cell={cell} />
-      <div className="sgw-in">
+    <section className="sgw" id="studios">
+      <div className="sg-col">
         <p className="sgw-title">{t.title}</p>
         <div
           className="sgw-grid"
           ref={grid}
+          data-anchor
           onPointerMove={(e) => at(e.clientX, e.clientY)}
           onPointerLeave={hide}
         >

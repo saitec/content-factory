@@ -25,57 +25,26 @@ export function filterStudios<T extends Findable>(
 }
 
 /**
- * How far a story painting has turned from blue dither to colour: 0 while its top is
- * at or below the bottom of the screen, 1 once its top reaches the upper 30%.
+ * When a move eased by cubic-bezier(x1, y1, x2, y2) has covered `progress` of its distance, as a
+ * share of its time (0 to 1). The loader uses it to bring each logo up as a word's edge passes it.
  */
-export function resolveProgress(top: number, viewportHeight: number): number {
-  if (viewportHeight <= 0) return 1;
-  return clamp01((viewportHeight - top) / (0.7 * viewportHeight));
-}
-
-const NUMERALS: [number, string][] = [
-  [10, "X"],
-  [9, "IX"],
-  [5, "V"],
-  [4, "IV"],
-  [1, "I"],
-];
-
-export function roman(n: number): string {
-  let out = "";
-  for (const [v, s] of NUMERALS) {
-    while (n >= v) {
-      out += s;
-      n -= v;
-    }
+export function easedTime(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  progress: number,
+): number {
+  const p = clamp01(progress);
+  if (p === 0 || p === 1) return p;
+  const at = (a: number, b: number, s: number) =>
+    3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3;
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (at(y1, y2, mid) < p) lo = mid;
+    else hi = mid;
   }
-  return out;
-}
-
-/** A small seeded random (mulberry32), so a mosaic looks the same on the server and in the browser. */
-function random(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** A pastel pixel-tile mosaic, row by row: a palette colour per cell, or null for a gap. */
-export function mosaic(
-  seed: number,
-  cols: number,
-  rows: number,
-  palette: string[],
-  density: number,
-): (string | null)[] {
-  const next = random(seed);
-  return Array.from({ length: cols * rows }, () => {
-    const keep = next() < density;
-    const colour = palette[Math.floor(next() * palette.length)];
-    return keep ? colour : null;
-  });
+  return at(x1, x2, (lo + hi) / 2);
 }

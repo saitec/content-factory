@@ -21,6 +21,9 @@ export function Hero() {
         </a>
         <a className="sg-btn sg-btn-white sgb-cta" href={t.top.cta.href}>
           {t.top.cta.label}
+          <svg className="sgb-chev" viewBox="0 0 12 12" aria-hidden>
+            <path d="M4.5 2.5 8 6l-3.5 3.5" />
+          </svg>
         </a>
       </header>
       <div className="sgb-copy">
