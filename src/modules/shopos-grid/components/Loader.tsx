@@ -7,13 +7,18 @@ import { content, marks } from "../content";
 
 type Phase = "word" | "split" | "leave" | "done";
 
-/** When each phase starts, in ms from load. The logos rise in 70 ms apart once “shop” and “os” part. */
-const AT = { split: 800, leave: 3200, done: 3900 };
+/**
+ * When each phase starts, in ms from load. The logos rise in 70 ms apart once “shop” and “os”
+ * part and are settled by about 2.4 s; the lineup then holds for a second before the screen
+ * lifts away and the hero rises in from the bottom.
+ */
+const AT = { split: 800, leave: 3450, done: 4600 };
 
 /**
  * “shopos” is written, then “shop” and “os” move apart and the 3D marks of the
- * studios rise in between them, after the “me [candy] like” reference. Then the whole
- * screen lifts away to the intro. Skipped for reduced motion; a click skips it too.
+ * studios rise in between them, after the “me [candy] like” reference. After a beat the
+ * screen lifts away and the hero comes up from the bottom (the root gets data-loaded, which
+ * the hero and the nav key their entrance on). Skipped for reduced motion; a click skips it.
  */
 export function Loader() {
   const [phase, setPhase] = useState<Phase>("word");
@@ -38,6 +43,13 @@ export function Loader() {
     if (phase === "done") lenis.start();
     else lenis.stop();
   }, [lenis, phase]);
+
+  // Let the hero and the nav start rising as the loader lifts.
+  useEffect(() => {
+    if (phase !== "leave" && phase !== "done") return;
+    const root = document.querySelector<HTMLElement>(".sg");
+    if (root) root.dataset.loaded = "";
+  }, [phase]);
 
   const skip = () => {
     setPhase("leave");

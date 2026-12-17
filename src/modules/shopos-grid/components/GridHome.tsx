@@ -1,24 +1,28 @@
 import { manrope, serif } from "../fonts";
 import "../grid.css";
+import { BottomNav } from "./BottomNav";
 import { Contact } from "./Contact";
-import { Header } from "./Header";
+import { Hero } from "./Hero";
 import { Intro } from "./Intro";
 import { Loader } from "./Loader";
 import { Story } from "./Story";
 import { Studios } from "./Studios";
 
-/** The ShopOS home on a ruled dot grid: loader, intro, studios, story, contact. */
+/** The ShopOS home on white: loader, bloom hero, what we do, studios, story, contact, and a nav at the foot. */
 export function GridHome() {
   return (
     <div className={`sg ${manrope.variable} ${serif.variable}`}>
       <Loader />
-      <Header />
-      <main className="sg-main">
-        <Intro />
-        <Studios />
-        <Story />
-        <Contact />
+      <main>
+        <Hero />
+        <div className="sg-main">
+          <Intro />
+          <Studios />
+          <Story />
+          <Contact />
+        </div>
       </main>
+      <BottomNav />
     </div>
   );
 }
