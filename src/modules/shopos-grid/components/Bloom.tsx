@@ -80,10 +80,8 @@ export function Bloom({
       const f = stage.getBoundingClientRect();
       const h = hero.getBoundingClientRect();
       const m = 24;
-      // The statement's lines (as wide as their words), the top bar and the scroll cue.
-      const avoid = [
-        ...hero.querySelectorAll(".sgb-title span, .sgb-top, .sgb-scroll"),
-      ]
+      // The statement's lines (as wide as their words) and the top bar.
+      const avoid = [...hero.querySelectorAll(".sgb-title span, .sgb-top")]
         .map((n) => n.getBoundingClientRect())
         .map((r) => [r.left, r.top, r.right, r.bottom]);
       // Where the other boxes are up.

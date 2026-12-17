@@ -250,13 +250,11 @@ export const content = {
       home: { label: "ShopOS", href: "#top" },
       cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
     },
-    /** The one statement of what ShopOS is, one line per entry; *starred* words are set in italic. */
+    /** The one statement of what ShopOS is; on a wide screen, one line per entry. */
     title: [
-      "ShopOS rolls up agencies with *taste*",
-      "and accelerates them with *the best of AI.*",
+      "ShopOS rolls up creative agencies with taste",
+      "and accelerates them with context and the best of AI.",
     ],
-    /** Under the statement, at the foot of the screen. */
-    scroll: "Scroll to see more",
     /**
      * The blooming flower behind the statement: a Seedance film of an iridescent glass flower,
      * shot on black (the 480p draft for now). Only part of it is in view.
