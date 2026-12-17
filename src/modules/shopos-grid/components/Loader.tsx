@@ -13,8 +13,8 @@ type Phase = "word" | "split" | "leave" | "done";
  * holds for a beat, then the sheet goes (LIFT), and the loader unmounts once it has.
  */
 const AT = { split: 450, leave: 2900 };
-/** How long after the split the first logo starts to show: the gap is nearly open by then. */
-const GAP = 650;
+/** As the words part, the logos fade up from the middle outwards, this far apart. */
+const FROM_MIDDLE = 130;
 /**
  * The sheet goes in columns (ten, four on phones), word and logos and all, the way Herd Unherd's
  * pages change: each column rolls up to the top edge, left to right, one after another.
@@ -29,8 +29,8 @@ const wants3d = () =>
   new URLSearchParams(window.location.search).get("loader") === "3d";
 
 /**
- * “shopos” is written, then “shop” and “os” move apart and the studios' logos pop in
- * between them one by one, after the “me [candy] like” reference. After a beat the whole sheet,
+ * “shopos” is written, then “shop” and “os” slide apart and the studios' logos (the ShopOS mark
+ * in black and white) fade up between them from the middle outwards, after the “me [candy] like” reference. After a beat the whole sheet,
  * word included, rolls up to the top in columns (the root gets data-loaded, which the hero
  * keys its entrance on). Skipped for reduced motion; a click skips it. The
  * logos are flat; with ?loader=3d they are the glossy 3D marks.
@@ -95,6 +95,24 @@ export function Loader() {
     return () => run.cancel();
   }, [phase]);
 
+  // The lineup is laid out from the start; “shop” and “os” begin pushed together over its middle
+  // (half its width each way) and slide out to their places at the split.
+  const row = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = row.current;
+    const word = el?.closest<HTMLElement>(".sgl-word");
+    if (!el || !word) return;
+    const fit = () =>
+      word.style.setProperty(
+        "--half",
+        `${el.getBoundingClientRect().width / 2}px`,
+      );
+    fit();
+    const seen = new ResizeObserver(fit);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+
   const skip = () => setPhase((p) => (p === "leave" ? p : "leave"));
 
   if (phase === "done") return null;
@@ -114,9 +132,12 @@ export function Loader() {
           {shop}
         </span>
         <span className="sgl-logos" aria-hidden>
-          <span className="sgl-row">
+          <span className="sgl-row" ref={row}>
             {marks.map((j, i) => {
-              const style = { transitionDelay: `${GAP + i * 120}ms` };
+              const away = Math.abs(i - (marks.length - 1) / 2);
+              const style = {
+                transitionDelay: `${120 + away * FROM_MIDDLE}ms`,
+              };
               const wide = j.wide ? "" : undefined;
               if (flat && typeof j.flat !== "string")
                 return (
@@ -134,6 +155,7 @@ export function Loader() {
                   key={j.id}
                   className="sgl-mark"
                   data-wide={wide}
+                  data-mono={j.id === "shopos" ? "" : undefined}
                   src={flat ? (j.flat as string) : j.src}
                   alt=""
                   style={style}

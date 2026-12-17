@@ -142,10 +142,13 @@ export function Why() {
             data-on={step === 3 ? "" : undefined}
           >
             <div className="sgy-work">
-              {studios.map((s, i) => (
-                <span key={s.id} style={{ "--i": i } as CSSProperties}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small tiles */}
-                  <img src={s.poster} alt="" />
+              {t.work.map((w, i) => (
+                <span
+                  key={w}
+                  className="sgy-bloom"
+                  style={{ "--i": i } as CSSProperties}
+                >
+                  <b>{w}</b>
                 </span>
               ))}
             </div>

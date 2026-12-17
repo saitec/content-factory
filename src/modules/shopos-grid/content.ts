@@ -1,7 +1,7 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
- * a loader of studio logos (flat, or 3D with ?loader=3d), an intro on a ruled grid, the studios as a stack of cards,
- * the story as six paintings that turn from blue dither to colour, and the way in.
+ * a loader of studio logos (flat, or 3D with ?loader=3d), the black bloom hero, the wall of studio
+ * logos, why ShopOS as a scroll story, an intro on a ruled grid, and the way in.
  */
 
 const IMG = "/images/shopos-grid";
@@ -175,79 +175,6 @@ export const marks: {
   },
 ];
 
-export interface Chapter {
-  id: string;
-  title: string;
-  lines: string[];
-  painting: string;
-  alt: string;
-  /** Which side of the painting the framed box sits on, clear of the main figure. */
-  side: "left" | "right";
-}
-
-export const chapters: Chapter[] = [
-  {
-    id: "noise",
-    title: "Bots talking to bots",
-    lines: [
-      "The internet is filling up with bots talking to bots,",
-      "and things nobody chose.",
-    ],
-    painting: `${IMG}/story/noise.webp`,
-    alt: "A hall of bronze automatons shouting through trumpets while a woman in blue covers her ears",
-    side: "left",
-  },
-  {
-    id: "speed",
-    title: "The speed of AI",
-    lines: ["Moving at the speed of AI", "shouldn’t mean making slop."],
-    painting: `${IMG}/story/speed.webp`,
-    alt: "Mercury racing through the sky above a harbour city beside a white horse",
-    side: "right",
-  },
-  {
-    id: "taste",
-    title: "This one",
-    lines: [
-      "Taste is the eye that looks at a hundred",
-      "and says: not that one. This one.",
-    ],
-    painting: `${IMG}/story/taste.webp`,
-    alt: "A woman in a blue gown holding a small painting up to the window light while painters wait",
-    side: "right",
-  },
-  {
-    id: "studios",
-    title: "Bringing them in",
-    lines: ["So we find studios that have it,", "and bring them in."],
-    painting: `${IMG}/story/studios.webp`,
-    alt: "A merchant in red walking along an arcade of open workshops",
-    side: "left",
-  },
-  {
-    id: "warehouse",
-    title: "The Warehouse",
-    lines: [
-      "Under all of them, a Warehouse that remembers your brand:",
-      "who you talk to, what you tried, what worked.",
-    ],
-    painting: `${IMG}/story/warehouse.webp`,
-    alt: "A keeper with a lantern unrolling an inventory scroll in a vaulted library",
-    side: "right",
-  },
-  {
-    id: "ai",
-    title: "The best of AI",
-    lines: [
-      "Then we hand them the best of AI.",
-      "The machines do the making. Taste stays human.",
-    ],
-    painting: `${IMG}/story/ai.webp`,
-    alt: "A winged muse handing a golden astrolabe to a young inventor",
-    side: "left",
-  },
-];
-
 export const content = {
   meta: { title: "ShopOS · Studios with taste" },
   loader: { word: ["shop", "os"], skip: "Skip" },
@@ -319,7 +246,7 @@ export const content = {
   },
   /** The wall of studio logos right after the hero, on the Warehouse dot wall. */
   wall: {
-    title: ["A collection of the best", "creative studios"],
+    title: "A collection of the best creative studios",
   },
   /**
    * Why ShopOS: the lines come in one at a time as you scroll, and the card beside them shows
@@ -359,12 +286,9 @@ export const content = {
       ["Competitors", "Who else is on the shelf"],
     ] as [string, string][],
     made: "Made by the studios",
+    /** What the studios make, on the soft blooms of the last step. */
+    work: ["Films", "Feeds", "Stores"],
     sold: "Sales",
-  },
-  story: {
-    label: "The story",
-    title: "Why ShopOS",
-    text: "Six pictures, from the noise to the people who cut through it.",
   },
   contact: {
     label: "Contact",

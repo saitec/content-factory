@@ -75,11 +75,7 @@ export function Wall() {
     >
       <DotWall anchor={grid} cell={cell} />
       <div className="sgw-in">
-        <p className="sgw-title">
-          {t.title[0]}
-          <br />
-          {t.title[1]}
-        </p>
+        <p className="sgw-title">{t.title}</p>
         <div
           className="sgw-grid"
           ref={grid}
