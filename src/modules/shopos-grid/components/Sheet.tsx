@@ -8,10 +8,8 @@ import {
   useState,
 } from "react";
 
+import { PER } from "../lib/grid";
 import { DotWall } from "./DotWall";
-
-/** Dots between plus marks. */
-const PER = 12;
 
 /**
  * How the white page is cut for a screen this wide: how far apart the dots are, and how many plus
@@ -19,7 +17,7 @@ const PER = 12;
  * narrower ones shrink the dots so six marks still fit; a phone's column is two marks wide.
  */
 function cut(width: number) {
-  if (width >= 920) return { cell: 12, cols: 6 };
+  if (width >= 1060) return { cell: 12, cols: 6 };
   if (width >= 600)
     return { cell: Math.floor((width - 40) / 6) / PER, cols: 6 };
   return { cell: Math.floor((width - 32) / 2) / PER, cols: 2 };
@@ -45,6 +43,13 @@ export function Sheet({ children }: { children: ReactNode }) {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
+
+  // The black parts above and below (the hero, the footer) draw their grid at the same size.
+  useEffect(() => {
+    const root = el.current?.closest<HTMLElement>(".sg");
+    root?.style.setProperty("--G", `${lay.cell * PER}px`);
+    root?.style.setProperty("--cols", `${lay.cols}`);
+  }, [lay]);
 
   useEffect(() => {
     const host = el.current;

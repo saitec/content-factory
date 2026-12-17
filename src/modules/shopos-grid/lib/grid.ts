@@ -1,5 +1,8 @@
 /** The small rules behind the page, kept apart from React so they can be tested. */
 
+/** Dots between two plus marks of the wall behind the white page. */
+export const PER = 14;
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export interface Findable {

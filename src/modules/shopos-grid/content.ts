@@ -1,7 +1,7 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
  * a loader of studio logos (flat, or 3D with ?loader=3d), the black bloom hero, the wall of studio
- * logos, why ShopOS, the brand world model, and the foot.
+ * logos, Memory with what we provide, where to write, and the footer.
  */
 
 const IMG = "/images/shopos-grid";
@@ -206,7 +206,7 @@ export const content = {
       "studio.taste",
       "agency.acquired",
       "growth.accelerated",
-      "brand.world",
+      "memory.kept",
       "film.cut",
       "content.daily",
       "ads.tested",
@@ -223,14 +223,27 @@ export const content = {
     title: "A collection of the best creative studios",
   },
   /**
-   * Why ShopOS, for an agency: what happens when it joins, and the four things it gets (how we
-   * tech-enable it). The cells' lines are the user's own.
+   * Memory (the Warehouse), as a card that plays on its own: a brand's kit and context run into
+   * Memory, which ticks off what it holds; then everything in it rolls past. Under the card, what
+   * we provide, in the user's own lines.
    */
-  why: {
-    label: "Why ShopOS",
-    title: "When an agency joins us, we tech-enable it.",
-    text: "It keeps its taste. We add context, the best of AI and a team to work with.",
-    cells: [
+  memory: {
+    name: "Memory",
+    brand: "Your brand",
+    kit: "Brand kit",
+    contextLabel: "Context",
+    holds: ["Voice", "Products", "People", "Everything made"],
+    context: [
+      ["Voice", "Warm, direct"],
+      ["Products", "The whole catalogue"],
+      ["Audience", "Who buys, and why"],
+      ["Campaigns", "Everything you’ve made"],
+      ["Typography", "Your type"],
+      ["Colour", "Your palette"],
+      ["Reviews", "What buyers say"],
+      ["Competitors", "Who else is on the shelf"],
+    ] as [string, string][],
+    provide: [
       {
         title: "Studios",
         text: "Six teams who know good work when they see it.",
@@ -249,32 +262,8 @@ export const content = {
       },
     ],
   },
-  /**
-   * The brand world model, which is our memory (the Warehouse): a card that plays on its own. A
-   * brand's kit and context run into the model, which ticks off what it holds; then everything in
-   * it rolls past. A title and a line sit under the card.
-   */
-  memory: {
-    name: "Brand world model",
-    brand: "Your brand",
-    kit: "Brand kit",
-    contextLabel: "Context",
-    holds: ["Voice", "Products", "People", "Everything made"],
-    context: [
-      ["Voice", "Warm, direct"],
-      ["Products", "The whole catalogue"],
-      ["Audience", "Who buys, and why"],
-      ["Campaigns", "Everything you’ve made"],
-      ["Typography", "Your type"],
-      ["Colour", "Your palette"],
-      ["Reviews", "What buyers say"],
-      ["Competitors", "Who else is on the shelf"],
-    ] as [string, string][],
-    title: "The Warehouse is our memory of your brand.",
-    text: "Every studio works from the same brand world model, so each one starts where the last left off.",
-  },
-  /** The foot of the page: a line drawing of the warehouse, one line, and where to write. */
-  foot: {
+  /** Where to write: a line drawing of the warehouse, one line, and the address. */
+  contact: {
     /** A fine line drawing from Sloosh, on white: a brick warehouse with a water tower. */
     picture: { src: `${IMG}/foot/warehouse.jpg`, width: 1200, height: 1102 },
     line: "Tell us what you’re building.",
@@ -287,6 +276,20 @@ export const content = {
       href: "https://www.linkedin.com/company/shopos-ai/",
       text: "for what we’re making",
     },
+  },
+  /** The black footer: the logo, the studios, where to write, and one line at the foot. */
+  footer: {
+    home: { label: "ShopOS", href: "#top" },
+    studios: "Studios",
+    contact: "Contact",
+    links: [
+      { label: "hi@shopos.ai", href: "mailto:hi@shopos.ai" },
+      {
+        label: "LinkedIn",
+        href: "https://www.linkedin.com/company/shopos-ai/",
+      },
+    ],
     place: "ShopOS AI Labs, 2026",
+    top: "Back to top",
   },
 };

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
-/** Cells between plus marks, and the length of a plus's arm. */
-const PER = 12;
+import { PER } from "../lib/grid";
+
+/** The length of a plus's arm. */
 const ARM = 5;
 /** How far the pointer reaches, and how far a dot moves away from it. */
 const REACH = 120;
@@ -13,7 +14,7 @@ const CROSS = "rgba(0, 0, 0, 0.3)";
 
 /**
  * The Warehouse sign-in's wall, for the user's own site, behind the whole white page: one dot per
- * cell, a plus every twelfth cell, and the dots near the pointer move away from it and settle
+ * cell, a plus every fourteenth cell, and the dots near the pointer move away from it and settle
  * back. The grid starts on the top-left corner of the block marked data-anchor, so a plus sits on
  * each corner of the block of logos; `cell` sets how far apart the dots are.
  *

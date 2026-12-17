@@ -5,9 +5,12 @@ import { useState } from "react";
 import { content } from "../content";
 import { useSeen } from "./useSeen";
 
-/** The foot of the page: the warehouse, one line, and where to write. */
-export function Foot() {
-  const t = content.foot;
+/**
+ * Where to write, open on the page with no frame round it: the warehouse as a fine line drawing,
+ * one line under it, and the address. The dots fade out softly behind it.
+ */
+export function Contact() {
+  const t = content.contact;
   const box = useSeen<HTMLDivElement>();
   const [copied, setCopied] = useState(false);
   const copy = () => {
@@ -17,23 +20,23 @@ export function Foot() {
     });
   };
   return (
-    <footer className="sgf" id="contact">
-      <div className="sg-col sgf-in" ref={box} data-snap>
+    <section className="sgc" id="contact">
+      <div className="sg-col sgc-in" ref={box}>
         {/* eslint-disable-next-line @next/next/no-img-element -- one small drawing, sized by CSS */}
         <img
-          className="sgf-pic"
+          className="sgc-pic"
           src={t.picture.src}
           width={t.picture.width}
           height={t.picture.height}
           alt=""
           loading="lazy"
         />
-        <p className="sgf-line">{t.line}</p>
-        <p className="sgf-way">
+        <p className="sgc-line">{t.line}</p>
+        <p className="sgc-way">
           <a href={`mailto:${t.mail}`}>{t.mail}</a>
           <button
             type="button"
-            className="sgf-copy"
+            className="sgc-copy"
             onClick={copy}
             aria-label={copied ? t.copied : t.copy}
             data-done={copied ? "" : undefined}
@@ -48,14 +51,13 @@ export function Foot() {
           </button>
           <span>{t.mailFor}</span>
         </p>
-        <p className="sgf-way">
+        <p className="sgc-way">
           <a href={t.link.href} target="_blank" rel="noopener noreferrer">
             {t.link.label}
           </a>
           <span>{t.link.text}</span>
         </p>
-        <p className="sgf-place">{t.place}</p>
       </div>
-    </footer>
+    </section>
   );
 }

@@ -1,8 +1,9 @@
 import { content } from "../content";
 import { Bloom } from "./Bloom";
+import { Lines } from "./Lines";
 
 /**
- * The first screen after the loader, all black: the ShopOS logo and “Let’s talk” at the top,
+ * The first screen after the loader, black with a faint grid: the ShopOS logo and “Let’s talk” at the top,
  * what ShopOS is on the left (a big line and a smaller one), and low on the right a flower blooming out of
  * the dark, partly off the screen, with tracking boxes on it. The statement rises in as the
  * loader's columns roll away.
@@ -31,6 +32,7 @@ export function Hero() {
         <p className="sgb-sub">{t.sub}</p>
       </div>
       <Bloom {...t.bloom} labels={t.labels} />
+      <Lines />
     </section>
   );
 }

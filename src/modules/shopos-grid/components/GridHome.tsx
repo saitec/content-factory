@@ -1,16 +1,17 @@
 import { manrope, serif } from "../fonts";
 import "../grid.css";
-import { Foot } from "./Foot";
+import { Contact } from "./Contact";
+import { Footer } from "./Footer";
 import { Hero } from "./Hero";
 import { Loader } from "./Loader";
 import { Memory } from "./Memory";
 import { Sheet } from "./Sheet";
 import { Wall } from "./Wall";
-import { Why } from "./Why";
 
 /**
- * The ShopOS home: the loader, a black bloom hero, then one white page on the Warehouse dot wall:
- * the studios' logos, why ShopOS, the brand world model as a card that plays, and the foot.
+ * The ShopOS home: the loader, a black bloom hero, then one white page on the Warehouse dot wall
+ * (the studios' logos, Memory as a film that plays with what we provide under it, where to
+ * write), and a black footer.
  */
 export function GridHome() {
   return (
@@ -20,11 +21,11 @@ export function GridHome() {
         <Hero />
         <Sheet>
           <Wall />
-          <Why />
           <Memory />
-          <Foot />
+          <Contact />
         </Sheet>
       </main>
+      <Footer />
     </div>
   );
 }

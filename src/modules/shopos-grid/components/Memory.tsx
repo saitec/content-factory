@@ -6,13 +6,14 @@ import { content } from "../content";
 
 /** How long each scene of the card holds, in ms: the mark, the flow, the roll. */
 const HOLD = [2600, 7600, 6000];
-const HUES = ["#4f7bff", "#19b3a6", "#ff7a59", "#f2b63c", "#b06cf0"];
+/** The hero flower's colours, deep enough for white: mint, lilac, the orange of its stamens, ice, pink. */
+const HUES = ["#2fb58a", "#8f6bf2", "#ff7a3d", "#4aa3df", "#e07fc0"];
 
 /**
- * The brand world model, as a card that plays on its own like a short film and loops: its mark;
- * then a brand's kit and context running along wires into the model, which ticks off what it
- * holds; then everything in it rolling past. The card is cut on the wall's plus marks, with a
- * title and a line under it. Still for reduced motion (the flow, finished).
+ * Memory (the Warehouse), as a card that plays on its own like a short film and loops: the ShopOS
+ * mark and its name; then a brand's kit and context running along wires into Memory, which ticks
+ * off what it holds; then everything in it rolling past. The card is cut on the wall's plus
+ * marks; under it, what we provide. Still for reduced motion (the flow, finished).
  */
 export function Memory() {
   const t = content.memory;
@@ -60,29 +61,7 @@ export function Memory() {
           <div className="sgm-stage">
             {/* 1. The mark. */}
             <div className="sgm-scene sgm-mark" data-on={on(0)}>
-              <svg className="sgm-globe" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="30" />
-                <ellipse cx="40" cy="40" rx="13" ry="30" />
-                <ellipse cx="40" cy="40" rx="30" ry="11" />
-                <ellipse
-                  cx="40"
-                  cy="40"
-                  rx="37"
-                  ry="15"
-                  transform="rotate(-24 40 40)"
-                />
-                {HUES.slice(0, 4).map((c, i) => (
-                  <circle
-                    key={c}
-                    className="sgm-arc"
-                    cx="40"
-                    cy="40"
-                    r="30"
-                    pathLength={100}
-                    style={{ "--c": c, "--i": i } as CSSProperties}
-                  />
-                ))}
-              </svg>
+              <span className="sgm-logo" />
               <p className="sgm-name">{t.name}</p>
             </div>
 
@@ -170,14 +149,7 @@ export function Memory() {
 
             {/* 3. Everything in it, rolling past. */}
             <div className="sgm-scene sgm-roll" data-on={on(2)}>
-              <p className="sgm-roll-head">
-                <span className="sgm-strokes">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {t.name}
-              </p>
+              <p className="sgm-roll-head">{t.name}</p>
               <div className="sgm-window">
                 <ul className="sgm-list">
                   {[...t.context, ...t.context].map(pill)}
@@ -186,8 +158,14 @@ export function Memory() {
             </div>
           </div>
         </div>
-        <h3 className="sgm-title">{t.title}</h3>
-        <p className="sgm-text">{t.text}</p>
+        <ul className="sgm-gives">
+          {t.provide.map((c) => (
+            <li key={c.title}>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
