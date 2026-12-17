@@ -6,8 +6,9 @@ import { Intro } from "./Intro";
 import { Loader } from "./Loader";
 import { Story } from "./Story";
 import { Studios } from "./Studios";
+import { Wall } from "./Wall";
 
-/** The ShopOS home: loader, a black bloom hero, then on white what we do, studios, story and contact. */
+/** The ShopOS home: loader, a black bloom hero, then on white the wall of studio logos, what we do, studios, story and contact. */
 export function GridHome() {
   return (
     <div className={`sg ${manrope.variable} ${serif.variable}`}>
@@ -15,6 +16,7 @@ export function GridHome() {
       <main>
         <Hero />
         <div className="sg-main">
+          <Wall />
           <Intro />
           <Studios />
           <Story />

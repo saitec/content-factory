@@ -523,6 +523,301 @@
   left: -3px;
 }
 
+/* ---------- wall of studios ---------- */
+
+/* Right after the hero, on white: the studios' logos on a ruled grid after the Wearhouse sign-in,
+   with glass pieces drifting in the cells between. */
+.sgw {
+  padding: clamp(40px, 8vh, 96px) 0 clamp(40px, 8vh, 96px);
+}
+.sgw-head {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 clamp(28px, 5vh, 56px);
+  padding: 0 clamp(4px, 2vw, 28px);
+}
+.sgw-head .sg-eyebrow {
+  margin: 0;
+}
+.sgw-title {
+  max-width: 22ch;
+  margin: 0;
+  font-family: var(--sg-serif), "Times New Roman", Times, serif;
+  font-size: clamp(32px, 4vw, 64px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+.sgw-title span {
+  color: var(--mute);
+}
+/* The grid: dots behind, rules only between the cells (the outer edge is open, as in the
+   reference), and a “+” at each inner crossing. */
+.sgw-grid {
+  --cols: 4;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  background-image: radial-gradient(
+    rgba(23, 22, 26, 0.13) 1px,
+    transparent 1.4px
+  );
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+}
+.sgw-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(180px, 24vh, 260px);
+  margin: 0 -1px -1px 0;
+  padding: 24px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  font: inherit;
+  color: inherit;
+  /* Pops in when the grid comes up, one cell after another. */
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  transition:
+    opacity 0.6s ease calc(var(--n) * 55ms),
+    transform 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) calc(var(--n) * 55ms);
+}
+.sgw-grid[data-in] .sgw-cell {
+  opacity: 1;
+  transform: none;
+}
+/* The “+” at the cell's lower-right corner, on every inner crossing. */
+.sgw-cell::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 11px 1px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 1px 11px no-repeat;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.sgw-cell[data-edge-wide]::after {
+  display: none;
+}
+.sgw-logo {
+  cursor: pointer;
+}
+/* Logos of every shape weigh about the same: each covers the same area, so a long wordmark
+   runs wider and lower and a square one taller. */
+.sgw-logo img {
+  --area: clamp(46px, 4.6vw, 66px);
+  display: block;
+  width: calc(var(--area) * sqrt(var(--r, 3)));
+  max-width: 78%;
+  height: auto;
+  transition: transform 0.5s var(--settle);
+}
+.sgw-type {
+  font-family: var(--sans);
+  font-size: clamp(26px, 2.4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  transition: transform 0.5s var(--settle);
+}
+.sgw-logo:hover img,
+.sgw-logo:hover .sgw-type,
+.sgw-logo:focus-visible img,
+.sgw-logo:focus-visible .sgw-type {
+  transform: scale(1.06);
+}
+.sgw-logo:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -6px;
+}
+/* A glass piece in the flower's colours, drifting and turning a little. Until the cut-outs exist,
+   soft iridescent glass shapes stand in: a thin film of the flower's colours turning inside a
+   clear body with a bright rim, each cell a different shape. */
+.sgw-glass img {
+  width: min(72%, 220px);
+  height: auto;
+  mix-blend-mode: multiply;
+  animation: sgw-drift 7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.9s);
+}
+.sgw-orb {
+  position: relative;
+  width: min(44%, 130px);
+  aspect-ratio: 1;
+  border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 55%,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0) 70%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset 0 -10px 24px rgba(140, 120, 255, 0.22),
+    inset 0 10px 22px rgba(255, 255, 255, 0.85),
+    0 22px 40px -26px rgba(80, 60, 160, 0.4);
+  animation:
+    sgw-drift 7s ease-in-out infinite alternate,
+    sgw-morph 11s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.9s), calc(var(--n) * -1.7s);
+}
+/* The film of colour, turning slowly. */
+.sgw-orb::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(
+    from 0deg,
+    #9fe7ff,
+    #7f9dff,
+    #c69bff,
+    #ff9fd8,
+    #ffc7a3,
+    #c8f5c6,
+    #9fe7ff
+  );
+  opacity: 0.55;
+  filter: blur(10px);
+  animation: sgw-turn 9s linear infinite;
+  animation-delay: calc(var(--n) * -1.3s);
+}
+/* A bright highlight, as on glass. */
+.sgw-orb::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 18%;
+  width: 34%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0));
+  transform: rotate(-24deg);
+}
+/* The others: a petal, a long pebble and a ring. */
+.sgw-orb-1 {
+  border-radius: 8% 92% 10% 90% / 90% 10% 90% 10%;
+  width: min(40%, 118px);
+}
+.sgw-orb-2 {
+  width: min(56%, 170px);
+  aspect-ratio: 1.7;
+  border-radius: 999px;
+}
+.sgw-orb-3 {
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, transparent 27%, #000 28.5%);
+  mask: radial-gradient(circle, transparent 27%, #000 28.5%);
+}
+.sgw-orb-1,
+.sgw-orb-2,
+.sgw-orb-3 {
+  animation: sgw-drift 7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.9s);
+}
+@keyframes sgw-drift {
+  from {
+    translate: -7% 5%;
+    rotate: -8deg;
+  }
+  to {
+    translate: 7% -6%;
+    rotate: 9deg;
+  }
+}
+@keyframes sgw-morph {
+  50% {
+    border-radius: 58% 42% 40% 60% / 44% 58% 42% 56%;
+  }
+  to {
+    border-radius: 40% 60% 56% 44% / 60% 40% 60% 40%;
+  }
+}
+@keyframes sgw-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* The tooltip: a small ink card that follows the pointer, popping in with a little spring. */
+.sgw-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: 260px;
+  padding: 12px 14px 13px;
+  border-radius: 12px;
+  background: var(--ink);
+  box-shadow: 0 18px 40px -18px rgba(23, 22, 26, 0.55);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(
+      calc(var(--tx, 0px) - 50%),
+      calc(var(--ty, 0px) - 100% - 18px)
+    )
+    scale(0.86);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.32s var(--settle),
+    opacity 0.18s ease;
+}
+.sgw-tip[data-show] {
+  opacity: 1;
+  transform: translate(
+    calc(var(--tx, 0px) - 50%),
+    calc(var(--ty, 0px) - 100% - 18px)
+  );
+  transition:
+    transform 0.32s cubic-bezier(0.34, 1.45, 0.64, 1),
+    opacity 0.2s ease;
+}
+/* Near the top of the screen it opens below the pointer instead. */
+.sgw-grid[data-below] .sgw-tip {
+  transform: translate(calc(var(--tx, 0px) - 50%), calc(var(--ty, 0px) + 22px))
+    scale(0.86);
+  transform-origin: 50% 0;
+}
+.sgw-grid[data-below] .sgw-tip[data-show] {
+  transform: translate(calc(var(--tx, 0px) - 50%), calc(var(--ty, 0px) + 22px));
+}
+.sgw-grid[data-below] .sgw-tip::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--ink);
+}
+.sgw-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 6px solid transparent;
+  border-top-color: var(--ink);
+  transform: translateX(-50%);
+}
+.sgw-tip b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.sgw-tip small {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
 /* ---------- intro ---------- */
 
 .sgi-what {
@@ -968,6 +1263,25 @@
   }
   .sgi-cell {
     min-height: 170px;
+  }
+  .sgw-grid {
+    --cols: 2;
+  }
+  .sgw-empty {
+    display: none;
+  }
+  .sgw-cell {
+    min-height: 150px;
+    padding: 16px;
+  }
+  .sgw-cell[data-edge-wide]::after {
+    display: block;
+  }
+  .sgw-cell[data-edge-narrow]::after {
+    display: none;
+  }
+  .sgw-tip {
+    max-width: 220px;
   }
   .sgs-card {
     height: min(74svh, 600px);

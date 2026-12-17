@@ -20,11 +20,14 @@ export interface Studio {
   link?: string;
   /** Two colours for the grainy gradient behind the poster. */
   glow: [string, string];
+  /** The studio's wordmark in ink for white, and its width over its height; none means type. */
+  wordmark?: { src: string; ratio: number };
 }
 
 export const studios: Studio[] = [
   {
     id: "herdunherd",
+    wordmark: { src: `${IMG}/wordmarks/herdunherd.png`, ratio: 900 / 112 },
     name: "Herd Unherd",
     category: "brand",
     meta: "Brand · Film · Social",
@@ -37,6 +40,7 @@ export const studios: Studio[] = [
   },
   {
     id: "content-factory",
+    wordmark: { src: `${IMG}/wordmarks/content-factory.png`, ratio: 332 / 180 },
     name: "Content Factory",
     category: "content",
     meta: "Content · Social · Daily",
@@ -49,6 +53,7 @@ export const studios: Studio[] = [
   },
   {
     id: "crafeed",
+    wordmark: { src: `${IMG}/wordmarks/crafeed.png`, ratio: 900 / 157 },
     name: "Crafeed",
     category: "ads",
     meta: "Paid ads · Creative · Store",
@@ -72,6 +77,7 @@ export const studios: Studio[] = [
   },
   {
     id: "ktlg",
+    wordmark: { src: `${IMG}/wordmarks/ktlg.png`, ratio: 517 / 180 },
     name: "KTLG",
     category: "pictures",
     meta: "Product pictures · Testing",
@@ -84,6 +90,7 @@ export const studios: Studio[] = [
   },
   {
     id: "sloosh",
+    wordmark: { src: `${IMG}/wordmarks/sloosh.png`, ratio: 405 / 180 },
     name: "Sloosh",
     category: "models",
     meta: "Image · Video · Models",
@@ -309,6 +316,15 @@ export const content = {
         text: "Brand, film, content, ads, pictures and voice, working as one.",
       },
     ],
+  },
+  /** The wall of studio logos right after the hero, on a ruled white grid with glass pieces. */
+  wall: {
+    label: "The studios",
+    title: "A collective of the best creative studios in the world",
+    text: "who get AI and get outcomes done for you.",
+    /** Glass pieces in the flower's colours for the cells between, cut from one Sloosh sheet; an
+     * empty list draws soft iridescent glass shapes in CSS instead. */
+    glass: [] as string[],
   },
   studios: {
     label: "The studios",
