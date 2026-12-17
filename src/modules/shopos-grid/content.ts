@@ -256,11 +256,12 @@ export const content = {
       "and accelerates them with context and the best of AI.",
     ],
     /**
-     * The blooming flower behind the statement: a Seedance film of an iridescent glass flower,
-     * shot on black (the 480p draft for now). Only part of it is in view.
+     * The blooming flower beside the statement: a Seedance film of a clear iridescent glass
+     * flower on black, its stem growing up from the foot of the frame before the bud opens (the
+     * 480p draft for now). Only part of it is in view.
      */
     bloom: {
-      video: "/videos/shopos-grid/bloom-iris-draft.mp4",
+      video: "/videos/shopos-grid/bloom-glass-draft.mp4",
       /** The film's shape, width over height. */
       ratio: 16 / 9,
     },

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /** Seconds into the film at which the flower, then its petals, are open enough to be found. */
-const SEEN = { flower: 1.2, petals: 4.6 };
+const SEEN = { flower: 1.6, petals: 4.6 };
 /** The film fades out this long before its end, so the loop reads as blooming again. */
 const FADE = 0.8;
 /** Boxes on hand, the most shown at once, and how often one comes or goes. */
@@ -12,8 +12,8 @@ const MOST = 4;
 const EVERY = 900;
 
 /** The flower in the film's frame, as ellipses in % of the frame: the bud, and the open flower. */
-const BUD = { x: 50, y: 42, rx: 14, ry: 26 };
-const FLOWER = { x: 50, y: 46, rx: 42, ry: 46 };
+const BUD = { x: 49, y: 42, rx: 9, ry: 18 };
+const FLOWER = { x: 50, y: 48, rx: 28, ry: 42 };
 
 /** A word decoded in from noise, letter by letter, like a detector settling on a name. */
 function decode(el: HTMLElement, word: string) {
