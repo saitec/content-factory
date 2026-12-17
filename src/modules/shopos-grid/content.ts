@@ -136,6 +136,8 @@ export interface Chapter {
   lines: string[];
   painting: string;
   alt: string;
+  /** Which side of the painting the framed box sits on, clear of the main figure. */
+  side: "left" | "right";
 }
 
 export const chapters: Chapter[] = [
@@ -148,6 +150,7 @@ export const chapters: Chapter[] = [
     ],
     painting: `${IMG}/story/noise.webp`,
     alt: "A hall of bronze automatons shouting through trumpets while a woman in blue covers her ears",
+    side: "left",
   },
   {
     id: "speed",
@@ -155,6 +158,7 @@ export const chapters: Chapter[] = [
     lines: ["Moving at the speed of AI", "shouldn’t mean making slop."],
     painting: `${IMG}/story/speed.webp`,
     alt: "Mercury racing through the sky above a harbour city beside a white horse",
+    side: "right",
   },
   {
     id: "taste",
@@ -165,6 +169,7 @@ export const chapters: Chapter[] = [
     ],
     painting: `${IMG}/story/taste.webp`,
     alt: "A woman in a blue gown holding a small painting up to the window light while painters wait",
+    side: "right",
   },
   {
     id: "studios",
@@ -172,6 +177,7 @@ export const chapters: Chapter[] = [
     lines: ["So we find studios that have it,", "and bring them in."],
     painting: `${IMG}/story/studios.webp`,
     alt: "A merchant in red walking along an arcade of open workshops",
+    side: "left",
   },
   {
     id: "warehouse",
@@ -182,6 +188,7 @@ export const chapters: Chapter[] = [
     ],
     painting: `${IMG}/story/warehouse.webp`,
     alt: "A keeper with a lantern unrolling an inventory scroll in a vaulted library",
+    side: "right",
   },
   {
     id: "ai",
@@ -192,6 +199,7 @@ export const chapters: Chapter[] = [
     ],
     painting: `${IMG}/story/ai.webp`,
     alt: "A winged muse handing a golden astrolabe to a young inventor",
+    side: "left",
   },
 ];
 

@@ -21,7 +21,9 @@ export function Loader() {
 
   useEffect(() => {
     // Reduced motion: straight through, no show.
-    const k = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+    const k = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : 1;
     const timers = [
       setTimeout(() => setPhase("split"), AT.split * k),
       setTimeout(() => setPhase("leave"), AT.leave * k),

@@ -3,7 +3,12 @@ import { roman } from "../lib/grid";
 import { Crosses, Mosaic } from "./Decor";
 import { DitherImage } from "./DitherImage";
 
-/** Why ShopOS, in six classical paintings: each comes up in blue dither and turns to colour as it rises. */
+/**
+ * Why ShopOS, after the Renaissance Edition: each chapter is a whole classical
+ * painting, with a thin white-framed box on it holding the numeral, the lines and
+ * the list of all six. The painting comes up as blue dither (the dither portrait)
+ * and turns to colour as it rises.
+ */
 export function Story() {
   const t = content.story;
   return (
@@ -22,19 +27,23 @@ export function Story() {
         <p className="sgy-text">{t.text}</p>
       </div>
       {chapters.map((c, i) => (
-        <article
-          key={c.id}
-          className="sg-box sgy-ch"
-          data-flip={i % 2 ? "" : undefined}
-        >
+        <article key={c.id} className="sg-box sgy-ch">
           <Crosses />
-          <div className="sgy-frame">
+          <div className="sgy-stage" data-side={c.side}>
             <DitherImage src={c.painting} alt={c.alt} />
-          </div>
-          <div className="sgy-plate">
-            <p className="sgy-num">{roman(i + 1)}</p>
-            <h3>{c.title}</h3>
-            <p className="sgy-lines">{c.lines.join(" ")}</p>
+            <div className="sgy-plate">
+              <p className="sgy-num">{roman(i + 1)}</p>
+              <h3>{c.title}</h3>
+              <p className="sgy-lines">{c.lines.join(" ")}</p>
+              <ol className="sgy-index" aria-label="The six chapters">
+                {chapters.map((o, j) => (
+                  <li key={o.id} aria-current={j === i ? "step" : undefined}>
+                    <span>{o.title}</span>
+                    <span>{roman(j + 1)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </article>
       ))}

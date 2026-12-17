@@ -24,13 +24,13 @@ float b2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float b4(vec2 a) { return b2(0.5 * a) * 0.25 + b2(a); }
 float b8(vec2 a) { return b4(0.5 * a) * 0.25 + b2(a); }
 void main() {
-  float cell = mix(7.0 * u_dpr, 1.0, smoothstep(0.0, 0.8, u_p));
+  float cell = mix(4.0 * u_dpr, 1.0, smoothstep(0.0, 0.8, u_p));
   vec2 grid = floor(gl_FragCoord.xy / cell);
   vec2 uv = (grid * cell + 0.5 * cell) / u_res;
   vec3 c = texture2D(u_img, uv).rgb;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   vec3 cobalt = vec3(0.125, 0.255, 0.831);
-  vec3 cream = vec3(0.957, 0.949, 0.957);
+  vec3 cream = vec3(0.97, 0.97, 1.0);
   vec3 duo = (l * 1.08 > b8(grid)) ? cream : cobalt;
   vec3 real = texture2D(u_img, gl_FragCoord.xy / u_res).rgb;
   gl_FragColor = vec4(mix(duo, real, smoothstep(0.4, 1.0, u_p)), 1.0);
