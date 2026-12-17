@@ -262,11 +262,11 @@
   overflow: hidden;
   padding: 0.2em 0;
 }
-.sgl-jelly {
+.sgl-mark {
   display: block;
   height: var(--s);
   width: auto;
-  margin: 0 0.035em;
+  margin: 0 0.06em;
   opacity: 0;
   transform: translateY(0.4em) scale(0.7);
   transition:
@@ -274,17 +274,17 @@
     transform 1.1s var(--settle);
   filter: drop-shadow(0 0.04em 0.06em rgba(23, 22, 26, 0.12));
 }
-.sgl-jelly:first-child {
+.sgl-mark:first-child {
   margin-left: 0.14em;
 }
-.sgl-jelly:last-child {
+.sgl-mark:last-child {
   margin-right: 0.14em;
 }
-.sgl-jelly[data-wide] {
+.sgl-mark[data-wide] {
   height: calc(var(--s) * 0.7);
 }
-.sgl[data-phase="split"] .sgl-jelly,
-.sgl[data-phase="leave"] .sgl-jelly {
+.sgl[data-phase="split"] .sgl-mark,
+.sgl[data-phase="leave"] .sgl-mark {
   opacity: 1;
   transform: none;
 }

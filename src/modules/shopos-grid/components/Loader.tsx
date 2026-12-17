@@ -3,7 +3,7 @@
 import { useLenis } from "lenis/react";
 import { useEffect, useState } from "react";
 
-import { content, jellies } from "../content";
+import { content, marks } from "../content";
 
 type Phase = "word" | "split" | "leave" | "done";
 
@@ -11,8 +11,8 @@ type Phase = "word" | "split" | "leave" | "done";
 const AT = { split: 800, leave: 3200, done: 3900 };
 
 /**
- * “shopos” is written, then “shop” and “os” move apart and the gummy logos of the
- * studios pop in between them, like the “me [candy] like” reference. Then the whole
+ * “shopos” is written, then “shop” and “os” move apart and the 3D marks of the
+ * studios rise in between them, after the “me [candy] like” reference. Then the whole
  * screen lifts away to the intro. Skipped for reduced motion; a click skips it too.
  */
 export function Loader() {
@@ -55,11 +55,11 @@ export function Loader() {
         </span>
         <span className="sgl-logos" aria-hidden>
           <span className="sgl-row">
-            {jellies.map((j, i) => (
+            {marks.map((j, i) => (
               // eslint-disable-next-line @next/next/no-img-element -- small cut-outs, sized by CSS
               <img
                 key={j.id}
-                className="sgl-jelly"
+                className="sgl-mark"
                 data-wide={j.wide ? "" : undefined}
                 src={j.src}
                 alt=""

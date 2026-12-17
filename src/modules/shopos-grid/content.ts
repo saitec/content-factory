@@ -1,6 +1,6 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
- * a jelly-logo loader, an intro on a ruled grid, the studios as a templates panel,
+ * a loader of 3D studio marks, an intro on a ruled grid, the studios as a templates panel,
  * the story as six paintings that turn from blue dither to colour, and the way in.
  */
 
@@ -110,24 +110,24 @@ export const filters = [
   { id: "models", label: "Models" },
 ];
 
-/** The gummy logos of the loader, in the order they pop in between “shop” and “os”. */
-export const jellies = [
-  { id: "shopos", name: "ShopOS", src: `${IMG}/jelly/shopos.webp` },
+/** The 3D studio marks of the loader, in the order they rise in between “shop” and “os”. */
+export const marks = [
+  { id: "shopos", name: "ShopOS", src: `${IMG}/marks/shopos.webp` },
   {
     id: "herdunherd",
     name: "Herd Unherd",
-    src: `${IMG}/jelly/herdunherd.webp`,
+    src: `${IMG}/marks/herdunherd.webp`,
   },
   {
     id: "content-factory",
     name: "Content Factory",
-    src: `${IMG}/jelly/content-factory.webp`,
+    src: `${IMG}/marks/content-factory.webp`,
     wide: true,
   },
-  { id: "crafeed", name: "Crafeed", src: `${IMG}/jelly/crafeed.webp` },
-  { id: "4lunches", name: "4Lunches", src: `${IMG}/jelly/4lunches.webp` },
-  { id: "ktlg", name: "KTLG", src: `${IMG}/jelly/ktlg.webp` },
-  { id: "sloosh", name: "Sloosh", src: `${IMG}/jelly/sloosh.webp`, wide: true },
+  { id: "crafeed", name: "Crafeed", src: `${IMG}/marks/crafeed.webp` },
+  { id: "4lunches", name: "4Lunches", src: `${IMG}/marks/4lunches.webp` },
+  { id: "ktlg", name: "KTLG", src: `${IMG}/marks/ktlg.webp` },
+  { id: "sloosh", name: "Sloosh", src: `${IMG}/marks/sloosh.webp`, wide: true },
 ];
 
 export interface Chapter {
