@@ -2,86 +2,158 @@
 
 import { useEffect, useRef } from "react";
 
-import { hueRotate } from "../lib/grid";
-
 /** Seconds into the film at which the flower, then its petals, are open enough to be found. */
 const SEEN = { flower: 1.2, petals: 4.6 };
 /** The film fades out this long before its end, so the loop reads as blooming again. */
 const FADE = 0.8;
+/** How many boxes track the flower, and how often one of them moves on. */
+const BOXES = 4;
+const EVERY = 1300;
 
-type Hud = {
-  specimen: string;
-  note: string[];
-  channelsLabel: string;
-  channels: string[];
-  open: string;
-};
+/** The open flower in the film's frame, as an ellipse in % of the frame: centre and radii. */
+const FLOWER = { x: 50, y: 46, rx: 42, ry: 46 };
+
+/** A word decoded in from noise, letter by letter, like a detector settling on a name. */
+function decode(el: HTMLElement, word: string) {
+  const noise = "abcdefghijklmnopqrstuvwxyz._";
+  let step = 0;
+  const id = setInterval(() => {
+    step++;
+    const shown = Math.floor((step / 8) * word.length);
+    el.textContent = [...word]
+      .map((c, i) =>
+        i < shown || c === "."
+          ? c
+          : noise[Math.floor(Math.random() * noise.length)],
+      )
+      .join("");
+    if (step >= 8) {
+      clearInterval(id);
+      el.textContent = word;
+    }
+  }, 40);
+  return id;
+}
 
 /**
- * A flower blooming out of the black, its colour turning all the while, under a technical
- * readout. Two layers sit on the film. The marks tied to the flower (a tracked box with a
- * label and a confidence, boxes on two petals, wires, the frame count, a swatch naming its
- * colour) are placed on the film's own stage, so they stay on the flower at any screen shape.
- * The readout around it (cross-hairs, a ruler, a timecode, how far the bloom is open, the six
- * studios as signal bars, a trace) is pinned to the hero's edges.
+ * Part of a flower blooming out of the black, behind the hero's statement, with boxes tracking
+ * it. Each box carries a name (from labels) and, one after another, moves to another part of
+ * the flower and decodes a new name, so the reading keeps changing. A box only goes where it is
+ * fully in view, on the flower, and clear of the statement, the top bar and the other boxes.
  *
- * The film starts as the loader lifts, so the bloom is seen from the bud; the marks come on as
- * the flower opens (data-seen 0 → 1 → 2) and go as the film fades to bloom again; and the
- * swatch reads the colour off the film itself. A film shot on a light ground is turned inside
- * out in CSS (and here, for the swatch) so that it glows on black.
+ * The film starts as the loader lifts, so the bloom is seen from the bud; the boxes come on as
+ * the flower opens (data-seen 0 → 1 → 2) and go as the film fades to bloom again.
  */
 export function Bloom({
   video,
-  ground,
   ratio,
-  hud,
+  labels,
 }: {
   video: string;
-  ground: "light" | "dark";
   ratio: number;
-  hud: Hud;
+  labels: readonly string[];
 }) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = root.current;
     const film = el?.querySelector<HTMLVideoElement>(".sgb-film");
-    if (!el || !film) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // No motion: the open flower, with every mark on it.
+    const stage = el?.querySelector<HTMLElement>(".sgb-stage");
+    const hero = el?.closest<HTMLElement>(".sgb");
+    if (!el || !film || !stage || !hero) return;
+    const boxes = [...el.querySelectorAll<HTMLElement>(".sgb-box")];
+    const page = el.closest<HTMLElement>(".sg");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const said = boxes.map((_, i) => i);
+    const goal: (number[] | null)[] = boxes.map(() => null);
+    const decoding: ReturnType<typeof setInterval>[] = [];
+
+    /**
+     * A new place for box k, in % of the film's frame: somewhere on the flower, fully in view,
+     * clear of the statement, the top bar and the other boxes. Null if none turns up.
+     */
+    const place = (k: number) => {
+      const f = stage.getBoundingClientRect();
+      const h = hero.getBoundingClientRect();
+      const m = 24;
+      const avoid = [".sgb-title", ".sgb-top"]
+        .map((q) => hero.querySelector(q)?.getBoundingClientRect())
+        .filter((r): r is DOMRect => !!r)
+        .map((r) => [r.left, r.top, r.right, r.bottom]);
+      // Where the other boxes are going, not where they are mid-glide.
+      goal.forEach((g, j) => {
+        if (j === k || !g) return;
+        const x = f.left + (f.width * g[0]) / 100;
+        const y = f.top + (f.height * g[1]) / 100;
+        avoid.push([
+          x,
+          y,
+          x + (f.width * g[2]) / 100,
+          y + (f.height * g[3]) / 100,
+        ]);
+      });
+      const side = Math.min(h.width, h.height);
+      for (let tries = 0; tries < 40; tries++) {
+        const w = side * (0.12 + Math.random() * 0.16);
+        const ht = w * (0.55 + Math.random() * 0.6);
+        const x = h.left + m + Math.random() * (h.width - w - 2 * m);
+        const y = h.top + m + 36 + Math.random() * (h.height - ht - 2 * m - 36);
+        // Its middle has to be on the flower, not on the black around it.
+        const cx =
+          (((x + w / 2 - f.left) / f.width) * 100 - FLOWER.x) / FLOWER.rx;
+        const cy =
+          (((y + ht / 2 - f.top) / f.height) * 100 - FLOWER.y) / FLOWER.ry;
+        if (cx * cx + cy * cy > 1) continue;
+        const hit = avoid.some(
+          ([l, t, r, b]) =>
+            x < r + m && x + w > l - m && y < b + m && y + ht > t - m,
+        );
+        if (hit) continue;
+        return [
+          ((x - f.left) / f.width) * 100,
+          ((y - f.top) / f.height) * 100,
+          (w / f.width) * 100,
+          (ht / f.height) * 100,
+        ];
+      }
+      return null;
+    };
+
+    /** Send box k to a new place on the flower with a new name. */
+    const move = (k: number) => {
+      const box = boxes[k];
+      const spot = place(k);
+      // Nowhere clear to go: the box waits out of sight.
+      box.toggleAttribute("data-idle", !spot);
+      goal[k] = spot;
+      if (!spot) return;
+      const [l, t, w, h] = spot;
+      Object.assign(box.style, {
+        left: `${l}%`,
+        top: `${t}%`,
+        width: `${w}%`,
+        height: `${h}%`,
+      });
+      let next = Math.floor(Math.random() * labels.length);
+      while (said.includes(next)) next = (next + 1) % labels.length;
+      said[k] = next;
+      const name = box.querySelector<HTMLElement>("b");
+      if (!name) return;
+      if (still) name.textContent = labels[next];
+      else decoding[k] = decode(name, labels[next]);
+    };
+    boxes.forEach((_, k) => move(k));
+
+    if (still) {
+      // No motion: the open flower, with every box on it.
       film.currentTime = 8.5;
       el.dataset.seen = "2";
       return;
     }
-    const q = (k: string) => el.querySelector<HTMLElement>(`[data-v="${k}"]`);
-    const hex = q("hex");
-    const swatch = q("swatch");
-    const conf = q("conf");
-    const xy = q("xy");
-    const frame = q("frame");
-    const time = q("time");
-    const pct = q("pct");
-    const page = el.closest<HTMLElement>(".sg");
-    const probe = document.createElement("canvas");
-    probe.width = probe.height = 1;
-    const ctx = probe.getContext("2d", { willReadFrequently: true });
-    let n = 0;
+
     let started = false;
-
-    /** The flower's colour as it shows on the page, read off a petal beside its heart. */
-    const colour = () => {
-      if (!ctx || film.readyState < 2) return null;
-      const { videoWidth: w, videoHeight: h } = film;
-      ctx.drawImage(film, w * 0.31, h * 0.44, w * 0.08, h * 0.1, 0, 0, 1, 1);
-      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-      // The same turn the CSS gives a light-ground film: invert, then the hue back round.
-      return ground === "light"
-        ? hueRotate([255 - r, 255 - g, 255 - b], 180)
-        : hueRotate([r, g, b], 0);
-    };
-
-    /** Start the film with the page, and keep the marks and the fade in step with it. */
-    const sync = () => {
+    let n = 0;
+    const tick = setInterval(() => {
       if (!started && page?.hasAttribute("data-loaded")) {
         started = true;
         void film.play().catch(() => {});
@@ -91,33 +163,20 @@ export function Bloom({
       el.toggleAttribute("data-out", out);
       el.dataset.seen =
         out || t < SEEN.flower ? "0" : t < SEEN.petals ? "1" : "2";
-    };
-
-    const id = setInterval(() => {
-      n++;
-      sync();
-      if (n % 2) return;
-      const c = colour();
-      if (c && hex) hex.textContent = c;
-      if (c && swatch) swatch.style.background = c;
-      if (conf) conf.textContent = (0.96 + Math.random() * 0.03).toFixed(2);
-      const t = film.currentTime;
-      const two = (v: number) => String(Math.floor(v)).padStart(2, "0");
-      if (frame)
-        frame.textContent = String(Math.round(t * 24)).padStart(4, "0");
-      if (time) time.textContent = `00:${two(t)}:${two((t % 1) * 24)}`;
-      if (pct && film.duration > 0) {
-        const open = Math.min(1, t / (film.duration * 0.85));
-        pct.textContent = String(Math.round(open * 100)).padStart(3, "0");
-      }
-      if (xy) {
-        const x = 647 + Math.sin(n / 22) * 6;
-        const y = 468 + Math.cos(n / 17) * 5;
-        xy.textContent = `${x.toFixed(2)}, ${y.toFixed(2)}`;
-      }
     }, 160);
-    return () => clearInterval(id);
-  }, [ground]);
+    const turn = setInterval(() => {
+      if (el.dataset.seen === "0") return;
+      // The first box (the one shown alone while the flower opens) moves less often.
+      n++;
+      move(el.dataset.seen === "1" ? 0 : 1 + (n % (BOXES - 1)));
+      if (n % 4 === 0) move(0);
+    }, EVERY);
+    return () => {
+      clearInterval(tick);
+      clearInterval(turn);
+      decoding.forEach(clearInterval);
+    };
+  }, [labels]);
 
   return (
     <div className="sgb-bloom" ref={root} data-seen="0" aria-hidden>
@@ -127,81 +186,22 @@ export function Bloom({
       >
         <video
           className="sgb-film"
-          data-ground={ground}
           src={video}
           preload="auto"
           muted
           loop
           playsInline
         />
-        <div className="sgb-cv">
-          <svg
-            className="sgb-wires"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
+        {Array.from({ length: BOXES }, (_, k) => (
+          <div
+            key={k}
+            className="sgb-box"
+            data-first={k === 0 ? "" : undefined}
+            data-idle=""
           >
-            <path d="M50 86 L50 97" />
-          </svg>
-          <div className="sgb-box" data-main>
-            <b>
-              flower.bloom <span data-v="conf">0.98</span>
-            </b>
+            <b>{labels[k]}</b>
           </div>
-          <div className="sgb-box" data-petal>
-            <b>petal_03</b>
-          </div>
-          <div className="sgb-box" data-low>
-            <b>petal_07</b>
-          </div>
-          <i className="sgb-node" style={{ left: "50%", top: "97%" }} />
-          <p className="sgb-tag" style={{ left: "60%", top: "4.5%" }}>
-            <span className="sgb-swatch" data-v="swatch" />
-            <span data-v="hex">#000000</span>
-          </p>
-          <p className="sgb-tag" style={{ left: "50%", top: "97%" }}>
-            frame <span data-v="frame">0000</span>
-          </p>
-        </div>
-      </div>
-
-      <div className="sgb-hud">
-        <i className="sgb-line" data-h />
-        <i className="sgb-line" data-v />
-        <p className="sgb-note">
-          <b>{hud.specimen}</b>
-          {hud.note.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </p>
-        <svg className="sgb-chart" viewBox="0 0 160 48">
-          <path d="M0 47.5 H160 M0.5 0 V48" />
-          <polyline points="0,40 12,36 22,38 34,28 44,31 56,18 66,24 78,12 90,20 102,9 114,15 126,6 138,13 150,4 160,8" />
-        </svg>
-        <p className="sgb-read" data-at="top">
-          <b data-v="time">00:00:00</b>
-          <span>{hud.specimen} · rec</span>
-          <span data-v="xy">647.74, 468.89</span>
-        </p>
-        <div className="sgb-list">
-          <b>{hud.channelsLabel}</b>
-          {hud.channels.map((c, i) => (
-            <p key={c}>
-              <span>{c}</span>
-              <i style={{ animationDelay: `${-i * 1.3}s` }} />
-            </p>
-          ))}
-        </div>
-        <p className="sgb-read" data-at="foot">
-          <b>
-            <span data-v="pct">000</span>%
-          </b>
-          <span>{hud.open}</span>
-        </p>
-        <div className="sgb-ruler">
-          {["000", "120", "240", "360", "480", "600"].map((n) => (
-            <span key={n}>{n}</span>
-          ))}
-        </div>
+        ))}
       </div>
     </div>
   );

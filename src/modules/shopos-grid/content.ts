@@ -1,6 +1,6 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
- * a loader of studio marks (3D, or flat with ?loader=2d), an intro on a ruled grid, the studios as a templates panel,
+ * a loader of studio logos (flat, or 3D with ?loader=3d), an intro on a ruled grid, the studios as a templates panel,
  * the story as six paintings that turn from blue dither to colour, and the way in.
  */
 
@@ -112,7 +112,7 @@ export const filters = [
 
 /**
  * The studio marks of the loader, in the order they rise in between “shop” and “os”. Each has
- * two looks: src is the glossy 3D mark, flat the plain 2D logo (shown with ?loader=2d).
+ * two looks: flat is the plain 2D logo (the default), src the glossy 3D mark (?loader=3d).
  * 4Lunches has no drawn logo, so its flat mark is the figure itself, set in type.
  */
 export const marks: {
@@ -243,50 +243,45 @@ export const chapters: Chapter[] = [
 
 export const content = {
   meta: { title: "ShopOS · Studios with taste" },
-  /**
-   * The bar at the foot of the screen: the ShopOS logo, then three links. Each link lights up
-   * while its section is in view.
-   */
-  nav: {
-    home: { label: "ShopOS", href: "#top" },
-    links: [
-      { id: "reasons", label: "4 reasons", href: "#reasons" },
-      { id: "studios", label: "Studios", href: "#studios" },
-      { id: "contact", label: "Let’s talk", href: "#contact" },
-    ],
-  },
   loader: { word: ["shop", "os"], skip: "Skip" },
   hero: {
-    title: ["Studios with taste,", "and the best of AI."],
-    /** Two lines, no more. */
-    text: [
-      "Brand, film, content, ads, pictures and voice,",
-      "made for you by six studios working as one.",
+    /** The bar at the top of the first screen: the ShopOS logo and one button. */
+    top: {
+      home: { label: "ShopOS", href: "#top" },
+      cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
+    },
+    /** The one statement of what ShopOS is. On a wide screen, one line per entry. */
+    title: [
+      "ShopOS rolls up agencies with taste",
+      "and accelerates them",
+      "with the best of AI.",
     ],
     /**
-     * The blooming flower at the far end of the black hero: a Seedance film of an iridescent
-     * glass flower, shot on black (the 480p draft for now). ground says what the film was shot
-     * on: a dark ground is shown as it is; a light one would be turned inside out to glow.
+     * The blooming flower behind the statement: a Seedance film of an iridescent glass flower,
+     * shot on black (the 480p draft for now). Only part of it is in view.
      */
     bloom: {
       video: "/videos/shopos-grid/bloom-iris-draft.mp4",
-      ground: "dark" as "light" | "dark",
       /** The film's shape, width over height. */
       ratio: 16 / 9,
     },
-    /** The small print of the readout laid over the flower. */
-    hud: {
-      specimen: "Specimen 01",
-      note: [
-        "Subject: flower, blooming",
-        "Tracked frame by frame",
-        "Colour read off the film",
-      ],
-      channelsLabel: "Studios / 06",
-      channels: ["Brand", "Film", "Content", "Ads", "Pictures", "Voice"],
-      open: "Open",
-    },
-    cta: { label: "See the studios", href: "#studios" },
+    /** The names the tracking boxes on the flower keep turning through. */
+    labels: [
+      "flower.bloom",
+      "studio.taste",
+      "agency.acquired",
+      "growth.accelerated",
+      "brand.world",
+      "film.cut",
+      "content.daily",
+      "ads.tested",
+      "voice.cast",
+      "pictures.shot",
+      "ai.frontier",
+      "taste.human",
+      "craft.kept",
+      "store.lifted",
+    ],
   },
   intro: {
     label: "What we do",

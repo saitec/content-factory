@@ -1,13 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  filterStudios,
-  hueRotate,
-  mosaic,
-  resolveProgress,
-  roman,
-} from "./grid.ts";
+import { filterStudios, mosaic, resolveProgress, roman } from "./grid.ts";
 
 const list = [
   {
@@ -104,13 +98,4 @@ test("a mosaic is the same for the same seed, sized cols × rows, with only pale
 test("mosaic density: 0 is empty, 1 is full", () => {
   assert.ok(mosaic(3, 5, 5, ["#000"], 0).every((c) => c === null));
   assert.ok(mosaic(3, 5, 5, ["#000"], 1).every((c) => c !== null));
-});
-
-test("hueRotate leaves a colour alone at 0 and at a full turn", () => {
-  assert.equal(hueRotate([242, 128, 31], 0), "#F2801F");
-  assert.equal(hueRotate([242, 128, 31], 360), "#F2801F");
-});
-
-test("hueRotate turns red to teal at half a turn, as the CSS filter does", () => {
-  assert.equal(hueRotate([255, 0, 0], 180), "#006D6D");
 });

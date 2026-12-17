@@ -79,35 +79,3 @@ export function mosaic(
     return keep ? colour : null;
   });
 }
-
-/**
- * What the CSS `hue-rotate(deg)` filter makes of a colour, as an upper-case hex. The bloom's
- * colour readout uses it to name the colour the flower has turned to.
- */
-export function hueRotate(
-  [r, g, b]: readonly [number, number, number],
-  deg: number,
-): string {
-  const a = (deg * Math.PI) / 180;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  const out = [
-    r * (0.213 + c * 0.787 - s * 0.213) +
-      g * (0.715 - c * 0.715 - s * 0.715) +
-      b * (0.072 - c * 0.072 + s * 0.928),
-    r * (0.213 - c * 0.213 + s * 0.143) +
-      g * (0.715 + c * 0.285 + s * 0.14) +
-      b * (0.072 - c * 0.072 - s * 0.283),
-    r * (0.213 - c * 0.213 - s * 0.787) +
-      g * (0.715 - c * 0.715 + s * 0.715) +
-      b * (0.072 + c * 0.928 + s * 0.072),
-  ];
-  return `#${out
-    .map((v) =>
-      Math.round(Math.min(255, Math.max(0, v)))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")
-    .toUpperCase()}`;
-}
