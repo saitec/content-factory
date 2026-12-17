@@ -80,9 +80,11 @@ export function Bloom({
       const f = stage.getBoundingClientRect();
       const h = hero.getBoundingClientRect();
       const m = 24;
-      const avoid = [".sgb-title", ".sgb-top"]
-        .map((q) => hero.querySelector(q)?.getBoundingClientRect())
-        .filter((r): r is DOMRect => !!r)
+      // The statement's lines (as wide as their words), the top bar and the scroll cue.
+      const avoid = [
+        ...hero.querySelectorAll(".sgb-title span, .sgb-top, .sgb-scroll"),
+      ]
+        .map((n) => n.getBoundingClientRect())
         .map((r) => [r.left, r.top, r.right, r.bottom]);
       // Where the other boxes are up.
       goal.forEach((g, j) => {

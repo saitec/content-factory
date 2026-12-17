@@ -1,6 +1,6 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
- * a loader of studio logos (flat, or 3D with ?loader=3d), an intro on a ruled grid, the studios as a templates panel,
+ * a loader of studio logos (flat, or 3D with ?loader=3d), an intro on a ruled grid, the studios as a stack of cards,
  * the story as six paintings that turn from blue dither to colour, and the way in.
  */
 
@@ -250,11 +250,13 @@ export const content = {
       home: { label: "ShopOS", href: "#top" },
       cta: { label: "Let’s talk", href: "mailto:hi@shopos.ai" },
     },
-    /** The one statement of what ShopOS is. On a wide screen, one line per entry. */
+    /** The one statement of what ShopOS is, one line per entry; *starred* words are set in italic. */
     title: [
-      "ShopOS rolls up agencies with taste",
-      "and accelerates them with the best of AI.",
+      "ShopOS rolls up agencies with *taste*",
+      "and accelerates them with *the best of AI.*",
     ],
+    /** Under the statement, at the foot of the screen. */
+    scroll: "Scroll to see more",
     /**
      * The blooming flower behind the statement: a Seedance film of an iridescent glass flower,
      * shot on black (the 480p draft for now). Only part of it is in view.
@@ -310,19 +312,11 @@ export const content = {
     ],
   },
   studios: {
-    title: "Studios",
-    search: "Search studios",
-    empty: "No studio matches that. Try another word.",
-    help: {
-      title: "Not sure where to start?",
-      text: "Tell us what you’re making and we’ll pick the studio.",
-      label: "Talk to us",
-      href: "mailto:hi@shopos.ai",
-    },
-    open: "Open",
+    label: "The studios",
+    title: "Studios we’ve brought in",
+    text: "One at a time. Scroll to meet each of them.",
     visit: "Visit the studio",
     soon: "Coming soon",
-    close: "Close",
   },
   story: {
     label: "The story",

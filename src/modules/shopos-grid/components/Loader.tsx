@@ -1,20 +1,25 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { content, marks } from "../content";
 
 type Phase = "word" | "split" | "leave" | "done";
 
 /**
- * When each phase starts, in ms from load. The logos pop in 45 ms apart once “shop” and “os”
- * part and are settled by about 1.6 s; the lineup holds for a beat, then the white drops away
- * in columns (0.8 s each, 50 ms apart, after Herd Unherd's page transition) onto the hero.
+ * When each phase starts, in ms from load. Once “shop” and “os” part, the logos pop in one by
+ * one, 120 ms apart, and are settled by about 2.1 s; the lineup holds for a beat, then the
+ * sheet goes (LIFT), and the loader unmounts once it has.
  */
-const AT = { split: 450, leave: 2250, done: 3600 };
-/** Columns of the white sheet (four show on phones). */
-const COLUMNS = 10;
+const AT = { split: 450, leave: 2700 };
+/**
+ * The sheet goes in columns (ten, four on phones), word and logos and all, the way Herd Unherd's
+ * pages change: each column rolls up to the top edge, left to right, one after another.
+ */
+const LIFT = { ms: 950, stagger: 70 };
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 /** ?loader=3d shows the glossy 3D marks in place of the flat logos. Read after hydration. */
 const noop = () => () => {};
@@ -23,10 +28,9 @@ const wants3d = () =>
 
 /**
  * “shopos” is written, then “shop” and “os” move apart and the studios' logos pop in
- * between them, after the “me [candy] like” reference. After a beat the word goes and the
- * white sheet drops away to the bottom in ten columns, one after another from left to right,
- * as Herd Unherd's pages change (the root gets data-loaded, which the hero keys its entrance
- * on). Skipped for reduced motion; a click skips it. The
+ * between them one by one, after the “me [candy] like” reference. After a beat the whole sheet,
+ * word included, rolls up to the top in columns (the root gets data-loaded, which the hero
+ * keys its entrance on). Skipped for reduced motion; a click skips it. The
  * logos are flat; with ?loader=3d they are the glossy 3D marks.
  */
 export function Loader() {
@@ -42,7 +46,8 @@ export function Loader() {
     const timers = [
       setTimeout(() => setPhase("split"), AT.split * k),
       setTimeout(() => setPhase("leave"), AT.leave * k),
-      setTimeout(() => setPhase("done"), AT.done * k),
+      // The lift ends the loader itself; with no motion there is no lift.
+      ...(k ? [] : [setTimeout(() => setPhase("done"), 0)]),
     ];
     return () => timers.forEach(clearTimeout);
   }, []);
@@ -61,27 +66,47 @@ export function Loader() {
     if (root) root.dataset.loaded = "";
   }, [phase]);
 
-  const skip = () => {
-    setPhase("leave");
-    setTimeout(() => setPhase("done"), AT.done - AT.leave);
-  };
+  // The columns roll up: the sheet is clipped to a staircase whose steps rise one after another,
+  // played as one Web Animation of sampled frames, so it keeps time whatever the frame rate.
+  const sheet = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = sheet.current;
+    if (phase !== "leave" || !el) return;
+    const cols = window.matchMedia("(max-width: 820px)").matches ? 4 : 10;
+    const total = LIFT.ms + (cols - 1) * LIFT.stagger;
+    const steps = 48;
+    const frames = Array.from({ length: steps + 1 }, (_, k) => {
+      const now = (k / steps) * total;
+      const pts = ["0% 0%", "100% 0%"];
+      for (let i = cols - 1; i >= 0; i--) {
+        const t = Math.min(1, Math.max(0, (now - i * LIFT.stagger) / LIFT.ms));
+        const h = (100 * (1 - easeInOut(t))).toFixed(2);
+        pts.push(
+          `${((i + 1) * 100) / cols}% ${h}%`,
+          `${(i * 100) / cols}% ${h}%`,
+        );
+      }
+      return { clipPath: `polygon(${pts.join(",")})` };
+    });
+    const run = el.animate(frames, { duration: total, fill: "forwards" });
+    run.finished.then(() => setPhase("done")).catch(() => {});
+    return () => run.cancel();
+  }, [phase]);
+
+  const skip = () => setPhase((p) => (p === "leave" ? p : "leave"));
 
   if (phase === "done") return null;
   const [shop, os] = content.loader.word;
 
   return (
     <div
+      ref={sheet}
       className="sgl"
       data-phase={phase}
       data-marks={flat ? "flat" : "3d"}
       onClick={skip}
       role="presentation"
     >
-      <span className="sgl-cols" aria-hidden>
-        {Array.from({ length: COLUMNS }, (_, i) => (
-          <i key={i} style={{ transitionDelay: `${i * 50}ms` }} />
-        ))}
-      </span>
       <p className="sgl-word" aria-label="ShopOS">
         <span className="sgl-part" aria-hidden>
           {shop}
@@ -89,7 +114,7 @@ export function Loader() {
         <span className="sgl-logos" aria-hidden>
           <span className="sgl-row">
             {marks.map((j, i) => {
-              const style = { transitionDelay: `${60 + i * 45}ms` };
+              const style = { transitionDelay: `${80 + i * 120}ms` };
               const wide = j.wide ? "" : undefined;
               if (flat && typeof j.flat !== "string")
                 return (

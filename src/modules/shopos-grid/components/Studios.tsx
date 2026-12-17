@@ -1,205 +1,171 @@
 "use client";
 
 import Image from "next/image";
-import {
-  type CSSProperties,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 
-import { content, filters, studios, type Studio } from "../content";
-import { filterStudios } from "../lib/grid";
-import { Crosses } from "./Decor";
+import { content, studios } from "../content";
+import { Crosses, Mosaic } from "./Decor";
+
+/** How far a covered card shrinks, and how hard the cards lean and squash with scroll speed. */
+const COVER = 0.06;
+const LEAN = { per: 0.045, max: 3.5 };
+const SQUASH = { per: 0.0016, max: 0.07 };
 
 /**
- * The studios as a templates panel: a sidebar with a count, a search and the
- * categories, and a grid of grey cells, each a poster on a grainy gradient. Hover
- * blurs the art and shows “Open”; a click opens a sheet with the whole story.
+ * The studios as a stack of rich cards on the page's ruled grid: each card has the studio's
+ * picture on one side and the studio on the other. Every scroll brings the next card up over the
+ * last; each pops in as it arrives, the one it covers settles back, and while the page moves
+ * they lean and squash with its speed, then spring straight when it stops.
  */
 export function Studios() {
   const t = content.studios;
-  const [category, setCategory] = useState("all");
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<Studio | null>(null);
-  const shown = useMemo(
-    () => filterStudios(studios, category, query),
-    [category, query],
-  );
+  const stack = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const list = stack.current;
+    if (!list) return;
+    const cards = [...list.querySelectorAll<HTMLElement>(".sgs-card")];
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Each card pops in once, as its top comes up into the screen.
+    const pop = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.setAttribute("data-in", "");
+          pop.unobserve(e.target);
+        }),
+      { rootMargin: "0px 0px -18% 0px" },
+    );
+    cards.forEach((c) => pop.observe(c));
+    if (still) return () => pop.disconnect();
+
+    // Only run the frame loop while the stack is on screen.
+    let raf = 0;
+    let last = window.scrollY;
+    let speed = 0;
+    const frame = () => {
+      const y = window.scrollY;
+      speed += (y - last - speed) * 0.18;
+      last = y;
+      const lean = Math.max(-LEAN.max, Math.min(LEAN.max, speed * LEAN.per));
+      const squash = Math.min(SQUASH.max, Math.abs(speed) * SQUASH.per);
+      const rects = cards.map((c) => c.getBoundingClientRect());
+      cards.forEach((c, i) => {
+        // How far the next card has come up over this one, 0 to 1.
+        const next = rects[i + 1];
+        const covered = next
+          ? Math.max(
+              0,
+              Math.min(1, (rects[i].bottom - next.top) / rects[i].height),
+            )
+          : 0;
+        c.style.setProperty("--covered", covered.toFixed(3));
+        c.style.transform = `scale(${1 - covered * COVER}) skewY(${lean.toFixed(2)}deg) scaleY(${(1 - squash).toFixed(3)})`;
+      });
+      raf = requestAnimationFrame(frame);
+    };
+    const seen = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) {
+        last = window.scrollY;
+        raf = requestAnimationFrame(frame);
+      }
+    });
+    seen.observe(list);
+    return () => {
+      pop.disconnect();
+      seen.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   return (
     <section className="sgs" id="studios">
-      <div className="sg-box sgs-panel">
+      <header className="sg-box sgs-head">
         <Crosses />
-        <aside className="sgs-side">
-          <h2 className="sgs-title">
-            {t.title}
-            <sup>{studios.length}</sup>
-          </h2>
-          <label className="sgs-search">
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="M10.5 10.5 14 14" />
-            </svg>
-            <input
-              type="search"
-              placeholder={t.search}
-              aria-label={t.search}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <ul className="sgs-filters">
-            {filters.map((f) => (
-              <li key={f.id}>
-                <button
-                  type="button"
-                  aria-pressed={category === f.id}
-                  onClick={() => setCategory(f.id)}
-                >
-                  {f.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="sgs-help">
-            <p className="sgs-help-title">{t.help.title}</p>
-            <p>{t.help.text}</p>
-            <a className="sg-btn sg-btn-line" href={t.help.href}>
-              {t.help.label}
-            </a>
-          </div>
-        </aside>
-
-        <div className="sgs-grid">
-          {shown.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="sgs-cell"
-              onClick={() => setOpen(s)}
-              aria-label={`${t.open} ${s.name}`}
-            >
-              <span className="sgs-cat">
-                {filters.find((f) => f.id === s.category)?.label}
-              </span>
-              <span
-                className="sgs-art sg-grain"
+        <p className="sg-eyebrow">{t.label}</p>
+        <h2 className="sgs-title">
+          {t.title}
+          <sup>{studios.length}</sup>
+        </h2>
+        <p className="sgs-text">{t.text}</p>
+      </header>
+      <ol className="sgs-stack" ref={stack}>
+        {studios.map((s, i) => (
+          <li
+            key={s.id}
+            className="sgs-card"
+            style={{ "--i": i } as CSSProperties}
+          >
+            <article className="sgs-card-in">
+              <Crosses />
+              <div
+                className="sgs-pic sg-grain"
                 style={
                   { "--g1": s.glow[0], "--g2": s.glow[1] } as CSSProperties
                 }
               >
-                <span className="sgs-card">
-                  <Image
-                    src={s.poster}
-                    alt=""
-                    width={1600}
-                    height={1000}
-                    sizes="(max-width: 800px) 80vw, 30vw"
-                  />
+                <span className="sgs-poster">
+                  {s.video ? (
+                    <video
+                      poster={s.poster}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                    >
+                      <source src={s.video.webm} type="video/webm" />
+                      <source src={s.video.mp4} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <Image
+                      src={s.poster}
+                      alt={s.name}
+                      width={1600}
+                      height={1000}
+                      sizes="(max-width: 820px) 90vw, 50vw"
+                    />
+                  )}
                 </span>
-                <span className="sgs-open">{t.open}</span>
-              </span>
-              <span className="sgs-name">
-                <b>{s.name}</b>
-                <span>{s.meta}</span>
-              </span>
-            </button>
-          ))}
-          {shown.length === 0 && <p className="sgs-empty">{t.empty}</p>}
-        </div>
-      </div>
-      <Sheet studio={open} onClose={() => setOpen(null)} />
+              </div>
+              <div className="sgs-about">
+                <p className="sgs-meta">
+                  <span>
+                    {String(i + 1).padStart(2, "0")} /{" "}
+                    {String(studios.length).padStart(2, "0")}
+                  </span>
+                  <span>{s.meta}</span>
+                </p>
+                <h3 className="sgs-name">{s.name}</h3>
+                <p className="sgs-line">{s.line}</p>
+                <p className="sgs-detail">{s.detail}</p>
+                <Mosaic
+                  className="sgs-mosaic"
+                  seed={i * 7 + 3}
+                  cols={14}
+                  rows={3}
+                  cell={10}
+                  density={0.4}
+                />
+                {s.link ? (
+                  <a
+                    className="sg-btn sg-btn-line sgs-visit"
+                    href={s.link}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t.visit}
+                  </a>
+                ) : (
+                  <span className="sgs-soon">{t.soon}</span>
+                )}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
     </section>
-  );
-}
-
-/** The detail sheet: the poster (or its clip), the studio in a few lines, and the way there. */
-function Sheet({
-  studio,
-  onClose,
-}: {
-  studio: Studio | null;
-  onClose: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const t = content.studios;
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (studio && !d.open) d.showModal();
-    if (!studio && d.open) d.close();
-  }, [studio]);
-
-  return (
-    <dialog
-      ref={ref}
-      className="sgs-sheet"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      data-lenis-prevent
-    >
-      {studio && (
-        <div className="sgs-sheet-in">
-          <div
-            className="sgs-sheet-art sg-grain"
-            style={
-              {
-                "--g1": studio.glow[0],
-                "--g2": studio.glow[1],
-              } as CSSProperties
-            }
-          >
-            {studio.video ? (
-              <video autoPlay muted loop playsInline poster={studio.poster}>
-                <source src={studio.video.webm} type="video/webm" />
-                <source src={studio.video.mp4} type="video/mp4" />
-              </video>
-            ) : (
-              <Image
-                src={studio.poster}
-                alt={studio.name}
-                width={1600}
-                height={1000}
-                sizes="(max-width: 800px) 90vw, 50vw"
-              />
-            )}
-          </div>
-          <div className="sgs-sheet-text">
-            <p className="sg-eyebrow">{studio.meta}</p>
-            <h3>{studio.name}</h3>
-            <p className="sgs-sheet-line">{studio.line}</p>
-            <p>{studio.detail}</p>
-            <div className="sgs-sheet-actions">
-              {studio.link ? (
-                <a
-                  className="sg-btn sg-btn-blue"
-                  href={studio.link}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t.visit}
-                </a>
-              ) : (
-                <span className="sg-btn sg-btn-line" aria-disabled>
-                  {t.soon}
-                </span>
-              )}
-              <button
-                type="button"
-                className="sg-btn sg-btn-line"
-                onClick={onClose}
-              >
-                {t.close}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </dialog>
   );
 }
