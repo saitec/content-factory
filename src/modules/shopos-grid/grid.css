@@ -1190,44 +1190,20 @@
   height: calc(var(--G) * 3);
 }
 .sgf-pic {
-  width: min(calc(var(--G) * 1.75), 58%);
+  display: block;
+  width: min(calc(var(--G) * 2.1), 64%);
   height: auto;
   margin-bottom: 26px;
-  overflow: visible;
-  fill: none;
-  stroke-width: 0.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  /* Fades up a little as the foot comes into view. */
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.9s ease 0.15s,
+    transform 1.1s var(--settle) 0.15s;
 }
-.sgf-grey {
-  stroke: #bdb9b1;
-}
-.sgf-gold {
-  stroke: #cfa65a;
-}
-.sgf-blue {
-  stroke: #86a8e6;
-}
-.sgf-green {
-  stroke: #5aa474;
-}
-.sgf-yellow {
-  stroke: #dcae2f;
-}
-/* It draws itself in when it comes into view, the walls first. */
-.sgf-pic :is(path, circle) {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 1.8s var(--settle) 0.5s;
-}
-.sgf-pic .sgf-gold :is(path, circle) {
-  transition-delay: 0.1s;
-}
-.sgf-pic :is(.sgf-green, .sgf-yellow) :is(path, circle) {
-  transition-delay: 1s;
-}
-.sgf-in[data-in] .sgf-pic :is(path, circle) {
-  stroke-dashoffset: 0;
+.sgf-in[data-in] .sgf-pic {
+  opacity: 1;
+  transform: none;
 }
 .sgf-line {
   margin-bottom: 20px;

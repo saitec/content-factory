@@ -189,13 +189,14 @@ export const content = {
     sub: "ShopOS acquires creative agencies and accelerates them with context and the best of AI.",
     /**
      * The blooming flower beside the statement: a Seedance film of a clear iridescent glass
-     * flower on black, its stem growing up from the foot of the frame before the bud opens (the
-     * 480p draft for now). Only part of it is in view.
+     * flower on black, its stem growing up from the foot of the frame before the bud opens. It is
+     * the 480p draft upscaled to twice the size (Topaz), with its black brought back to true
+     * black so no frame shows on the page.
      */
     bloom: {
-      video: "/videos/shopos-grid/bloom-glass-draft.mp4",
+      video: "/videos/shopos-grid/bloom-glass-2x.mp4",
       /** The open flower, 7–10 s of the bloom played forward then back, so it loops seamlessly. */
-      hold: "/videos/shopos-grid/bloom-glass-open.mp4",
+      hold: "/videos/shopos-grid/bloom-glass-open-2x.mp4",
       /** The film's shape, width over height. */
       ratio: 16 / 9,
     },
@@ -274,6 +275,8 @@ export const content = {
   },
   /** The foot of the page: a line drawing of the warehouse, one line, and where to write. */
   foot: {
+    /** A fine line drawing from Sloosh, on white: a brick warehouse with a water tower. */
+    picture: { src: `${IMG}/foot/warehouse.jpg`, width: 1200, height: 1102 },
     line: "Tell us what you’re building.",
     mail: "hi@shopos.ai",
     mailFor: "for brands and agencies",
