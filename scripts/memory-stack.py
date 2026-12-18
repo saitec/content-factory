@@ -1,7 +1,8 @@
 # The film behind Memory on /shopos-website: plates of glass dropping into a stack (after legora.com).
 #   blender -b --factory-startup -P scripts/memory-stack.py -- <out>/ 1920 1080 40 all <font>
-# <font> is Inter Tight as a file (next/font keeps one in .next). Frames are numbered from 0, which
-# is the empty floor: each frame is divided by it so the background is pure white, then encoded at
+# <font> is Instrument Sans as a file (next/font keeps one in .next). Frames are numbered from 0, which
+# is the empty floor: each frame is divided by it (never above 1) and tinted to (243, 243, 245),
+# which browsers show as the panel's grey, #f5f5f7, so the ground is one flat colour, then encoded at
 # 30 a second with every frame a keyframe (ffmpeg -g 1), because the page scrubs it. The phone film
 # is the middle square. Names here match content.memory.layers; frames match Memory.tsx.
 import bpy, sys, math, os, json
@@ -23,7 +24,9 @@ def mat(name,color=(1,1,1),rough=.1,trans=0,ior=1.3,spec=.5,alpha=1):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=="BSDF_PRINCIPLED")
     b.inputs["Base Color"].default_value=(*color,1); b.inputs["Roughness"].default_value=rough; b.inputs["Transmission Weight"].default_value=trans; b.inputs["IOR"].default_value=ior
     return m,b
-glass,_=mat("glass",(.93,.94,.95),.17,1,1.34); tileg,_=mat("tile",(.98,.98,.985),.2,1,1.36); cover,cb=mat("cover",(.985,.985,.99),.24,1,1.18)
+glass,gb=mat("glass",(.93,.94,.95),.1,1,1.34); tileg,tb=mat("tile",(.98,.98,.985),.13,1,1.36); cover,cb=mat("cover",(.985,.985,.99),.17,1,1.18)
+# the shine: a thin clear coat over the frosted glass, so each top and edge catches a crisp highlight
+for b_,w_ in ((gb,.14),(tb,.14),(cb,.17)): b_.inputs["Coat Weight"].default_value=w_; b_.inputs["Coat Roughness"].default_value=.03; b_.inputs["Coat IOR"].default_value=1.5
 ink,_=mat("ink",(.012,.012,.015),.5); floor,_=mat("floor",(.94,.94,.945),.9)
 # light passes through the glass to the floor instead of going black
 for m in (glass,tileg,cover):
@@ -72,7 +75,12 @@ fl=bpy.data.meshes.new("f"); R=60; fl.from_pydata([(-R,-R,0),(R,-R,0),(R,R,0),(-
 wd=bpy.data.worlds.new("w"); sc.world=wd; wd.use_nodes=True; bg=next(n for n in wd.node_tree.nodes if n.type=="BACKGROUND"); bg.inputs[0].default_value=(1,1,1,1); bg.inputs[1].default_value=.62
 def area(loc,size,power,tgt=(0,0,1)):
     l=bpy.data.lights.new("a","AREA"); l.size=size; l.energy=power; o=bpy.data.objects.new("a",l); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat("-Z","Y").to_euler(); return l
-area((-8,-6,11),6,1150); area((-7,7,9),7,230); area((8,6,5),4,200); glow=bpy.data.lights.new("g","POINT"); glow.energy=0; glow.shadow_soft_size=1.2; go=bpy.data.objects.new("g",glow); sc.collection.objects.link(go); go.location=(0,0,tilez/2)
+area((-8,-6,11),6,1150); area((-7,7,9),7,230); area((8,6,5),4,200)
+# a long thin lamp opposite the camera, which the tops mirror as one bright streak across them
+def strip(az_,el_,d,lx,ly,power):
+    l=bpy.data.lights.new("s","AREA"); l.shape="RECTANGLE"; l.size=lx; l.size_y=ly; l.energy=power; o=bpy.data.objects.new("s",l); sc.collection.objects.link(o)
+    a_=math.radians(az_); e_=math.radians(el_); t_=Vector((0,0,1.3)); o.location=t_+d*Vector((math.cos(a_)*math.cos(e_),math.sin(a_)*math.cos(e_),math.sin(e_))); o.rotation_euler=(t_-o.location).to_track_quat("-Z","Y").to_euler(); o.rotation_euler.rotate_axis("Z",math.radians(90)); return l
+strip(128,37,16,.7,11,200); glow=bpy.data.lights.new("g","POINT"); glow.energy=0; glow.shadow_soft_size=1.2; go=bpy.data.objects.new("g",glow); sc.collection.objects.link(go); go.location=(0,0,tilez/2)
 cam=bpy.data.cameras.new("c"); cam.type="PERSP"; cam.lens=120; co=bpy.data.objects.new("c",cam); sc.collection.objects.link(co); sc.camera=co
 az=math.radians(-45); el=math.radians(35); dist=37; t=Vector((0,0,1.3)); co.location=t+dist*Vector((math.cos(az)*math.cos(el),math.sin(az)*math.cos(el),math.sin(el))); co.rotation_euler=(t-co.location).to_track_quat("-Z","Y").to_euler()
 def cl(x): return max(0,min(1,x))

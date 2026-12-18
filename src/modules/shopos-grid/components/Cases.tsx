@@ -9,7 +9,8 @@ import { useSeen } from "./useSeen";
 const IMG = "/images/shopos-grid/cases";
 
 /**
- * On the black: the case studies, two across, as Bending Spoons' product cards. Each is one solid
+ * On the black, straight under its title (Outcomes.tsx): the case studies, two across, as Bending
+ * Spoons' product cards. Each is one solid
  * colour, with the brand's logo, what it moved, how, and a
  * photo running off the corner. Then every brand we've worked with (Brands.tsx).
  */
@@ -17,9 +18,8 @@ export function Cases() {
   const t = content.cases;
   const [grid, seen] = useSeen<HTMLDivElement>();
   return (
-    <section className="sgk" id="work">
+    <section className="sgk" id="work" aria-label={t.title}>
       <div className="sgk-in">
-        <h2 className="sgk-title">{t.title}</h2>
         <div className="sgk-grid" ref={grid} data-in={seen ? "" : undefined}>
           {t.items.map((c, i) => (
             <a

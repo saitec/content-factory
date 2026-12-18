@@ -1,16 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { content } from "../content";
 import { useSeen } from "./useSeen";
 
 const t = content.contact;
 
+/** The time at the studio as "14:05", kept to the minute; blank until the page is live. */
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: t.zone.name,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+const everyMinute = (tell: () => void) => {
+  const id = setInterval(tell, 15_000);
+  return () => clearInterval(id);
+};
+const never = () => () => {};
+
 /**
  * How the page ends, after littleplains.com: a tall building that draws itself as it is reached,
- * one line under it and where to write. Then a last screen: a calm film that fills it, with the
- * name on top and the hero's line across it.
+ * one line under it and where to write. Under that sheet the last screen is already waiting, and
+ * is uncovered as the sheet scrolls away: a calm film that fills the screen, with the city, the
+ * name and the time there along the top and the hero's line across it.
  */
 export function Contact() {
   // The drawing starts the moment it loads, so it is only loaded once it is on screen.
@@ -20,6 +34,12 @@ export function Contact() {
   // The film is only fetched when the last screen is near, and never for someone who asked for calm.
   const [scene, near] = useSeen<HTMLDivElement>("100% 0px");
   const film = useRef<HTMLVideoElement>(null);
+  // The clock only runs once the last screen is near.
+  const time = useSyncExternalStore(
+    near ? everyMinute : never,
+    () => clock.format(new Date()),
+    () => "",
+  );
   useEffect(() => {
     const v = film.current;
     if (!near || !v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -71,7 +91,13 @@ export function Contact() {
       </div>
       <div className="sgc-scene" ref={scene}>
         <video ref={film} poster={t.scene.still} muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
-        <p className="sgc-place">{t.place}</p>
+        <p className="sgc-place">
+          <span>{t.city}</span>
+          <span>{t.place}</span>
+          <span>
+            {t.zone.label} <time suppressHydrationWarning>{time}</time> {t.zone.short}
+          </span>
+        </p>
         <p className="sgc-end">{t.scene.line}</p>
       </div>
     </footer>

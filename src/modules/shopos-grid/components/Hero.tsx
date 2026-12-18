@@ -23,8 +23,10 @@ const AT = { split: 550, scatter: 1850, done: 3050 };
 const LINGER = 90;
 /** Wordmarks sit lower than the square marks in the opening row, so they weigh the same. */
 const WIDE = 0.6;
+/** How far the pointer has to travel, in px, before it counts as pointing. */
+const MOVED = 3;
 /** How far the page scrolls, in screens, before the logos are gone. */
-const GONE = 1.5;
+const GONE = 1;
 
 /**
  * Where everything waits while “shop” and “os” are apart, worked out from where it all sits at
@@ -88,19 +90,6 @@ function lay(hero: HTMLElement) {
   });
 }
 
-/**
- * Where each logo heads as the page scrolls on: across and down, in hundredths of the screen, on a
- * wide screen and then on a phone, where they clear the whole width sooner.
- */
-const OUT: Record<string, [number, number, number, number]> = {
-  herdunherd: [-16, 6, -64, 4],
-  "content-factory": [-34, -22, -30, -56],
-  crafeed: [42, -40, 64, -34],
-  "4lunches": [-44, 12, -78, 6],
-  ktlg: [30, -10, -112, 4],
-  sloosh: [34, 16, 96, 8],
-};
-
 /** A line of small text whose words rise in, one just after another, each time it changes. */
 function Swap({ text }: { text: string }) {
   return (
@@ -116,19 +105,21 @@ function Swap({ text }: { text: string }) {
 
 /**
  * The first screen. It opens on “shopos”, which parts to let the studios' logos pop up, then they
- * swell into the hero: one statement over the logos, big and overlapping in a band across the
- * screen, with one small line at the foot (the layout, hover and way out are after
- * emblematica.agency). Pointing at a logo turns the whole screen that logo's colour, brings a round
- * glass label to the pointer and rewrites the line; a click opens that studio's site. On a phone
- * the first tap does what pointing does and the second opens it. As the page scrolls on, the black
- * rises from below while the logos stay on top of it and drift out to the sides.
+ * fly out to a ring round the middle, where the icon and the one statement come up, with one small
+ * line at the foot. Pointing at a logo turns the whole screen that studio's colour, brings a
+ * round glass label to the pointer and rewrites the line; a click opens that studio's site.
+ * Pointing only counts once the pointer has really moved, so a logo that lands under a resting
+ * pointer changes nothing. On a phone the first tap does what pointing does and the second opens
+ * it. As the page scrolls on, the black rises from below while the logos stay on top of it and
+ * drift out to the sides.
  */
 export function Hero() {
   const t = content.hero;
   const [step, setStep] = useState<Step>("in");
   const [hover, setHover] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
-  // What was last shown stays written on the label while it shrinks away.
+  // What was last shown stays written on the label while it shrinks away, and keeps its colour on
+  // the screen while that fades.
   const [last, setLast] = useState<string | null>(null);
   const host = useRef<HTMLElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -173,7 +164,8 @@ export function Hero() {
     return () => window.removeEventListener("resize", fit);
   }, [live]);
 
-  // Scrolling on: --s is how far, in screens; --e the same, slow at first, for the way out.
+  // Scrolling on: --s is how far, in screens; --e the same, slow at first, for the way out. They
+  // are off the screen before the work's title and cards come up into it.
   useEffect(() => {
     const f = field.current;
     if (!f || !live) return;
@@ -182,7 +174,7 @@ export function Hero() {
       raf = 0;
       const s = Math.min(GONE, Math.max(0, window.scrollY / window.innerHeight));
       f.style.setProperty("--s", s.toFixed(4));
-      f.style.setProperty("--e", (s ** 1.5).toFixed(4));
+      f.style.setProperty("--e", ((s * 1.6) ** 1.5).toFixed(4));
       f.style.visibility = s >= GONE ? "hidden" : "";
       const now = s > 0.25;
       if (now && !away.current) {
@@ -215,6 +207,38 @@ export function Hero() {
     } else linger.current = setTimeout(() => setHover(null), LINGER);
   };
   useEffect(() => () => clearTimeout(linger.current), []);
+
+  // Pointing is read from the pointer's own travel, never from what happens to be under it: the
+  // first place it is seen at is only noted, and a logo is picked once it has moved on from there.
+  useEffect(() => {
+    const el = host.current;
+    if (!el || !live) return;
+    let x = NaN;
+    let y = NaN;
+    let on: string | null = null;
+    const pick = (id: string | null) => {
+      if (id === on) return;
+      on = id;
+      point(id);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const seen = !Number.isNaN(x);
+      if (seen && Math.hypot(e.clientX - x, e.clientY - y) < MOVED) return;
+      x = e.clientX;
+      y = e.clientY;
+      if (!seen) return;
+      const hit = e.target instanceof Element ? e.target.closest<HTMLElement>(".sgp") : null;
+      pick(hit?.dataset.id ?? null);
+    };
+    const leave = () => pick(null);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, [live]);
 
   // With a mouse, the logos lean and slide a little with the pointer and the round label trails
   // it, both eased.
@@ -292,7 +316,6 @@ export function Hero() {
 
   const studio = studios.find((s) => s.id === open);
   const label = studios.find((s) => s.id === last)?.name;
-  const tone = patches.find((p) => p.id === open)?.tone;
 
   return (
     <section
@@ -301,14 +324,20 @@ export function Hero() {
       id="top"
       data-intro={live ? undefined : step}
       data-open={open ? "" : undefined}
-      style={tone ? ({ "--tone": tone } as CSSProperties) : undefined}
       onClick={() => (live ? setPinned(null) : setStep("done"))}
     >
+      <div
+        className="sgb-wash"
+        data-on={live && open ? "" : undefined}
+        style={{ backgroundColor: patches.find((p) => p.id === last)?.tone }}
+        aria-hidden
+      />
+
       {!live && (
-          <p className="sgb-word" aria-hidden>
-            <span className="sgb-a">{t.word[0]}</span>
-            <span className="sgb-b">{t.word[1]}</span>
-          </p>
+        <p className="sgb-word" aria-hidden>
+          <span className="sgb-a">{t.word[0]}</span>
+          <span className="sgb-b">{t.word[1]}</span>
+        </p>
       )}
 
       <div className="sgb-top">
@@ -327,6 +356,7 @@ export function Hero() {
           const link = studios.find((s) => s.id === p.id)?.link;
           const props = {
             className: "sgp",
+            "data-id": p.id,
             "data-wide": p.wide ? "" : undefined,
             "data-picked": open === p.id ? "" : undefined,
             "aria-label": p.name,
@@ -340,23 +370,16 @@ export function Hero() {
               "--mw": p.phone[2],
               "--turn": `${p.turn}deg`,
               "--ratio": p.ratio,
-              "--ox": OUT[p.id][0],
-              "--oy": OUT[p.id][1],
-              "--mox": OUT[p.id][2],
-              "--moy": OUT[p.id][3],
+              "--ox": p.out[0],
+              "--oy": p.out[1],
+              "--mox": p.out[2],
+              "--moy": p.out[3],
               "--i": i,
-              zIndex: p.z,
               // Each bobs at its own pace, and sits at its own depth for the pointer.
               "--t": `${4.6 + ((i * 7) % 5) * 0.55}s`,
               "--d": `${-((i * 13) % 9) * 0.6}s`,
               "--depth": 10 + ((i * 5) % 7) * 4,
             } as CSSProperties,
-            onPointerEnter: (e: React.PointerEvent) => {
-              if (live && e.pointerType === "mouse") point(p.id);
-            },
-            onPointerLeave: (e: React.PointerEvent) => {
-              if (live && e.pointerType === "mouse") point(null);
-            },
             onPointerDown: (e: React.PointerEvent) => {
               touch.current = e.pointerType !== "mouse";
             },

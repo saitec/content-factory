@@ -10,7 +10,8 @@ const CELLS = 24;
 
 /**
  * Every brand we've worked with, in KTLG's grid drawn as thin lines on the black: each logo in
- * white in its own cell, all about the same weight. Now and then one cell, never the same one twice running, changes to a brand that is
+ * its own colours (scripts/brand-colours.py lifts what would vanish on black) in its own cell,
+ * all about the same weight. Now and then one cell, never the same one twice running, changes to a brand that is
  * not showing, so all of them come round.
  */
 export function Brands() {
@@ -69,7 +70,7 @@ export function Brands() {
               {/* eslint-disable-next-line @next/next/no-img-element -- small logos */}
               <img
                 key={file}
-                src={`/images/shopos-grid/brands/white/${file}.png`}
+                src={`/images/shopos-grid/brands/color/${file}.png`}
                 alt={name}
                 width={w}
                 height={h}
