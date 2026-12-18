@@ -10,9 +10,8 @@ const IMG = "/images/shopos-grid/cases";
 
 /**
  * On the black, straight under its title (Outcomes.tsx): the case studies, two across, as Bending
- * Spoons' product cards. Each is one solid
- * colour, with the brand's logo, what it moved, how, and a
- * photo running off the corner. Then every brand we've worked with (Brands.tsx).
+ * Spoons' product cards. Each is one solid colour, with the brand's logo, what it moved, how, and
+ * a photo set into it. Then every brand we've worked with (Brands.tsx).
  */
 export function Cases() {
   const t = content.cases;

@@ -1,8 +1,8 @@
 # The film behind Memory on /shopos-website: plates of glass dropping into a stack (after legora.com).
 #   blender -b --factory-startup -P scripts/memory-stack.py -- <out>/ 1920 1080 40 all <font>
 # <font> is Instrument Sans as a file (next/font keeps one in .next). Frames are numbered from 0, which
-# is the empty floor: each frame is divided by it (never above 1) and tinted to (243, 243, 245),
-# which browsers show as the panel's grey, #f5f5f7, so the ground is one flat colour, then encoded at
+# is the empty floor: each frame is divided by it (never above 1) and tinted to (233, 233, 237),
+# which browsers show as the panel's grey, #ebebef, so the ground is one flat colour, then encoded at
 # 30 a second with every frame a keyframe (ffmpeg -g 1), because the page scrubs it. The phone film
 # is the middle square. Names here match content.memory.layers; frames match Memory.tsx.
 import bpy, sys, math, os, json
