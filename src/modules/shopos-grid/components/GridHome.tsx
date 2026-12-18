@@ -1,4 +1,4 @@
-import { display, sans } from "../fonts";
+import { sans } from "../fonts";
 import "../grid.css";
 import { Contact } from "./Contact";
 import { Cases } from "./Cases";
@@ -14,7 +14,7 @@ import { Outcomes } from "./Outcomes";
  */
 export function GridHome() {
   return (
-    <div className={`sg ${sans.variable} ${display.variable}`}>
+    <div className={`sg ${sans.variable}`}>
       <main>
         <Hero />
         <Outcomes />

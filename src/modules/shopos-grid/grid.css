@@ -8,12 +8,15 @@
   --ink: #17161a;
   --mute: #6d6a73;
   --cobalt: #2041d4;
+  /* The light grey Memory sits on, which the manifesto's last line turns to first. The Memory
+     film's ground is rendered to match it (scripts/memory-stack.py). */
+  --grey: #f5f5f7;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* The type: Rubik at its heaviest for every headline, Inter Tight for everything else. */
+  /* The type: one family, Instrument Sans (fonts.ts). Headlines are its semibold, set tight. */
   --sans: var(--sg-font), system-ui, sans-serif;
-  /* The headline face (fonts.ts), and its weight. */
-  --display: var(--sg-display), var(--sg-font), system-ui, sans-serif;
-  --display-w: 900;
+  --display: var(--sans);
+  --display-w: 600;
+  --display-track: -0.045em;
   --t-body: clamp(15px, 1.1vw, 16px);
   /* Quick off the mark, then a slow settle into place. */
   --settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -22,7 +25,9 @@
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 .sg *,
 .sg *::before,
@@ -48,8 +53,8 @@
 
 /* ---------- hero ---------- */
 
-/* One statement over the studios' logos, big and overlapping in a band across the screen, on one
-   solid colour. It opens itself in steps, from `data-intro` (Hero.tsx): "in", the word comes up;
+/* One statement in the middle of a white screen, with the studios' logos in a ring round it, none
+   over another and none over the words. It opens itself in steps, from `data-intro` (Hero.tsx): "in", the word comes up;
    "split", it parts (--pa, --pb) and the logos pop up in the gap (--sx, --sy, --ss); "scatter",
    the word leaves and the logos swell into place; then it is live, and the logos may leave the
    hero's box: they ride on top of the black that rises after it.
@@ -61,10 +66,8 @@
   z-index: 2;
   height: 100svh;
   min-height: 480px;
-  background: var(--tone, var(--rest));
+  background: var(--rest);
   color: var(--ink);
-  font-family: var(--sans);
-  transition: background-color 0.22s ease-out;
 }
 .sgb[data-intro] {
   overflow: hidden;
@@ -82,7 +85,7 @@
   font-family: var(--display);
   font-weight: var(--display-w);
   font-size: clamp(32px, 7vw, 112px);
-  letter-spacing: -0.045em;
+  letter-spacing: var(--display-track);
   line-height: 1;
   pointer-events: none;
   animation: sgb-in 0.5s var(--settle) backwards;
@@ -111,20 +114,41 @@
 .sgb[data-intro="scatter"] .sgb-b {
   translate: 100vw 0;
 }
-/* The icon and the statement over the band. */
+/* What a logo turns the screen when it is pointed at (Wash.tsx): the whole screen in its colour,
+   one flat colour that fades in over the white and passes to the next logo's. */
+.sgb-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    background-color 0.35s ease;
+}
+.sgb-wash[data-on] {
+  opacity: 1;
+  transition:
+    opacity 0.28s ease-out,
+    background-color 0.35s ease;
+}
+
+/* The icon and the statement, in the middle of the screen (a little above, where the eye puts it). */
 .sgb-top {
   position: absolute;
-  top: 7.5%;
-  right: 0;
-  left: 0;
+  inset: 0;
   z-index: 2;
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: calc(var(--u) * 16);
+  gap: calc(var(--u) * 22);
+  padding-bottom: calc(var(--u) * 48);
   pointer-events: none;
+  /* Scrolling on, it is gone before the logos over it, which hold their height, can cross it. */
+  opacity: clamp(0, calc(1 - var(--gone, 0) * var(--quick, 1.5)), 1);
 }
 .sgb-icon {
-  width: calc(var(--u) * 46);
+  width: calc(var(--u) * 38);
   aspect-ratio: 36.5 / 40.4;
   background: var(--ink);
   mask: url(/images/shopos-grid/flat/shopos.svg) center / contain no-repeat;
@@ -136,11 +160,11 @@
 }
 .sgb-title {
   display: flex;
-  gap: 0.22em;
+  gap: 0.2em;
   font-family: var(--display);
   font-weight: var(--display-w);
-  font-size: calc(var(--u) * 84);
-  letter-spacing: -0.04em;
+  font-size: calc(var(--u) * 86);
+  letter-spacing: var(--display-track);
   line-height: 1;
   white-space: nowrap;
 }
@@ -170,16 +194,16 @@
   bottom: clamp(20px, 4vh, 38px);
   left: 20px;
   z-index: 2;
-  max-width: 36em;
+  max-width: 31em;
   margin: 0 auto;
-  font-size: clamp(15px, 1.25vw, 20px);
+  font-size: clamp(15px, 1.18vw, 18px);
   font-weight: 500;
-  line-height: 1.22;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
   text-align: center;
   text-wrap: balance;
   pointer-events: none;
-  opacity: calc(1 - var(--gone, 0));
+  opacity: clamp(0, calc(1 - var(--gone, 0) * var(--quick, 1.5)), 1);
 }
 .sgb[data-intro] .sgb-foot {
   transition: opacity 0.5s ease 0.7s;
@@ -219,18 +243,11 @@
   height: calc(var(--r) * 2);
   padding: calc(var(--u) * 12);
   border-radius: 50%;
-  background:
-    radial-gradient(
-      circle at 32% 20%,
-      rgba(255, 255, 255, 0.85),
-      rgba(255, 255, 255, 0.3) 46%,
-      rgba(255, 255, 255, 0.42) 100%
-    );
-  backdrop-filter: blur(9px) saturate(1.7) brightness(1.12);
-  -webkit-backdrop-filter: blur(9px) saturate(1.7) brightness(1.12);
-  box-shadow:
-    inset 0 -10px 20px rgba(255, 255, 255, 0.32),
-    0 14px 34px -8px rgba(23, 22, 26, 0.3);
+  /* Plain frosted glass: one even tint, no shine. */
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(12px) saturate(1.5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow: 0 10px 26px -10px rgba(23, 22, 26, 0.28);
   font-size: calc(var(--u) * 17);
   font-weight: 600;
   line-height: 1.05;
@@ -244,7 +261,7 @@
   scale: 1;
   transition: scale 0.4s cubic-bezier(0.34, 1.5, 0.64, 1);
 }
-/* The logos. Each sits with its middle on its spot in the band, turned a little. Three things
+/* The logos. Each sits with its middle on its spot in the ring, turned a little. Three things
    move it, each on its own layer so none fights another: the opening (on the link), the lean
    with the pointer, and the bob. */
 .sgp-field {
@@ -255,7 +272,7 @@
 }
 .sgp {
   position: absolute;
-  top: calc(57.5% + var(--y) * var(--u));
+  top: calc(50% + var(--y) * var(--u));
   left: calc(50% + var(--x) * var(--ux));
   width: calc(var(--w) * var(--u));
   aspect-ratio: var(--ratio);
@@ -340,7 +357,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 16px 18px rgba(23, 22, 26, 0.24));
+  filter: drop-shadow(0 3px 4px rgba(23, 22, 26, 0.08));
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -349,35 +366,33 @@
   border-radius: 12px;
 }
 .sgp[data-picked] {
-  scale: 1.085;
+  scale: 1.07;
 }
 
 /* ---------- the black that rises ---------- */
 
-/* Straight after the hero, under its logos: a hard black edge coming up, then one line held in the
-   middle of the screen, faint, each letter lighting up in turn (--f, Outcomes.tsx). */
+/* Straight after the hero, under its logos: a hard black edge coming up, with the title of the work
+   on it, faint, each letter lighting up in turn as it rises (--f, Outcomes.tsx). */
 .sgo {
   position: relative;
   z-index: 1;
-  height: 165vh;
+  display: grid;
+  justify-items: center;
+  padding: clamp(110px, 21vh, 220px) clamp(20px, 6vw, 96px) clamp(36px, 6.5vh, 72px);
   background: #0b0b0c;
 }
-.sgo-pin {
-  position: sticky;
-  top: 0;
-  display: grid;
-  place-items: center;
-  height: 100svh;
-  padding: 0 clamp(20px, 6vw, 96px);
-}
-.sgo-line {
-  max-width: 15ch;
+/* The two titles on the black, the work's and the brands', are set alike. */
+.sgo-line,
+.sgk-title {
   text-align: center;
   font-family: var(--sans);
   font-weight: 500;
-  font-size: clamp(38px, 5.6vw, 92px);
-  line-height: 1.04;
+  font-size: clamp(30px, 3.5vw, 54px);
+  line-height: 1.06;
   letter-spacing: -0.03em;
+}
+.sgo-line {
+  max-width: 19ch;
   color: #fff;
   text-wrap: balance;
 }
@@ -395,27 +410,21 @@
    down to how; then a photo running off the card's corner. */
 .sgk {
   position: relative;
-  padding: clamp(40px, 9vh, 100px) 0 clamp(70px, 10vh, 110px);
+  padding: 0 0 clamp(70px, 10vh, 110px);
   background: #0b0b0c;
   color: #fff;
 }
 .sgk-in {
-  width: min(1180px, calc(100% - 2 * clamp(16px, 4vw, 48px)));
+  width: min(1340px, calc(100% - 2 * clamp(16px, 3.2vw, 44px)));
   margin: 0 auto;
 }
 .sgk-title {
   margin-bottom: clamp(26px, 5.4vh, 60px);
-  text-align: center;
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: clamp(34px, 4.4vw, 66px);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
 }
 .sgk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(18px, 3.4vw, 46px);
+  gap: clamp(18px, 2.6vw, 36px);
 }
 .sgk-card {
   display: flex;
@@ -619,7 +628,7 @@
 .sgx {
   position: relative;
   height: calc((1 + var(--steps) * var(--step) + var(--wipe)) * 100vh);
-  background: linear-gradient(#0b0b0c 50%, #fff 50%);
+  background: linear-gradient(#0b0b0c 50%, var(--grey) 50%);
   color: var(--ink);
 }
 .sgx-pin {
@@ -630,6 +639,18 @@
   height: 100svh;
   overflow: hidden;
   background: #0b0b0c;
+}
+/* From the roles line on, the white settles to the grey Memory is on, so the two run together. */
+.sgx-grey {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--grey);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.sgx-pin[data-late] .sgx-grey {
+  opacity: 1;
 }
 .sgx-label {
   position: absolute;
@@ -662,8 +683,10 @@
   position: absolute;
   top: 50%;
   display: grid;
-  gap: clamp(26px, 5vh, 54px);
-  width: min(940px, calc(100% - 40px));
+  /* One column that keeps its width, so the long last line can run wider than it, centred. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 3.8vh, 40px);
+  width: min(720px, calc(100% - 40px));
   text-align: center;
   transform: translateY(var(--y, 0));
   transition: transform 0.85s var(--settle);
@@ -671,8 +694,8 @@
 .sgx-line {
   font-family: var(--sans);
   font-weight: 500;
-  font-size: clamp(30px, 4.4vw, 68px);
-  line-height: 1.08;
+  font-size: clamp(26px, 3.1vw, 46px);
+  line-height: 1.1;
   letter-spacing: -0.025em;
   text-wrap: balance;
   opacity: 0.13;
@@ -687,6 +710,39 @@
 .sgx-line[data-now] {
   opacity: 1;
   filter: none;
+}
+/* The role's box: as wide as the word that is up, gliding to the next one's width. The other
+   words are in it unseen, only to be measured. Where the line has to wrap, the role takes a row
+   to itself, so the rows do not reflow as it turns. */
+.sgx-role {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+  white-space: nowrap;
+  transition: width 0.5s var(--settle);
+}
+/* Where there is room, the last line, with the role in it, is one row. */
+@media (min-width: 1000px) {
+  .sgx-line:has(.sgx-role) {
+    justify-self: center;
+    width: max-content;
+    white-space: nowrap;
+  }
+  .sgx-role {
+    display: inline-block;
+    margin: 0 0.24em;
+  }
+}
+.sgx-sizes {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sgx-sizes span {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 /* The pen: a yellow marker stroke under the starred words, or a circle drawn round them. */
 .sgx-pen {
@@ -775,7 +831,7 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 16px 22px rgba(23, 22, 26, 0.22));
+  filter: drop-shadow(0 5px 8px rgba(23, 22, 26, 0.1));
 }
 .sgx-pop[data-card] img {
   aspect-ratio: 1;
@@ -846,14 +902,15 @@
 .sgm {
   position: relative;
   z-index: 1;
+  background: var(--grey);
 }
 .sgm-title {
   padding: clamp(90px, 15vh, 160px) 20px clamp(10px, 3vh, 34px);
   text-align: center;
   font-family: var(--display);
   font-weight: var(--display-w);
-  font-size: clamp(34px, 4.6vw, 68px);
-  line-height: 1;
+  font-size: clamp(32px, 4vw, 60px);
+  line-height: 1.02;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
@@ -868,16 +925,25 @@
   height: 100svh;
   overflow: hidden;
 }
-.sgm-film {
+/* The film, a little to the right, clear of the names. Its ground is the section's grey; a soft
+   frame of that grey lies over its edges (::after, the same box), so no seam can show where the
+   film stops. */
+.sgm-film,
+.sgm-pin::after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   pointer-events: none;
-  /* A little to the right, clear of the names. */
   translate: 9vw 0;
   scale: 0.95;
+}
+.sgm-film {
+  object-fit: cover;
+}
+.sgm-pin::after {
+  content: "";
+  box-shadow: inset 0 0 3vmax 2vmax var(--grey);
 }
 @media (min-aspect-ratio: 16 / 9) {
   .sgm-film {
@@ -885,31 +951,37 @@
   }
 }
 @media (max-width: 1100px) {
-  .sgm-film {
+  .sgm-film,
+  .sgm-pin::after {
     translate: 12vw 0;
     scale: 0.8;
   }
 }
 .sgm-layers {
   position: absolute;
+  /* Above the film's soft frame. */
+  z-index: 1;
   top: 50%;
   left: clamp(20px, 5vw, 84px);
   display: grid;
   justify-items: start;
-  gap: 6px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
   translate: 0 -50%;
 }
+/* The names, as big rounded pills down the side (sized after the ones on Apple's product pages):
+   each leads with a ringed plus, and the one that is landing opens into a dark card with its line. */
 .sgm-layers li {
   overflow: hidden;
-  border-radius: 20px;
-  background: rgba(23, 22, 26, 0.06);
-  color: var(--mute);
+  border-radius: 28px;
+  background: #e8e8ed;
+  color: #86868b;
   transition:
     background-color 0.45s ease,
-    color 0.45s ease;
+    color 0.45s ease,
+    box-shadow 0.45s ease;
 }
 .sgm-layers li[data-in] {
   color: var(--ink);
@@ -917,41 +989,61 @@
 .sgm-layers li[data-now] {
   background: var(--ink);
   color: #fff;
+  box-shadow: 0 18px 40px -18px rgba(23, 22, 26, 0.45);
 }
 .sgm-layers button {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 40px;
-  padding: 0 14px 0 18px;
+  height: 56px;
+  padding: 0 28px 0 15px;
   border: 0;
   background: none;
   color: inherit;
-  font: 500 16px/1 var(--sans);
-  letter-spacing: -0.01em;
+  font: 600 17px/1 var(--sans);
+  letter-spacing: -0.015em;
   white-space: nowrap;
   cursor: pointer;
+}
+.sgm-layers li:not([data-now]):hover {
+  background: #dedee3;
 }
 .sgm-layers button:focus-visible {
   outline: 2px solid var(--cobalt);
   outline-offset: -3px;
-  border-radius: 20px;
+  border-radius: 28px;
 }
-/* A plus that turns into nothing once its layer is open. */
+/* The ringed plus; its upright stroke folds away once the layer is open, leaving a minus. */
 .sgm-layers i {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: rotate 0.55s var(--settle);
+}
+.sgm-layers i::before,
+.sgm-layers i::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 11px;
-  height: 11px;
-  background:
-    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
-  opacity: 0.6;
-  transition:
-    rotate 0.5s var(--settle),
-    opacity 0.3s ease;
+  height: 1.5px;
+  margin: -0.75px 0 0 -5.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: scale 0.4s var(--settle);
+}
+.sgm-layers i::after {
+  rotate: 90deg;
 }
 .sgm-layers li[data-now] i {
-  rotate: 90deg;
-  opacity: 0;
+  rotate: 180deg;
+}
+.sgm-layers li[data-now] i::after {
+  scale: 0 1;
 }
 .sgm-say {
   display: grid;
@@ -961,39 +1053,48 @@
   transition:
     grid-template-rows 0.55s var(--settle),
     width 0.55s var(--settle),
-    opacity 0.25s ease;
+    opacity 0.16s ease;
 }
+/* Its line waits for the card to open before it shows, so it is never seen cut off. */
 .sgm-layers li[data-now] .sgm-say {
   grid-template-rows: 1fr;
-  width: clamp(250px, 22vw, 320px);
+  width: clamp(290px, 25vw, 352px);
   opacity: 1;
+  transition:
+    grid-template-rows 0.55s var(--settle),
+    width 0.55s var(--settle),
+    opacity 0.4s ease 0.24s;
 }
 .sgm-say p {
   min-height: 0;
   overflow: hidden;
-  width: clamp(250px, 22vw, 320px);
-  padding: 0 22px 0 18px;
-  font-size: 18px;
+  width: clamp(290px, 25vw, 352px);
+  padding: 0 28px 0 20px;
+  font-size: 17px;
   font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  color: rgba(255, 255, 255, 0.86);
+  text-wrap: pretty;
 }
 .sgm-say p::after {
   content: "";
   display: block;
-  height: 18px;
+  height: 22px;
 }
 /* On a phone the stack is on top and only the layer that is landing shows, under it. */
 @media (max-width: 700px) {
-  .sgm-film {
+  .sgm-film,
+  .sgm-pin::after {
     inset: 13svh 0 auto;
     height: auto;
     max-height: 62svh;
     aspect-ratio: 1;
-    object-fit: contain;
     translate: none;
     scale: none;
+  }
+  .sgm-film {
+    object-fit: contain;
   }
   .sgm-layers {
     top: auto;
@@ -1016,11 +1117,22 @@
 /* How the page ends, after littleplains.com: a tall building that draws itself in coloured lines
    as it is reached, one line under it and where to write, centred on white. Then a last screen of
    film (below). */
+.sgc {
+  position: relative;
+  background: #2a6a78;
+}
+/* The white sheet with the building and the line. It scrolls off like any page, and lifts off the
+   film that has been waiting under it (.sgc-scene), its lower corners rounded. */
 .sgc-in {
+  position: relative;
+  z-index: 1;
   padding: clamp(60px, 11vh, 120px) 20px clamp(70px, 13vh, 140px);
   display: grid;
   justify-items: center;
   text-align: center;
+  border-radius: 0 0 clamp(26px, 3.2vw, 46px) clamp(26px, 3.2vw, 46px);
+  background: #fff;
+  box-shadow: 0 18px 50px -18px rgba(10, 30, 40, 0.45);
 }
 /* The building (scripts/warehouse-drawing.py). Its box is there from the start; the drawing is
    only loaded once it is seen, because it starts drawing the moment it loads. */
@@ -1113,10 +1225,14 @@
   stroke: #2fae68;
 }
 
-/* The last screen: a calm film that fills it, the name small at the top, the hero's line across
-   the sky. The still shows until the film is fetched, and for anyone who asked for less motion. */
+/* The last screen: a calm film that fills it, with the city, the name and the time along the top
+   and the hero's line across the sky. It is already there, held to the bottom of the window behind
+   the white sheet, and is uncovered as the sheet scrolls away. The still shows until the film is
+   fetched, and for anyone who asked for less motion. */
 .sgc-scene {
-  position: relative;
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
   display: grid;
   place-items: center;
   height: 100vh;
@@ -1135,14 +1251,39 @@
   object-fit: cover;
   object-position: 50% 70%;
 }
+/* Along the top of the film: the city, the name, and the time there. */
 .sgc-place {
   position: absolute;
   top: clamp(22px, 4.5vh, 44px);
-  right: 0;
-  left: 0;
+  right: clamp(20px, 3.2vw, 44px);
+  left: clamp(20px, 3.2vw, 44px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
   font-size: 14px;
+  font-weight: 500;
   line-height: 1.3;
   letter-spacing: 0.01em;
+  text-shadow: 0 1px 14px rgba(10, 50, 60, 0.35);
+}
+.sgc-place span:first-child {
+  text-align: left;
+}
+.sgc-place span:last-child {
+  text-align: right;
+}
+.sgc-place time {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .sgc-place {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 6px;
+    font-size: 13px;
+  }
+  .sgc-place span:nth-child(2) {
+    grid-area: 2 / 1 / auto / -1;
+  }
 }
 .sgc-end {
   position: relative;
@@ -1160,23 +1301,25 @@
 /* ---------- phone ---------- */
 
 @media (max-width: 820px) {
-  /* The logos stack into a taller, tighter pile. */
+  /* The ring is taller than wide: three logos over the statement, three under. */
   .sgb {
     --u: min(100vw / 390, 100svh / 760);
     --ux: var(--u);
+    /* The ring is tighter here, so the words clear out sooner as the page scrolls on. */
+    --quick: 3.2;
   }
   .sgb-top {
-    top: 9%;
-    gap: calc(var(--u) * 12);
+    gap: calc(var(--u) * 14);
+    padding-bottom: calc(var(--u) * 24);
   }
   .sgb-icon {
-    width: calc(var(--u) * 34);
+    width: calc(var(--u) * 28);
   }
   .sgb-title {
-    font-size: calc(var(--u) * 40);
+    font-size: calc(var(--u) * 42);
   }
   .sgp {
-    top: calc(52% + var(--my) * var(--u));
+    top: calc(50% + var(--my) * var(--u));
     left: calc(50% + var(--mx) * var(--u));
     width: calc(var(--mw) * var(--u));
     --ox: var(--mox) !important;
@@ -1214,7 +1357,7 @@
     max-height: 104px;
   }
   .sgx-line {
-    font-size: clamp(28px, 7.6vw, 44px);
+    font-size: clamp(24px, 6.2vw, 32px);
   }
 }
 

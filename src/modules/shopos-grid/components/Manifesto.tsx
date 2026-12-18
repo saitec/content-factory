@@ -14,18 +14,20 @@ import { content, patches } from "../content";
 import { useProgress } from "./useProgress";
 
 /** How far the page scrolls (in screens) for the wipe to white at the start, then for each step. */
-const WIPE = 0.8;
+const WIPE = 0.35;
+/** The wipe starts this far (in screens) before the section reaches the top, so the black does not linger. */
+const LEAD = 0.5;
 const STEP = 0.6;
 
 /** The steps, in order: each reads a line, and the roles line holds for a few. */
 const t = content.manifesto;
-const ROLES_AT = 3;
+const ROLES_AT = t.lines.findIndex((l) => l.includes("{role}"));
 const ROLES_HOLD = 3;
 const STEPS = t.lines.flatMap((_, line) =>
   Array.from({ length: line === ROLES_AT ? ROLES_HOLD : 1 }, () => line),
 );
 /** How long each role stays, in ms, before the next turns over on its own. */
-const TURN = 1700;
+const TURN = 2600;
 
 /** What pops up round a line while it is read: the studios' patches, work they made, felt objects. */
 type Pop = { role?: number; src: string; at: [number, number]; phone: [number, number]; w: number; turn: number; card?: boolean };
@@ -70,7 +72,7 @@ const POPS: Record<number, Pop[]> = {
 };
 
 /** A line, with its *starred* words under the pen: a marker stroke, or on the last line a circle. */
-function Line({ text, circle }: { text: string; circle: boolean }) {
+function Line({ text, circle = false }: { text: string; circle?: boolean }) {
   const parts = text.split(/\*(.+?)\*/);
   return (
     <>
@@ -104,6 +106,41 @@ function Flip({ word, ink }: { word: string; ink: string }) {
           {ch}
         </span>
       ))}
+    </span>
+  );
+}
+
+/**
+ * The role in the last line. Its box is as wide as the word that is up and glides to the next
+ * word's width, so the rest of the sentence slides along instead of jumping.
+ */
+function Role({ at }: { at: number }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const sizes = useRef<HTMLSpanElement>(null);
+  const fit = useRef(() => {});
+  useLayoutEffect(() => {
+    fit.current = () => {
+      const word = sizes.current?.children[at] as HTMLElement | undefined;
+      if (word) box.current?.style.setProperty("width", `${word.offsetWidth}px`);
+    };
+    fit.current();
+  }, [at]);
+  // The words change size with the screen, so the box is fitted again when they do.
+  useEffect(() => {
+    if (!sizes.current) return;
+    const ro = new ResizeObserver(() => fit.current());
+    ro.observe(sizes.current);
+    return () => ro.disconnect();
+  }, []);
+  const { word, ink } = t.roles[at];
+  return (
+    <span className="sgx-role" ref={box}>
+      <span className="sgx-sizes" ref={sizes}>
+        {t.roles.map((r) => (
+          <span key={r.word}>{r.word}</span>
+        ))}
+      </span>
+      <Flip key={at} word={word} ink={ink} />
     </span>
   );
 }
@@ -178,10 +215,10 @@ export function Manifesto() {
   const draw = useRef<((u: number) => void) | null>(null);
   const last = useRef(-1);
 
-  const ref = useProgress<HTMLElement>((_, into, screen) => {
+  const ref = useProgress<HTMLElement>((_, into, screen, top) => {
     const s = Math.min(STEPS.length - 1, Math.max(0, Math.floor((into / screen - WIPE) / STEP)));
     setLine(STEPS[s]);
-    const w = Math.min(1, Math.max(0, into / (WIPE * 0.85 * screen)));
+    const w = Math.min(1, Math.max(0, (LEAD * screen - top) / ((LEAD + WIPE * 0.85) * screen)));
     pin.current?.style.setProperty("--w", w.toFixed(3));
     if (w !== last.current) {
       last.current = w;
@@ -200,15 +237,16 @@ export function Manifesto() {
     return () => window.removeEventListener("resize", again);
   }, []);
 
-  // While the roles line is read, its words turn over by themselves, round and round.
+  // While the last line is read, its role turns over by itself, round and round.
+  const turning = line === ROLES_AT;
   useEffect(() => {
-    if (line !== ROLES_AT) return;
+    if (!turning) return;
     const id = setInterval(() => setRole((r) => (r + 1) % t.roles.length), TURN);
     return () => {
       clearInterval(id);
       setRole(0);
     };
-  }, [line]);
+  }, [turning]);
 
   // The lines ride up so the one being read sits in the middle.
   useLayoutEffect(() => {
@@ -224,18 +262,18 @@ export function Manifesto() {
     return () => ro.disconnect();
   }, [line]);
 
-  // The roles line shows the word being read, its last word once passed, its first before.
-  const word = (i: number) =>
-    t.roles[i === line ? role : i < line ? t.roles.length - 1 : 0];
-  const said: ReactNode[] = t.lines.map((text, i) =>
-    i === ROLES_AT ? (
+  // The roles line is one sentence with the role that is up now set into it.
+  const said: ReactNode[] = t.lines.map((text, i) => {
+    if (i !== ROLES_AT) return <Line key={i} text={text} />;
+    const [before, after] = text.split("{role}");
+    return (
       <Fragment key={i}>
-        {text} <Flip key={word(i).word} {...word(i)} />
+        {before}
+        <Role at={role} />
+        <Line text={after} circle />
       </Fragment>
-    ) : (
-      <Line key={i} text={text} circle={i === t.lines.length - 1} />
-    ),
-  );
+    );
+  });
 
   return (
     <section
@@ -245,10 +283,11 @@ export function Manifesto() {
       style={{ "--steps": STEPS.length, "--step": STEP, "--wipe": WIPE } as CSSProperties}
     >
       <p className="sg-sr">
-        {t.lines.map((l, i) => (i === ROLES_AT ? `${l} ${t.roles.map((r) => r.word).join(" ")}` : l.replaceAll("*", ""))).join(" ")}
+        {t.lines.map((l) => l.replace("{role}", t.roles.map((r) => r.word).join(", ")).replaceAll("*", "")).join(" ")}
       </p>
-      <div className="sgx-pin" ref={pin} aria-hidden>
+      <div className="sgx-pin" ref={pin} data-late={turning ? "" : undefined} aria-hidden>
         <canvas className="sgx-wipe" ref={canvas} />
+        <span className="sgx-grey" />
         <p className="sgx-label">
           {t.label} <b>{String(line + 1).padStart(2, "0")}</b> / {String(t.lines.length).padStart(2, "0")}
         </p>
@@ -259,7 +298,9 @@ export function Manifesto() {
               className="sgx-pop"
               data-card={p.card ? "" : undefined}
               data-role={p.role !== undefined ? "" : undefined}
-              data-on={Number(k) === line && (p.role ?? role) === role ? "" : undefined}
+              data-on={
+                (p.role === undefined ? Number(k) === line : turning && p.role === role) ? "" : undefined
+              }
               style={
                 {
                   "--x": `${p.at[0]}%`,

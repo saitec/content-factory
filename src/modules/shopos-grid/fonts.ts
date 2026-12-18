@@ -1,13 +1,10 @@
-import { Inter_Tight, Rubik } from "next/font/google";
-
-/** All normal text, from the small notes to the manifesto: Inter Tight, as emblematica.agency sets it. */
-export const sans = Inter_Tight({ subsets: ["latin"], variable: "--sg-font" });
+import { Instrument_Sans } from "next/font/google";
 
 /**
- * Every headline, at its heaviest: Rubik, chosen from free stand-ins for Cobbler (which is
- * paid-only).
+ * One family for the whole site: Instrument Sans, a little narrow and sharply drawn. Headlines are
+ * its semibold set tight; everything else its regular and medium.
  */
-export const display = Rubik({
+export const sans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--sg-display",
+  variable: "--sg-font",
 });

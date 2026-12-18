@@ -123,8 +123,8 @@ export function Memory() {
             {t.layers.map((l, i) => (
               <li key={l.name} data-now={i === now ? "" : undefined} data-in={i <= now ? "" : undefined}>
                 <button type="button" onClick={() => go(i)} aria-current={i === now ? "step" : undefined}>
-                  {l.name}
                   <i aria-hidden />
+                  {l.name}
                 </button>
                 <div className="sgm-say">
                   <p>{l.text}</p>

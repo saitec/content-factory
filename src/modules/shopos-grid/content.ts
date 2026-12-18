@@ -54,22 +54,26 @@ export const studios: Studio[] = [
 
 /**
  * The studios' logos as soft, puffy felt patches (made in Sloosh). As the page opens they pop up
- * between “shop” and “os”, then grow into a band across the hero, big and overlapping. Each has
- * its shape (width over height), the solid colour (its own, a shade lighter) the whole screen turns when it is pointed at,
- * its place on a wide screen and on a phone, how far it is turned, and which lies over which.
- * A place is across, down and width, from the middle of the band, in units of a 1440 wide screen
- * (a 390 wide phone).
+ * between “shop” and “os”, then fly out to a ring round the statement, none over another. Each has
+ * its shape (width over height), its place on a wide screen and on a phone, how far it is turned,
+ * and the one flat colour the whole screen turns when it is pointed at. A place is across, down
+ * and width, from the middle of the screen, in units of a 1440 wide screen (a 390 wide phone).
+ *
+ * No two studios share a colour: coral, fluorescent lime, blue, rose, orange (KTLG's own) and
+ * yellow. Green is kept for Shopify work, as on the Cosmix card.
  */
 export interface Patch {
   id: string;
   name: string;
   src: string;
   ratio: number;
+  /** What the screen turns when it is pointed at. */
   tone: string;
   at: [x: number, y: number, w: number];
   phone: [x: number, y: number, w: number];
+  /** Where it heads as the page scrolls on: across and down, in hundredths of the screen, on a wide screen and then on a phone. */
+  out: [x: number, y: number, phoneX: number, phoneY: number];
   turn: number;
-  z: number;
   wide?: boolean;
   /** Its dark parts in cream, laid over it once the black is behind it. */
   light?: string;
@@ -83,22 +87,22 @@ export const patches: Patch[] = [
     name: "Herd Unherd",
     src: `${PATCH}/herdunherd.webp`,
     ratio: 868 / 855,
-    tone: "#ff5757",
-    at: [-570, 20, 335],
-    phone: [-108, -118, 168],
-    turn: -9,
-    z: 2,
+    tone: "#ff8176",
+    at: [-555, -92, 205],
+    phone: [-124, -142, 100],
+    out: [-16, 6, -64, 4],
+    turn: -8,
   },
   {
     id: "content-factory",
     name: "Content Factory",
     src: `${PATCH}/content-factory.webp`,
     ratio: 1000 / 578,
-    tone: "#b4f069",
-    at: [-285, -116, 386],
-    phone: [52, -165, 218],
-    turn: 5,
-    z: 4,
+    tone: "#d0fe0d",
+    at: [-215, -262, 290],
+    phone: [18, -272, 190],
+    out: [-34, -22, -30, -56],
+    turn: 4,
     wide: true,
   },
   {
@@ -106,22 +110,23 @@ export const patches: Patch[] = [
     name: "Crafeed",
     src: `${PATCH}/crafeed.webp`,
     ratio: 838 / 855,
-    tone: "#7cc0ff",
-    at: [88, -26, 350],
-    phone: [88, -22, 170],
+    tone: "#52a9fe",
+    at: [568, 4, 195],
+    phone: [126, 122, 100],
+    out: [42, -40, 64, -34],
     turn: 7,
-    z: 2,
   },
   {
     id: "4lunches",
     name: "4Lunches",
     src: `${PATCH}/4lunches.webp`,
-    ratio: 743 / 880,
-    tone: "#ffb7a3",
-    at: [-178, 130, 216],
-    phone: [-66, 18, 146],
-    turn: -6,
-    z: 3,
+    ratio: 1000 / 290,
+    tone: "#ffb1c8",
+    at: [-338, 236, 372],
+    phone: [-82, 134, 196],
+    out: [-44, 12, -78, 6],
+    turn: -4,
+    wide: true,
   },
   {
     id: "ktlg",
@@ -129,11 +134,11 @@ export const patches: Patch[] = [
     src: `${PATCH}/ktlg.webp`,
     light: `${PATCH}/ktlg-light.webp`,
     ratio: 1000 / 371,
-    tone: "#ff9040",
-    at: [446, -100, 462],
-    phone: [-46, 196, 254],
-    turn: 5,
-    z: 2,
+    tone: "#ff9a3c",
+    at: [288, -240, 320],
+    phone: [94, -150, 170],
+    out: [30, -10, 84, -22],
+    turn: 4,
     wide: true,
   },
   {
@@ -141,11 +146,11 @@ export const patches: Patch[] = [
     name: "Sloosh",
     src: `${PATCH}/sloosh.webp`,
     ratio: 910 / 424,
-    tone: "#ffe03d",
-    at: [392, 124, 450],
-    phone: [72, 104, 224],
-    turn: -6,
-    z: 5,
+    tone: "#ffdc4f",
+    at: [332, 224, 320],
+    phone: [26, 242, 180],
+    out: [34, 16, 96, 8],
+    turn: -5,
     wide: true,
   },
 ];
@@ -177,8 +182,10 @@ export const content = {
   },
   /**
    * Case studies as Bending Spoons' product cards: the brand's logo, what it moved, how, and a
-   * picture running off the card. All six are Crafeed's, in its own words. Under them, every brand
-   * we've worked with, in KTLG's grid.
+   * picture running off the card. All six are Crafeed's, in its own words. Each card's colour is
+   * drawn from its picture (NeceSera's and My Avni's are their backdrops, so picture and card are
+   * one), warm down the left and cool down the right. Under them, every brand we've worked with,
+   * in KTLG's grid.
    */
   cases: {
     title: "Case studies",
@@ -199,7 +206,7 @@ export const content = {
         result: "3× return on festive ads",
         how: ["Restructured the funnel across Meta and Google", "Launched limited sarees for Diwali and Karwa Chauth", "Brought in more first-time customers"],
         photo: "dressfolk",
-        bg: "#ff9fd0",
+        bg: "#8fb4ff",
         href: "/crafeed/work/dressfolk",
       },
       {
@@ -217,7 +224,7 @@ export const content = {
         result: "2× revenue, at a lower cost per order",
         how: ["Reworked the ad account and its audiences", "Tested editorial, founder-led and customer videos", "Made landing pages more personal"],
         photo: "necesera",
-        bg: "#8fb4ff",
+        bg: "#cbb8ef",
         href: "/crafeed/work/necesera",
       },
       {
@@ -234,7 +241,7 @@ export const content = {
         result: "40% more customers coming back",
         how: ["Made ads that answer real questions", "Sent emails made for each kind of customer", "Raised what each customer is worth over time"],
         photo: "myavni",
-        bg: "#cdb8ff",
+        bg: "#f6b3cf",
         href: "/crafeed/work/my-avni",
       },
     ] as Case[],
@@ -287,8 +294,8 @@ export const content = {
   /**
    * The manifesto, read in the middle of the screen as the page scrolls (after atulkhola.com): the
    * line being read is dark, the rest faint, and things pop up round it. The page turns white as it
-   * starts. The roles line flips through its words, each with its own colour and two felt objects,
-   * and lands on humans. *Starred* words get the pen.
+   * starts. The last line holds a role ({role}) that never stops turning over, each with its own
+   * colour and two felt objects. *Starred* words get the pen.
    */
   manifesto: {
     label: "Manifesto",
@@ -296,15 +303,14 @@ export const content = {
       "ShopOS is an AI lab.",
       "We acquire creative studios, and accelerate them with AI.",
       "With AI making everything, standing out takes *meaning, craft and people.*",
-      "It takes",
-      "Humans, to make something *magical.*",
+      "It takes {role} together to make something *magical.*",
     ],
     roles: [
-      { word: "storytellers.", ink: "#e0262b", art: ["book", "bubble"] },
-      { word: "designers.", ink: "#2463eb", art: ["pencil", "palette"] },
-      { word: "directors.", ink: "#f25c05", art: ["clapper", "megaphone"] },
-      { word: "technologists.", ink: "#7a5af0", art: ["robot", "computer"] },
-      { word: "humans.", ink: "#f0307e", art: ["hand", "heart"] },
+      { word: "storytellers", ink: "#e0262b", art: ["book", "bubble"] },
+      { word: "designers", ink: "#2463eb", art: ["pencil", "palette"] },
+      { word: "directors", ink: "#f25c05", art: ["clapper", "megaphone"] },
+      { word: "technologists", ink: "#7a5af0", art: ["robot", "computer"] },
+      { word: "humans", ink: "#f0307e", art: ["hand", "heart"] },
     ],
   },
   /**
@@ -340,6 +346,9 @@ export const content = {
       text: "for what we’re making",
     },
     place: "ShopOS AI Labs, 2026",
+    /** Where the studio is, and the time there, on the last screen. */
+    city: "Bengaluru, India",
+    zone: { name: "Asia/Kolkata", short: "IST", label: "Local time" },
     /**
      * The last screen, after littleplains.com: a calm film that fills it, with the hero's line
      * over it once more. The film is Content Factory's closing field (public/closer).
