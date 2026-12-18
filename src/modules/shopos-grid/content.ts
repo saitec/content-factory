@@ -98,7 +98,7 @@ export const patches: Patch[] = [
     name: "Content Factory",
     src: `${PATCH}/content-factory.webp`,
     ratio: 1000 / 578,
-    tone: "#d0fe0d",
+    tone: "#e6ff7d",
     at: [-215, -262, 290],
     phone: [18, -272, 190],
     out: [-34, -22, -30, -56],
@@ -182,9 +182,8 @@ export const content = {
   },
   /**
    * Case studies as Bending Spoons' product cards: the brand's logo, what it moved, how, and a
-   * picture running off the card. All six are Crafeed's, in its own words. Each card's colour is
-   * drawn from its picture (NeceSera's and My Avni's are their backdrops, so picture and card are
-   * one), warm down the left and cool down the right. Under them, every brand we've worked with,
+   * picture running off the card. All six are Crafeed's, in its own words. The card colours are
+   * one set of light tints, equally light, each in the hue of its picture. Under them, every brand we've worked with,
    * in KTLG's grid.
    */
   cases: {
@@ -197,7 +196,7 @@ export const content = {
         result: "7× growth in Shopify revenue",
         how: ["Rebuilt paid ads across Meta and Google", "Paired customer videos with ads that teach", "Sharply cut the cost of a new customer"],
         photo: "cosmix",
-        bg: "#a9e6a0",
+        bg: "#c1f0c1",
         href: "/crafeed/work/paid-ads",
       },
       {
@@ -206,7 +205,7 @@ export const content = {
         result: "3× return on festive ads",
         how: ["Restructured the funnel across Meta and Google", "Launched limited sarees for Diwali and Karwa Chauth", "Brought in more first-time customers"],
         photo: "dressfolk",
-        bg: "#8fb4ff",
+        bg: "#c3ddff",
         href: "/crafeed/work/dressfolk",
       },
       {
@@ -215,7 +214,7 @@ export const content = {
         result: "120% growth in revenue",
         how: ["Made a fresh bank of unboxings, flatlays and jokes", "Scaled the winners into new audiences", "Brought more customers back"],
         photo: "oddgiraffe",
-        bg: "#ffe14d",
+        bg: "#faed9e",
         href: "/crafeed/work/odd-giraffe",
       },
       {
@@ -224,7 +223,7 @@ export const content = {
         result: "2× revenue, at a lower cost per order",
         how: ["Reworked the ad account and its audiences", "Tested editorial, founder-led and customer videos", "Made landing pages more personal"],
         photo: "necesera",
-        bg: "#cbb8ef",
+        bg: "#e0d2fd",
         href: "/crafeed/work/necesera",
       },
       {
@@ -233,7 +232,7 @@ export const content = {
         result: "A lower cost for every new customer",
         how: ["Moved from broad audiences to new pet parents", "Ran campaigns for supplements, grooming and treats", "Won more repeat orders"],
         photo: "petsy",
-        bg: "#ff8674",
+        bg: "#ffcfb6",
         href: "/crafeed/work/petsy",
       },
       {
@@ -241,7 +240,7 @@ export const content = {
         result: "40% more customers coming back",
         how: ["Made ads that answer real questions", "Sent emails made for each kind of customer", "Raised what each customer is worth over time"],
         photo: "myavni",
-        bg: "#f6b3cf",
+        bg: "#fccbdd",
         href: "/crafeed/work/my-avni",
       },
     ] as Case[],
@@ -295,7 +294,7 @@ export const content = {
    * The manifesto, read in the middle of the screen as the page scrolls (after atulkhola.com): the
    * line being read is dark, the rest faint, and things pop up round it. The page turns white as it
    * starts. The last line holds a role ({role}) that never stops turning over, each with its own
-   * colour and two felt objects. *Starred* words get the pen.
+   * colour and two felt objects; its line break is kept. *Starred* words get the pen.
    */
   manifesto: {
     label: "Manifesto",
@@ -303,7 +302,7 @@ export const content = {
       "ShopOS is an AI lab.",
       "We acquire creative studios, and accelerate them with AI.",
       "With AI making everything, standing out takes *meaning, craft and people.*",
-      "It takes {role} together to make something *magical.*",
+      "It takes {role} together\nto make something *magical.*",
     ],
     roles: [
       { word: "storytellers", ink: "#e0262b", art: ["book", "bubble"] },
