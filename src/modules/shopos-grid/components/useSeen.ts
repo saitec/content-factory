@@ -1,23 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/** A ref for a block that gets data-in the first time it comes up into view. */
-export function useSeen<T extends HTMLElement>() {
+/** A ref for a block, and whether it has come up into view yet (it only ever turns true). */
+export function useSeen<T extends HTMLElement>(margin = "0px 0px -15% 0px") {
   const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const seen = new IntersectionObserver(
+    const io = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
-        el.setAttribute("data-in", "");
-        seen.disconnect();
+        setSeen(true);
+        io.disconnect();
       },
-      { rootMargin: "0px 0px -15% 0px" },
+      { rootMargin: margin },
     );
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
-  return ref;
+    io.observe(el);
+    return () => io.disconnect();
+  }, [margin]);
+  return [ref, seen] as const;
 }

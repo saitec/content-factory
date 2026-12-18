@@ -1,14 +1,13 @@
-import { Manrope, Tinos } from "next/font/google";
+import { Inter_Tight, Rubik } from "next/font/google";
 
-/** The face of the ShopOS site, after the Wearhouse sign-in. */
-export const manrope = Manrope({ subsets: ["latin"], variable: "--sg-font" });
+/** All normal text, from the small notes to the manifesto: Inter Tight, as emblematica.agency sets it. */
+export const sans = Inter_Tight({ subsets: ["latin"], variable: "--sg-font" });
 
 /**
- * A plain Times, after Immersive Garden's PSTimes: the hero headline and the story's Roman
- * numerals. Small text beside it is Helvetica Neue from the system (--sans in grid.css).
+ * Every headline, at its heaviest: Rubik, chosen from free stand-ins for Cobbler (which is
+ * paid-only).
  */
-export const serif = Tinos({
+export const display = Rubik({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--sg-serif",
+  variable: "--sg-display",
 });
