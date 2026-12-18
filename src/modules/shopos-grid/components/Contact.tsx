@@ -1,18 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { content } from "../content";
 import { useSeen } from "./useSeen";
 
+const t = content.contact;
+
 /**
- * Where to write, open on the page with no frame round it: the warehouse as a fine line drawing,
- * one line under it, and the address. The dots fade out softly behind it.
+ * How the page ends, after littleplains.com: a tall building that draws itself as it is reached,
+ * one line under it and where to write. Then a last screen: a calm film that fills it, with the
+ * name on top and the hero's line across it.
  */
 export function Contact() {
-  const t = content.contact;
-  const box = useSeen<HTMLDivElement>();
+  // The drawing starts the moment it loads, so it is only loaded once it is on screen.
+  const [pic, seen] = useSeen<HTMLDivElement>("0px 0px -25% 0px");
   const [copied, setCopied] = useState(false);
+
+  // The film is only fetched when the last screen is near, and never for someone who asked for calm.
+  const [scene, near] = useSeen<HTMLDivElement>("100% 0px");
+  const film = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = film.current;
+    if (!near || !v || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.src = t.scene.film;
+    v.play().catch(() => {});
+  }, [near]);
+
   const copy = () => {
     navigator.clipboard?.writeText(t.mail).then(() => {
       setCopied(true);
@@ -20,17 +34,14 @@ export function Contact() {
     });
   };
   return (
-    <section className="sgc" id="contact">
-      <div className="sg-col sgc-in" ref={box}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- one small drawing, sized by CSS */}
-        <img
-          className="sgc-pic"
-          src={t.picture.src}
-          width={t.picture.width}
-          height={t.picture.height}
-          alt=""
-          loading="lazy"
-        />
+    <footer className="sgc" id="contact">
+      <div className="sgc-in">
+        <div className="sgc-pic" ref={pic}>
+          {seen && (
+            // eslint-disable-next-line @next/next/no-img-element -- a drawing that animates itself
+            <img src={t.picture.src} width={t.picture.width} height={t.picture.height} alt="" />
+          )}
+        </div>
         <p className="sgc-line">{t.line}</p>
         <p className="sgc-way">
           <a href={`mailto:${t.mail}`}>{t.mail}</a>
@@ -58,6 +69,11 @@ export function Contact() {
           <span>{t.link.text}</span>
         </p>
       </div>
-    </section>
+      <div className="sgc-scene" ref={scene}>
+        <video ref={film} poster={t.scene.still} muted loop playsInline preload="none" aria-hidden tabIndex={-1} />
+        <p className="sgc-place">{t.place}</p>
+        <p className="sgc-end">{t.scene.line}</p>
+      </div>
+    </footer>
   );
 }
