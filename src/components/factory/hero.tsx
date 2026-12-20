@@ -6,6 +6,7 @@ import { Dots } from "./dots";
 import { lerp, useFrame } from "./frame";
 import { lineCamera, ON_BELT, runLength, spot, TALL, WIDE, type Line } from "./line";
 import { byId } from "./pieces";
+import { titleFont } from "./title-font";
 import s from "./factory.module.css";
 
 /**
@@ -37,7 +38,7 @@ export function Hero({ wideBack, wideFront, tallBack, tallFront }: { wideBack: R
       ))}
       <Run line={WIDE} back={wideBack} front={wideFront} className={s.onlyWide} />
       <Run line={TALL} back={tallBack} front={tallFront} className={s.onlyTall} />
-      <h1 id="name" className={s.poster} aria-label="Content Factory">
+      <h1 id="name" className={`${s.poster} ${titleFont.className}`} aria-label="Content Factory">
         <span aria-hidden="true">Content</span>
         <span aria-hidden="true">Factory</span>
       </h1>

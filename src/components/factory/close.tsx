@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { TalkButton } from "./button";
 import { Dots } from "./dots";
 import { lerp, ramp, useFrame } from "./frame";
+import { titleFont } from "./title-font";
 import s from "./factory.module.css";
 
 /** The end mirrors the start: the same giant type and the same frames, which settle around the one button. */
@@ -43,7 +44,7 @@ export function Close() {
           <div ref={(el) => void (shapes.current[2] = el)} className={s.closeFrame} data-n="c" aria-hidden="true" />
         </div>
         <p className={s.closeNote}>A 20-minute call. You see a week of output before you sign anything.</p>
-        <h2 ref={type} id="close" className={s.closeType} aria-label="Start your factory">
+        <h2 ref={type} id="close" className={`${s.closeType} ${titleFont.className}`} aria-label="Start your factory">
           <span aria-hidden="true">Start</span>
           <span aria-hidden="true">your</span>
           <span aria-hidden="true">factory</span>

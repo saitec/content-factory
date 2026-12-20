@@ -24,7 +24,7 @@ This is the second version. The first one was coral, pink and violet. It was rep
 - **Colour.** White page, deep green ink, and the Content Factory green (`#e7ff07`). One darker step of the same green shades the drawings. The only other colour comes from the posts themselves.
 - **Hero object.** A production line of posts in place of one robot arm.
 - **Drawings.** Their floor is a rendered film. Ours is drawn in code, so it stays sharp and weighs almost nothing.
-- **Type.** Our own pick, not their custom face.
+- **Type.** Our own picks, not their custom face: Rubik Black for the two giant titles, Outfit for everything else.
 
 ## Copy rules
 
