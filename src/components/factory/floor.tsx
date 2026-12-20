@@ -21,7 +21,7 @@ const TALL = 236;
 const sized = (id: string, h = TALL): [number, number] => [Math.round(Math.min(300, h * RATIO[byId[id].ratio])), Math.round(Math.min(300, h * RATIO[byId[id].ratio]) / RATIO[byId[id].ratio])];
 
 /** Along the first stretch: every second post is a winner. None of the others is in the rail further down. */
-const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "zubbo-ad", "blipo-thumb", "zubbo-ugc", "ovvie-carousel", "zubbo-carousel", "norrow-ad", "zubbo-fries", "hushel-ugc", "zubbo-thumb", "ovvie-ad", "zubbo-night"];
+const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "zubbo-ad", "blipo-loud", "zubbo-ugc", "ovvie-carousel", "zubbo-carousel", "norrow-ad", "zubbo-fries", "hushel-ugc", "zubbo-thumb", "ovvie-ad", "zubbo-night"];
 /** One winner, so that what goes into the copier is what comes out of it. */
 const wins = (id: string) => id.startsWith("zubbo");
 /** What a winner comes back as: seven different posts for the same sauce. */

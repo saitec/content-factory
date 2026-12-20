@@ -24,7 +24,7 @@ const c = camera(45, 36, 1, [470, 246]);
 const FILL = { lime: ["#e7ff07", "#dbf200", "#c4d800"], paper: ["#ffffff", "#f6f7f1", "#e9ebe1"] };
 /** Posts that were stopped, and how far each one drops out of the frame. */
 const STOPPED = [
-  { id: "blipo-thumb", x: 120, y: 560, w: 190, h: 107, turn: -14, fall: 118 },
+  { id: "blipo-loud", x: 120, y: 560, w: 190, h: 107, turn: -14, fall: 118 },
   { id: "norrow-ugc", x: 318, y: 540, w: 96, h: 170, turn: 11, fall: 112 },
 ];
 

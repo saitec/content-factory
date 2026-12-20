@@ -60,7 +60,7 @@ export default function Page() {
                   <Image src={c.lead} alt={c.alt} fill sizes="100vw" className={s.cover} />
                   <div className={s.set}>
                     {c.set.map((id) => (
-                      <div key={id} className={s.setPost} style={{ aspectRatio: RATIO[byId[id].ratio] }}>
+                      <div key={id} className={s.setPost} data-wide={byId[id].ratio === "16:9" || undefined} style={{ aspectRatio: RATIO[byId[id].ratio] }}>
                         <Clip piece={byId[id]} sizes="(max-width: 1023px) 28vw, 18vw" />
                         <span className={s.format}>{byId[id].format}</span>
                       </div>

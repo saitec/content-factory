@@ -8,7 +8,7 @@ import s from "./factory.module.css";
 
 /** Four columns of posts. Every piece is here once, then the column repeats itself to loop. */
 const COLUMNS = [
-  ["norrow-ad", "ovvie-ugc", "blipo-thumb", "zubbo-fries", "hushel-post", "ovvie-drop"],
+  ["norrow-ad", "ovvie-ugc", "blipo-loud", "zubbo-fries", "hushel-post", "ovvie-drop"],
   ["hushel-ugc", "zubbo-toast", "norrow-walk", "ovvie-carousel", "hushel-ad", "blipo-powder"],
   ["ovvie-ad", "blipo-story", "zubbo-thumb", "norrow-ugc", "zubbo-night", "ovvie-fall"],
   ["norrow-detail", "zubbo-ugc", "hushel-cat", "zubbo-carousel", "blipo-ugc", "zubbo-ad", "zubbo-pour"],
