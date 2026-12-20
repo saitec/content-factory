@@ -20,12 +20,12 @@ const STEPS = [
 const TALL = 236;
 const sized = (id: string, h = TALL): [number, number] => [Math.round(Math.min(300, h * RATIO[byId[id].ratio])), Math.round(Math.min(300, h * RATIO[byId[id].ratio]) / RATIO[byId[id].ratio])];
 
-/** Along the first stretch: every second post is a winner. None of the others is in the rail further down. */
-const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "zubbo-ad", "blipo-loud", "zubbo-ugc", "ovvie-carousel", "zubbo-carousel", "norrow-ad", "zubbo-fries", "hushel-ugc", "zubbo-thumb", "ovvie-ad", "zubbo-night"];
+/** Along the first stretch: every second post is a winner, and the three of them come round twice, far apart. */
+const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "zubbo-ad", "blipo-loud", "zubbo-carousel", "ovvie-carousel", "zubbo-pour", "norrow-ad", "zubbo-ad", "hushel-ugc", "zubbo-carousel"];
 /** One winner, so that what goes into the copier is what comes out of it. */
 const wins = (id: string) => id.startsWith("zubbo");
-/** What a winner comes back as: seven different posts for the same sauce. */
-const AGAIN = ["zubbo-fries", "zubbo-ad", "zubbo-ugc", "zubbo-toast", "zubbo-pour", "zubbo-night", "zubbo-carousel"];
+/** What a winner comes back as: five new posts for the same sauce, none of which went in. */
+const AGAIN = ["zubbo-fries", "zubbo-night", "zubbo-ugc", "zubbo-toast", "zubbo-thumb"];
 const ON_SHELF = [
   ["ovvie-ugc", "norrow-ad", "hushel-ad", "zubbo-ugc"],
   ["blipo-ugc", "ovvie-ad", "norrow-walk", "ovvie-carousel"],
@@ -206,7 +206,7 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
             }),
           )}
           {FIRST.map((id, i) => (
-            <Slab key={id} id={id} size={A.sizes[i]} innerRef={(el) => void (first.current[i] = el)} />
+            <Slab key={i} id={id} size={A.sizes[i]} innerRef={(el) => void (first.current[i] = el)} />
           ))}
           {AGAIN.map((id, i) => (
             <Slab key={id} id={id} size={B.sizes[i]} innerRef={(el) => void (again.current[i] = el)} />

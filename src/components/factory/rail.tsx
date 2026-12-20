@@ -21,6 +21,8 @@ export function Rail() {
   const [[page, pages], setPage] = useState<[number, number]>([0, 1]);
   /** Where the arrows last sent the row, until it gets there: quick presses add up. */
   const goal = useRef<number | null>(null);
+  /** When the row last moved. Once it rests, for whatever reason, the goal no longer counts. */
+  const moved = useRef(0);
 
   /** Where the row can stop: at the start of each post, and at its end. A last stop too small to see is left out. */
   const stops = (el: HTMLElement) => {
@@ -39,14 +41,20 @@ export function Rail() {
       setPage(([p, n]) => (p === near && n === at.length ? [p, n] : [near, at.length]));
     };
     read();
+    const scrolled = () => {
+      moved.current = performance.now();
+      read();
+    };
     const free = () => (goal.current = null);
-    el.addEventListener("scroll", read, { passive: true });
+    el.addEventListener("scroll", scrolled, { passive: true });
+    el.addEventListener("keydown", free);
     el.addEventListener("pointerdown", free, { passive: true });
     el.addEventListener("wheel", free, { passive: true });
     const ro = new ResizeObserver(read);
     ro.observe(el);
     return () => {
-      el.removeEventListener("scroll", read);
+      el.removeEventListener("scroll", scrolled);
+      el.removeEventListener("keydown", free);
       el.removeEventListener("pointerdown", free);
       el.removeEventListener("wheel", free);
       ro.disconnect();
@@ -55,9 +63,12 @@ export function Rail() {
 
   const go = (by: number) => {
     const el = ref.current;
+    const now = performance.now();
+    if (now - moved.current > 250) goal.current = null;
     const to = (goal.current ?? page) + by;
     if (!el || to < 0 || to >= pages) return;
     goal.current = to;
+    moved.current = now;
     el.scrollTo({ left: stops(el)[to], behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 

@@ -1,6 +1,6 @@
 # Design review, round 1
 
-Shots are in `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r1-design/` (called `S/` below). Their frames are in `/private/tmp/claude-502/s/451621519085/scratchpad/mind/shots/`. Shots were taken in Chromium. The pile drawing and the first headline were also checked in WebKit.
+Shots are in `scratch/qc/r1-design/` (called `S/` below). Their frames are in `scratch/mind/shots/`. Shots were taken in Chromium. The pile drawing and the first headline were also checked in WebKit.
 
 ## Verdict
 

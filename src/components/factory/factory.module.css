@@ -47,6 +47,10 @@
 .page li {
   text-wrap: pretty;
 }
+/* Safari balances this one into a longer last line, which runs into the press. */
+.page .heroLine {
+  text-wrap: wrap;
+}
 .keep {
   white-space: nowrap;
 }
@@ -129,6 +133,11 @@
 }
 .header[data-down="true"] .mark::before {
   opacity: 1;
+}
+@media (scripting: none) {
+  .mark::before {
+    opacity: 1;
+  }
 }
 .mark .logo {
   width: 92px;
@@ -506,7 +515,7 @@
 }
 .poster span + span {
   margin-left: auto;
-  margin-right: -0.02em;
+  margin-right: 0.025em;
   animation-delay: 0.09s;
 }
 @keyframes rise {
@@ -546,7 +555,7 @@
   }
   .poster {
     top: 100px;
-    font-size: 18.9vw;
+    font-size: 18.3vw;
     line-height: 0.98;
   }
   .heroFrame {
@@ -752,7 +761,7 @@
 }
 /* A wide one takes its size from its width, or it would reach the product. */
 .set .setPost[data-wide]:nth-child(3) {
-  height: 38%;
+  height: 30%;
 }
 .format,
 .chip {
@@ -770,12 +779,15 @@
   background: #fff;
   font-size: 13px;
 }
-/* A wide thumbnail has its headline on the left, so its label sits on the right. */
+/* A wide thumbnail has its headline on the left and the product low down, so its label sits top right. */
 .setPost[data-wide] .format {
+  top: 10px;
   right: 10px;
+  bottom: auto;
   left: auto;
 }
-@media (max-width: 767px) {
+/* Where it is small there is no room for a label beside its headline. */
+@media (max-width: 767px), (max-height: 559px), (min-width: 1024px) and (max-width: 1599px) {
   .setPost[data-wide] .format {
     display: none;
   }
@@ -1498,17 +1510,19 @@
   text-align: center;
   text-wrap: balance;
   opacity: var(--said, 1);
-  transform: translateX(-50%);
+  /* It travels with the square above it, so the space between them never changes. */
+  transform: translate3d(-50%, calc(var(--mid) * var(--drop, 0)), 0);
 }
 .closeType {
   position: absolute;
   z-index: 2;
-  top: 4.5vw;
+  /* Clear of the logo plate. */
+  top: max(4.5vw, min(92px, 10svh));
   right: var(--gutter);
   left: var(--gutter);
   font-size: min(17.1vw, 30svh);
   font-weight: 900;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 0.98;
   pointer-events: none;
 }
@@ -1524,9 +1538,10 @@
     --mid: 32vw;
   }
 }
-/* On phones nothing is pinned: the type, the frames and the line stand under each other. The same for
-   anyone who asked for less motion or has no JavaScript, or the type would never leave the line. */
-@media (max-width: 767px), (prefers-reduced-motion: reduce), (scripting: none) {
+/* On phones nothing is pinned, upright or on their side: the type, the frames and the line stand under
+   each other. The same for anyone who asked for less motion or has no JavaScript, or the type would
+   never leave the line. */
+@media (max-width: 767px), (max-height: 559px), (prefers-reduced-motion: reduce), (scripting: none) {
   .close {
     height: auto;
     padding-bottom: 88px;
@@ -1569,7 +1584,7 @@
 }
 @media (max-width: 767px) {
   .closeType {
-    font-size: 22.4vw;
+    font-size: 22vw;
   }
   .closeShapes {
     gap: 10px;

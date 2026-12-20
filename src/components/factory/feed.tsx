@@ -10,7 +10,7 @@ import s from "./factory.module.css";
 const COLUMNS = [
   ["norrow-ad", "ovvie-ugc", "blipo-loud", "zubbo-fries", "hushel-post", "ovvie-drop"],
   ["hushel-ugc", "zubbo-toast", "norrow-walk", "ovvie-carousel", "hushel-ad", "blipo-powder"],
-  ["ovvie-ad", "blipo-story", "zubbo-thumb", "norrow-ugc", "zubbo-night", "ovvie-fall"],
+  ["ovvie-ad", "blipo-story", "zubbo-thumb", "ovvie-fall", "zubbo-night", "norrow-ugc"],
   ["norrow-detail", "zubbo-ugc", "hushel-cat", "zubbo-carousel", "blipo-ugc", "zubbo-ad", "zubbo-pour"],
 ];
 /** Screens a minute, so to speak: each column at its own pace, every second one the other way. */

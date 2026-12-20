@@ -81,11 +81,23 @@ export function useFrame(ref: RefObject<HTMLElement | null>, fn: (f: Frame) => v
       { rootMargin: "25% 0px" },
     );
     io.observe(el);
+    // Safari only looks for lazy pictures when the page scrolls, not when one is moved by a transform,
+    // so some would stay blank. From a screen and a half away they are all asked for.
+    const ahead = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
+        el.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = "eager"));
+        ahead.disconnect();
+      },
+      { rootMargin: "150% 0px" },
+    );
+    ahead.observe(el);
     return () => {
       near = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      ahead.disconnect();
     };
   }, [ref, pinned]);
 }

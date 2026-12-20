@@ -2,7 +2,7 @@
 
 Page: http://localhost:3241/v2. Checked at 1440x900 and 390x844 in Chromium, with a few checks in WebKit.
 
-Shot paths below are relative to `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r1-motion/`. Code paths are relative to `src/components/factory/`.
+Shot paths below are relative to `scratch/qc/r1-motion/`. Code paths are relative to `src/components/factory/`.
 
 ## Verdict
 

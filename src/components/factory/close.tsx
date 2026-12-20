@@ -7,6 +7,9 @@ import { lerp, ramp, useFrame } from "./frame";
 import { titleFont } from "./title-font";
 import s from "./factory.module.css";
 
+/** How far down each frame starts, as a share of its own height. */
+const FROM = [46, 18, 62];
+
 /** The end mirrors the start: the same giant type and the same frames, which settle around the one button. */
 export function Close() {
   const ref = useRef<HTMLElement>(null);
@@ -17,13 +20,14 @@ export function Close() {
   useFrame(
     ref,
     ({ top, progress, width, still }) => {
-      const pinned = width >= 768 && !still;
+      const pinned = width >= 768 && window.innerHeight >= 560 && !still;
       const t = pinned ? progress : 1;
-      if (type.current) type.current.style.transform = pinned ? `translate3d(0,${-112 * ramp(t, 0.04, 0.82)}%,0)` : "";
+      if (type.current) type.current.style.transform = pinned ? `translate3d(0,${-118 * ramp(t, 0.04, 0.82)}%,0)` : "";
       const settle = still ? 1 : pinned ? ramp(t, 0, 1) : 1 - ramp(top, 0.1, 0.9);
       // The button's words and the line under it wait until the type has gone past.
       pin.current?.style.setProperty("--said", String(pinned ? ramp(t, 0.46, 0.6) : 1));
-      [46, 18, 62].forEach((from, i) => {
+      pin.current?.style.setProperty("--drop", String((FROM[1] / 100) * (1 - settle)));
+      FROM.forEach((from, i) => {
         const el = shapes.current[i];
         if (el) el.style.transform = `translate3d(0,${lerp(from, 0, settle)}%,0)`;
       });

@@ -1,6 +1,6 @@
 # Engineering review, round 2
 
-Commit 806ef83, /v2 and /v2/talk. Checked in Chromium and WebKit. Shots and logs are in `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r2-eng/` (called `S/` below): `cr.log`, `wk.log`, `x-cr.log`, `x-wk.log`.
+Commit 806ef83, /v2 and /v2/talk. Checked in Chromium and WebKit. Shots and logs are in `scratch/qc/r2-eng/` (called `S/` below): `cr.log`, `wk.log`, `x-cr.log`, `x-wk.log`.
 
 ## 1. Verdict
 

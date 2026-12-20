@@ -43,7 +43,7 @@ export const pieces: Piece[] = [
   still("norrow-detail", "Post", "1:1", "Water beading on yellow rain fabric"),
   still("blipo-ugc", "UGC", "9:16", "A speaker strapped to a pink bicycle by the sea"),
   still("ovvie-ad", "Ad", "4:5", "Serum bottle on wet pink tiles: Skin, but awake."),
-  still("zubbo-fries", "Reel", "9:16", "Chilli sauce dripping over a cone of fries"),
+  still("zubbo-fries", "Post", "9:16", "Chilli sauce dripping over a cone of fries"),
   still("zubbo-night", "Ad", "4:5", "Hot sauce alone in a fridge door at night: Midnight is dinner"),
   still("zubbo-toast", "Post", "1:1", "A smiley face in hot sauce on a fried egg on toast"),
   still("hushel-ugc", "UGC", "9:16", "Someone laughing in a kitchen lit by a glass lamp"),
@@ -66,7 +66,7 @@ export const campaigns: Campaign[] = [
   campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a white shelf", ["hushel-cat", "hushel-ad", "hushel-ugc"]),
   campaign("Blipo", "Tech", "A violet Blipo speaker on jumping lime powder", ["blipo-story", "blipo-ugc", "blipo-loud"]),
   campaign("Norrow", "Fashion", "Someone in a yellow Norrow rain shell in falling rain", ["norrow-walk", "norrow-ad", "norrow-detail"]),
-  campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on white", ["zubbo-fries", "zubbo-ad", "zubbo-toast"]),
+  campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on white", ["zubbo-fries", "zubbo-night", "zubbo-toast"]),
   campaign("Ovvie", "Beauty", "An Ovvie serum bottle in clear gel", ["ovvie-drop", "ovvie-carousel", "ovvie-ad"]),
 ];
 

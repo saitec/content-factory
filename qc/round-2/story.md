@@ -1,6 +1,6 @@
 # Story review, round 2
 
-Commit 806ef83. Shots: `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r2-story/` (short paths start there). Code paths start at `src/components/factory/`.
+Commit 806ef83. Shots: `scratch/qc/r2-story/` (short paths start there). Code paths start at `src/components/factory/`.
 
 ## Verdict
 

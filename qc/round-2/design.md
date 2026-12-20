@@ -1,6 +1,6 @@
 # Design review, round 2
 
-Commit 806ef83, http://localhost:3241/v2 and /v2/talk. Chromium at 1440, 1024, 768 and 390, WebKit at 1440 and 390. Shots are in `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r2-design/` (short paths start there). Styles are in `src/components/factory/factory.module.css`.
+Commit 806ef83, http://localhost:3241/v2 and /v2/talk. Chromium at 1440, 1024, 768 and 390, WebKit at 1440 and 390. Shots are in `scratch/qc/r2-design/` (short paths start there). Styles are in `src/components/factory/factory.module.css`.
 
 ## Verdict
 

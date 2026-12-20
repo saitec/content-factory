@@ -2,7 +2,7 @@
 
 Page: http://localhost:3241/v2, commit 806ef83. Stepped frame by frame at 1440x900 and 390x844 in Chromium. The sorting arm, the copier and the slide wipe were checked again in WebKit.
 
-Shot paths are relative to `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r2-motion/`. Code paths are relative to `src/components/factory/`.
+Shot paths are relative to `scratch/qc/r2-motion/`. Code paths are relative to `src/components/factory/`.
 
 ## Verdict
 

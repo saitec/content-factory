@@ -1,6 +1,6 @@
 # Story review, round 1
 
-Shots: `/private/tmp/claude-502/s/451621519085/scratchpad/qc/r1-story/` (short paths below start there). Code paths start at `src/components/factory/` unless they say otherwise.
+Shots: `scratch/qc/r1-story/` (short paths below start there). Code paths start at `src/components/factory/` unless they say otherwise.
 
 ## Verdict
 

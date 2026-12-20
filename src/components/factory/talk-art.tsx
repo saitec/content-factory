@@ -10,7 +10,7 @@ const BELT = { x: 150, y: 60, z: 114 };
 const POSTS = [
   { id: "blipo-story", x: 190 },
   { id: "zubbo-ad", x: 345 },
-  { id: "norrow-ad", x: 545 },
+  { id: "hushel-ad", x: 545 },
 ].map((p) => {
   const h = 210;
   const { src } = getImageProps({ src: byId[p.id].src, alt: "", width: 256, height: 256 }).props;

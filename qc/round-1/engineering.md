@@ -1,6 +1,6 @@
 # Engineering review, round 1
 
-Commit 0d12f05, http://localhost:3241/v2 and /v2/talk. Shots and logs are in /private/tmp/claude-502/s/451621519085/scratchpad/qc/r1-eng/ (called `r1-eng/` below).
+Commit 0d12f05, http://localhost:3241/v2 and /v2/talk. Shots and logs are in scratch/qc/r1-eng/ (called `r1-eng/` below).
 
 ## 1. Verdict
 
