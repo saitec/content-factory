@@ -27,11 +27,11 @@ export const pieces: Piece[] = [
   film("norrow-walk", "Reel", "9:16", "Someone walking through heavy rain in a yellow shell"),
   still("hushel-post", "Post", "1:1", "Five glass lamps lined up by height"),
   film("ovvie-fall", "Product film", "16:9", "A serum bottle dropping through water"),
-  still("zubbo-ugc", "UGC", "9:16", "A man laughing with a slice of pizza covered in hot sauce"),
+  still("zubbo-ugc", "UGC", "9:16", "Someone laughing with a slice of pizza covered in hot sauce"),
   still("blipo-story", "Ad", "9:16", "A speaker on a wobbling tower of jelly: Small. Not quiet."),
   still("ovvie-carousel", "Carousel", "1:1", "First slide of a carousel: The two minute routine"),
   still("zubbo-thumb", "Thumbnail", "16:9", "Video thumbnail: One sauce. Everything."),
-  still("norrow-ugc", "UGC", "9:16", "A man trying on a yellow rain shell in his hallway"),
+  still("norrow-ugc", "UGC", "9:16", "Someone trying on a yellow rain shell in a hallway"),
   still("hushel-ad", "Ad", "4:5", "A lamp on a chair beside a slice of cake: Turn the big light off."),
   film("zubbo-pour", "Reel", "9:16", "Chilli sauce poured over dumplings"),
   still("blipo-thumb", "Thumbnail", "16:9", "Video thumbnail: How is it this loud?"),
@@ -43,7 +43,7 @@ export const pieces: Piece[] = [
   still("norrow-detail", "Post", "1:1", "Water beading on yellow rain fabric"),
   still("blipo-ugc", "UGC", "9:16", "A speaker strapped to a pink bicycle by the sea"),
   still("ovvie-ad", "Ad", "4:5", "Serum bottle on wet pink tiles: Skin, but awake."),
-  still("hushel-ugc", "UGC", "9:16", "A woman laughing in a kitchen lit by a glass lamp"),
+  still("hushel-ugc", "UGC", "9:16", "Someone laughing in a kitchen lit by a glass lamp"),
 ];
 
 export const byId = Object.fromEntries(

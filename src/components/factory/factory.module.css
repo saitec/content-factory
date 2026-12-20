@@ -99,18 +99,28 @@
   justify-content: space-between;
   padding: 20px var(--gutter);
   pointer-events: none;
-  transition: transform 0.5s var(--ease);
-}
-.header[data-away="true"]:not(:focus-within) {
-  transform: translateY(-120%);
 }
 .mark,
 .nav {
   pointer-events: auto;
 }
 .mark {
+  position: relative;
   display: block;
   color: var(--ink);
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px -14px;
+  border-radius: 20px;
+  background: var(--pale);
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+.header[data-down="true"] .mark::before {
+  opacity: 1;
 }
 .mark .logo {
   width: 92px;
@@ -514,7 +524,7 @@
     left: 0;
     width: auto;
     margin: 0 var(--gutter);
-    padding-top: 12px;
+    padding-top: 56px;
     font-size: 22px;
   }
   .runPost {

@@ -12,18 +12,15 @@ const NAV = [
   { href: "/v2#learns", label: "How it learns" },
 ];
 
-/** Steps out of the way while you read down, and comes back as soon as you scroll up. */
+/** Stays put the whole way down. Once the page moves, the logo gets a backing so it reads over anything. */
 export function Header() {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let last = window.scrollY;
     const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      if (ref.current) ref.current.dataset.away = String(y > last && y > 120);
-      last = y;
+      if (ref.current) ref.current.dataset.down = String(window.scrollY > 80);
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
