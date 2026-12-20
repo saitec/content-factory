@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { tone } from "../light";
+import { NOISE, tone } from "../light";
 
 /**
- * The night, as slow silk: folds of soft colour drifting in the dark, a little brighter near the
+ * The night, as slow silk, the ambient field of the ShopOS presence shaders: folds of soft colour drifting in the dark, a little brighter near the
  * pointer. It is drawn in the frame of the screen, not of its own box, so two of these on one page
  * are one piece of cloth and the seam between sections cannot be seen. Drawn at half size, and only
  * while it is on screen and not faded out.
@@ -15,32 +15,36 @@ const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`
 const FRAG = `precision highp float;
 uniform vec2 uView; uniform vec2 uOrg; uniform float uScale; uniform float uH; uniform float uTime;
 uniform vec3 uA; uniform vec3 uB; uniform vec2 uMouse;
-float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
-float vn(vec2 p){
-  vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
-  return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-float fbm(vec2 p){ float s = 0.0, a = 0.5; for(int i = 0; i < 3; i++){ s += a*vn(p); p = p*2.03 + vec2(1.7, 9.2); a *= 0.5; } return s/0.875; }
-vec3 sat(vec3 c, float k){ return max(mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, k), 0.0); }
+${NOISE}
 void main(){
   vec2 css = vec2(gl_FragCoord.x, uH - gl_FragCoord.y)/uScale + uOrg;
   float mn = min(uView.x, uView.y);
   vec2 p = (css - 0.5*uView)/mn; p.y = -p.y;
-  float t = uTime*0.03;
-  vec2 q = vec2(fbm(p*1.3 + t), fbm(p*1.3 + vec2(5.2, 1.3) - t));
-  vec2 r = vec2(fbm(p*1.6 + 2.2*q + vec2(1.7, 9.2) + t*1.4), fbm(p*1.6 + 2.2*q + vec2(8.3, 2.8) - t*1.2));
-  float f = fbm(p*1.2 + 2.6*r + t*0.8);
-  vec3 A = sat(uA, 1.7), B = sat(uB, 1.6);
+  float t = uTime*0.035;
+
+  // ---------- Field: domain-warped silk (ShopOS presence shaders) ----------
+  vec3 A = sat(uA, 1.7);
+  vec3 B = sat(uB, 1.6);
+  vec2 q = vec2(fbm3(vec3(p*0.55, t)), fbm3(vec3(p*0.55 + vec2(5.2, 1.3), t + 1.7)));
+  vec2 r = vec2(
+    fbm3(vec3(p*0.7 + 1.1*q + vec2(1.7, 9.2), t*1.4)),
+    fbm3(vec3(p*0.7 + 1.1*q + vec2(8.3, 2.8), t*1.2)));
+  float f = fbm3(vec3(p*0.5 + 1.3*r, t*0.8));
+
   vec2 b1 = vec2(sin(uTime*0.05)*0.55, cos(uTime*0.041)*0.3 - 0.1);
   vec2 b2 = vec2(cos(uTime*0.037)*0.6, sin(uTime*0.047)*0.35 + 0.15);
-  float l1 = exp(-dot(p - b1, p - b1)*2.0), l2 = exp(-dot(p - b2, p - b2)*2.4);
+  float bloom1 = exp(-dot(p - b1, p - b1)*2.0);
+  float bloom2 = exp(-dot(p - b2, p - b2)*2.4);
+
   vec3 col = vec3(0.043, 0.043, 0.047);
-  col += A*0.19*smoothstep(0.38, 0.8, f) + B*0.12*smoothstep(0.42, 0.78, r.y) + A*l1*0.13 + B*l2*0.1;
-  float thread = pow(1.0 - abs(sin(f*9.0 + r.x*5.0 + t*5.0)), 16.0);
-  col += mix(A, B, 0.5)*thread*0.08*(0.3 + l1 + l2);
-  col += mix(A, B, 0.5)*exp(-length(css - uMouse)/mn*3.5)*0.05;
-  col *= mix(0.3, 1.0, smoothstep(1.25, 0.15, length(p*vec2(0.85, 1.0))));
-  col += (h2(gl_FragCoord.xy + fract(uTime*7.13)*100.0) - 0.5)*0.022;
+  col += A*0.26*smoothstep(-0.05, 0.75, f) + B*0.16*smoothstep(0.0, 0.7, r.y) + A*bloom1*0.2 + B*bloom2*0.15;
+  float silk = pow(1.0 - abs(sin(f*3.0 + r.x*1.6 + t*5.0)), 16.0);
+  col += mix(A, B, 0.5)*silk*0.09*(0.3 + bloom1 + bloom2);
+  col += mix(uA, uB, 0.5)*exp(-length(css - uMouse)/mn*3.5)*0.045;
+
+  float vig = smoothstep(1.25, 0.15, length(p*vec2(0.85, 1.0)));
+  col *= mix(0.3, 1.0, vig);
+  col += (hash(gl_FragCoord.xy + fract(uTime*7.13)*100.0) - 0.5)*0.026;
   col = col/(1.0 + col*0.22);
   gl_FragColor = vec4(col, 1.0);
 }`;
