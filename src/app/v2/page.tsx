@@ -12,7 +12,7 @@ import { FloorBack, FloorFront } from "@/components/factory/floor-art";
 import { Headline } from "@/components/factory/headline";
 import { Hero } from "@/components/factory/hero";
 import { TALL, WIDE } from "@/components/factory/line";
-import { LineBack, LineFront } from "@/components/factory/line-art";
+import { LineBack, LineFront, LineMachine } from "@/components/factory/line-art";
 import { byId, campaigns, RATIO, signals } from "@/components/factory/pieces";
 import { Rail } from "@/components/factory/rail";
 import { Stacks } from "@/components/factory/stacks";
@@ -35,7 +35,10 @@ export default function Page() {
       </a>
       <Header />
       <main>
-        <Hero wideBack={<LineBack line={WIDE} />} wideFront={<LineFront line={WIDE} />} tallBack={<LineBack line={TALL} />} tallFront={<LineFront line={TALL} />} />
+        <Hero
+          wide={{ back: <LineBack line={WIDE} />, machine: <LineMachine line={WIDE} />, front: <LineFront line={WIDE} /> }}
+          tall={{ back: <LineBack line={TALL} />, machine: <LineMachine line={TALL} />, front: <LineFront line={TALL} /> }}
+        />
 
         <section id="what" className={s.what} aria-labelledby="what-title">
           <Headline

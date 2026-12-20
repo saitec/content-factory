@@ -441,58 +441,28 @@
   inset: 0;
   isolation: isolate;
 }
-.runPost {
-  position: absolute;
-  top: 0;
-  left: 0;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 14px;
-  background: #fff;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-.runPost:not([data-state]) {
-  visibility: hidden;
-}
-.runPost[data-state] {
-  animation: appear 0.5s linear;
-}
 @keyframes appear {
   from {
     opacity: 0;
   }
 }
-.runPost[data-state="blank"] .clip {
+/* Over the blanks going in, under the posts coming out. */
+.runMachine {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+.runPosts .slab {
+  will-change: transform;
+}
+.runPosts .slab:not([data-state]) {
   visibility: hidden;
 }
-.heroFrame {
-  position: absolute;
-  border-radius: 64px;
-  background: var(--pale);
+.runPosts .slab[data-state] {
+  animation: appear 0.5s linear;
 }
-.heroFrame[data-n="a"] {
-  top: 62vw;
-  left: 4.4vw;
-  width: 24vw;
-  height: 42.6vw;
-}
-.heroFrame[data-n="b"] {
-  top: 92vw;
-  left: 25vw;
-  width: 22vw;
-  height: 22vw;
-  background: var(--lime);
-}
-.heroFrame[data-n="c"] {
-  top: 47vw;
-  right: 4.4vw;
-  width: 24vw;
-  height: 42.6vw;
-}
-.heroDots {
-  top: 116vw;
-  left: 2vw;
+.runPosts .slab[data-state="blank"] .clip {
+  visibility: hidden;
 }
 .poster {
   position: absolute;
@@ -534,16 +504,10 @@
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
-@media (max-width: 1023px) {
-  .heroFrame[data-n="a"] {
-    top: calc(62vw + 56px);
-  }
-}
 @media (max-width: 767px) {
   .hero {
     --down: 190px;
   }
-  .heroDots,
   .closeDotsB {
     display: none;
   }
@@ -558,34 +522,11 @@
     font-size: 18.3vw;
     line-height: 0.98;
   }
-  .heroFrame {
-    border-radius: 36px;
-  }
-  .heroFrame[data-n="a"] {
-    top: calc(96vw + 110px);
-    width: 42vw;
-    height: 74vw;
-  }
-  .heroFrame[data-n="b"] {
-    top: calc(186vw + 110px);
-    left: 8vw;
-    width: 34vw;
-    height: 34vw;
-  }
-  .heroFrame[data-n="c"] {
-    top: calc(108vw + 110px);
-    width: 36vw;
-    height: 64vw;
-  }
   .heroLine {
     top: calc(100px + 38vw + 14px);
     width: 9em;
     font-size: 21px;
     line-height: 1.25;
-  }
-  .runPost {
-    border-width: 1.5px;
-    border-radius: 9px;
   }
 }
 
@@ -982,6 +923,8 @@
 .slab svg {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
   stroke: var(--ink);
   stroke-width: 2;

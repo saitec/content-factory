@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Clip } from "./clip";
 import { BAR, BARS, BELT, BIN, BOARD, cam, COPIER, PUSHER, SCANNER, SCORES, SHELF, STOPS, STOPS_TALL, WORLD } from "./floor-plan";
 import { clamp, lerp, ramp, useFrame } from "./frame";
 import { Headline } from "./headline";
 import { boxPaths, INK } from "./iso";
 import { byId, RATIO } from "./pieces";
+import { Slab } from "./slab";
 import s from "./factory.module.css";
 
 const STEPS = [
@@ -71,22 +71,9 @@ const armPaths = (e: number) => [
 ];
 const ARM_FILL = ["#ffffff", "#f6f7f1", "#e9ebe1", "#e7ff07", "#e7ff07", "#c4d800"];
 
-/** One post standing up: the picture on its face, and a thin edge that gives it a body. */
-function Slab({ id, size, innerRef, style }: { id: string; size: [number, number]; innerRef?: (el: HTMLDivElement | null) => void; style?: CSSProperties }) {
-  const [w, h] = size;
-  const t = 16;
-  return (
-    <div ref={innerRef} className={s.slab} style={{ width: w, height: h, ...style }}>
-      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
-        <path d={`M0 0L${t} ${-1.028 * t}L${w + t} ${-1.028 * t}L${w + t} ${h - 1.028 * t}L${w} ${h}L0 ${h}Z`} fill="#fff" />
-        <path d={`M${w} 0L${w + t} ${-1.028 * t}`} />
-      </svg>
-      <div className={s.slabFace}>
-        <Clip piece={{ ...byId[id], video: undefined }} sizes="(max-width: 767px) 110px, 200px" decorative />
-      </div>
-    </div>
-  );
-}
+const Post = ({ id, ...rest }: { id: string; size: [number, number]; innerRef?: (el: HTMLDivElement | null) => void; style?: CSSProperties }) => (
+  <Slab piece={{ ...byId[id], video: undefined }} sizes="(max-width: 767px) 110px, 200px" {...rest} />
+);
 
 /** The floor fills the screen while the page scrolls four screens; the camera slides from stop to stop. */
 export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
@@ -202,14 +189,14 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
               const [w, h] = sized(id, 226);
               const x = SHELF.x + 34 + i * 226 + (190 - w) / 2;
               const [px, py] = cam.at(x, SHELF.y + SHELF.d - 34, SHELF.rows[r] + 18 + h);
-              return <Slab key={id} id={id} size={[w, h]} style={{ transform: `translate3d(${px}px,${py}px,0) matrix(${FACE},0,0)` }} />;
+              return <Post key={id} id={id} size={[w, h]} style={{ transform: `translate3d(${px}px,${py}px,0) matrix(${FACE},0,0)` }} />;
             }),
           )}
           {FIRST.map((id, i) => (
-            <Slab key={i} id={id} size={A.sizes[i]} innerRef={(el) => void (first.current[i] = el)} />
+            <Post key={i} id={id} size={A.sizes[i]} innerRef={(el) => void (first.current[i] = el)} />
           ))}
           {AGAIN.map((id, i) => (
-            <Slab key={id} id={id} size={B.sizes[i]} innerRef={(el) => void (again.current[i] = el)} />
+            <Post key={id} id={id} size={B.sizes[i]} innerRef={(el) => void (again.current[i] = el)} />
           ))}
           {front}
         </div>

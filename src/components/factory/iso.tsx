@@ -153,16 +153,43 @@ export function Drum({ c, x, y, r, h, tone = "paper" }: { c: Camera; x: number; 
   );
 }
 
-/** A wheel standing upright, its face toward the lower left. */
-function Wheel({ c, x, y, r }: { c: Camera; x: number; y: number; r: number }) {
-  const ring = (dy: number) => Array.from({ length: 40 }, (_, i): P2 => c.at(x + r * Math.cos((i / 20) * Math.PI), y + dy, r + r * Math.sin((i / 20) * Math.PI)));
+/** A wheel standing upright. Its face is toward the lower left, or toward the lower right on the side of a van. */
+function Wheel({ c, x, y, r, face = "front" }: { c: Camera; x: number; y: number; r: number; face?: "front" | "side" }) {
+  const front = face === "front";
+  const ring = (out: number) =>
+    Array.from({ length: 40 }, (_, i): P2 => {
+      const a = r * Math.cos((i / 20) * Math.PI);
+      const z = r + r * Math.sin((i / 20) * Math.PI);
+      return front ? c.at(x + a, y + out, z) : c.at(x + out, y + a, z);
+    });
   return (
     <g>
       <path d={path(hull([...ring(0), ...ring(34)]))} fill="#c4d800" />
-      <g transform={c.matrix("front", x, y + 34, r)}>
+      <g transform={front ? c.matrix("front", x, y + 34, r) : c.matrix("side", x + 34, y, r)}>
         <circle r={r} fill={LIME} />
         <circle r={r * 0.42} fill="#fff" />
       </g>
+    </g>
+  );
+}
+
+/** A delivery van driving toward the lower left. x, y is the back corner of its box; `tail` is how long the box is. */
+export function Van({ c, x, y, w, h, tail, children }: { c: Camera; x: number; y: number; w: number; h: number; tail: number; children?: React.ReactNode }) {
+  const end = y + tail;
+  const cab = h * 0.62;
+  return (
+    <g>
+      <Wheel c={c} face="side" x={x} y={y + 82} r={46} />
+      <Wheel c={c} face="side" x={x} y={end + 62} r={46} />
+      <Box c={c} x={x} y={y} z={46} w={w} d={tail} h={h - 46} />
+      <Box c={c} x={x} y={end} z={46} w={w} d={126} h={cab - 46} tone="lime" />
+      <Panel c={c} face="front" x={x + 22} y={end + 126} z={cab - 18} w={w - 44} h={cab * 0.34} r={14} fill={INK} />
+      <Panel c={c} face="front" x={x + 22} y={end + 126} z={92} w={44} h={22} r={11} fill="#fff" />
+      <Panel c={c} face="front" x={x + w - 66} y={end + 126} z={92} w={44} h={22} r={11} fill="#fff" />
+      <Panel c={c} face="side" x={x + w} y={end + 108} z={cab - 18} w={88} h={cab * 0.34} r={14} fill={INK} />
+      {children}
+      <Wheel c={c} face="side" x={x + w - 30} y={y + 82} r={46} />
+      <Wheel c={c} face="side" x={x + w - 30} y={end + 62} r={46} />
     </g>
   );
 }
