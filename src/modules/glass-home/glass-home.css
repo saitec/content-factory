@@ -1611,37 +1611,3 @@
   transform: scale(1);
   transition: transform 650ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-
-/* ── Changing pages (PageMask.tsx): ten black columns from the bottom ─────── */
-.gh-tmask {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  pointer-events: auto;
-}
-
-.gh-tmask[data-state='idle'] {
-  display: none;
-}
-
-.gh-tmask i {
-  display: block;
-  flex: none;
-  width: 10%;
-  height: 100%;
-  background: #000;
-  transform: scale(1.05, 0);
-  transform-origin: 0 100%;
-  will-change: transform;
-}
-
-@media (max-width: 767px) {
-  .gh-tmask i {
-    width: 25%;
-  }
-
-  .gh-tmask i:nth-child(n + 5) {
-    display: none;
-  }
-}

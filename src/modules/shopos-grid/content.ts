@@ -1,8 +1,12 @@
 /**
  * Everything the ShopOS site says and shows, in the order it is seen:
- * the hero, which opens on “shopos” and grows into one statement over the studios' logos; the
- * black that rises over it with the outcomes line; case studies and every brand; the manifesto; Memory; and where to say hi.
+ * the hero, which opens on “shopos”, says one statement over the studios' logos and, one scroll on,
+ * a second over the brands'; the black with case studies; the manifesto; Memory; and the foot, with
+ * where to write and the way to who we are. Then the About page.
  */
+
+/** Where the home lives. The one place to change when the site moves to another address. */
+export const HOME = "/shopos-website";
 
 const IMG = "/images/shopos-grid";
 
@@ -54,13 +58,12 @@ export const studios: Studio[] = [
 
 /**
  * The studios' logos as soft, puffy felt patches (made in Sloosh). As the page opens they pop up
- * between “shop” and “os”, then fly out to a ring round the statement, none over another. Each has
+ * between the two halves of our wordmark, then fly out to a ring round the statement, none over another. Each has
  * its shape (width over height), its place on a wide screen and on a phone, how far it is turned,
  * and the one flat colour the whole screen turns when it is pointed at. A place is across, down
  * and width, from the middle of the screen, in units of a 1440 wide screen (a 390 wide phone).
  *
- * No two studios share a colour: coral, fluorescent lime, blue, rose, orange (KTLG's own) and
- * yellow. Green is kept for Shopify work, as on the Cosmix card.
+ * No two studios share a colour: coral, pale neon lime, blue, rose, green (KTLG's) and yellow.
  */
 export interface Patch {
   id: string;
@@ -88,8 +91,8 @@ export const patches: Patch[] = [
     src: `${PATCH}/herdunherd.webp`,
     ratio: 868 / 855,
     tone: "#ff8176",
-    at: [-555, -92, 205],
-    phone: [-124, -142, 100],
+    at: [-548, -84, 158],
+    phone: [-124, -142, 82],
     out: [-16, 6, -64, 4],
     turn: -8,
   },
@@ -97,8 +100,8 @@ export const patches: Patch[] = [
     id: "content-factory",
     name: "Content Factory",
     src: `${PATCH}/content-factory.webp`,
-    ratio: 1000 / 578,
-    tone: "#e6ff7d",
+    ratio: 1000 / 620,
+    tone: "#eaff9a",
     at: [-215, -262, 290],
     phone: [18, -272, 190],
     out: [-34, -22, -30, -56],
@@ -111,8 +114,8 @@ export const patches: Patch[] = [
     src: `${PATCH}/crafeed.webp`,
     ratio: 838 / 855,
     tone: "#52a9fe",
-    at: [568, 4, 195],
-    phone: [126, 122, 100],
+    at: [566, 4, 178],
+    phone: [126, 122, 94],
     out: [42, -40, 64, -34],
     turn: 7,
   },
@@ -133,8 +136,8 @@ export const patches: Patch[] = [
     name: "KTLG",
     src: `${PATCH}/ktlg.webp`,
     light: `${PATCH}/ktlg-light.webp`,
-    ratio: 1000 / 371,
-    tone: "#ff9a3c",
+    ratio: 1000 / 373,
+    tone: "#7fe39b",
     at: [288, -240, 320],
     phone: [94, -150, 170],
     out: [30, -10, 84, -22],
@@ -155,149 +158,161 @@ export const patches: Patch[] = [
   },
 ];
 
+/**
+ * The brands whose logos take the studios' places one scroll in, in the same felt. Places and
+ * sizes are as for the studios; `dark` ones turn light once the black is behind them.
+ */
+export interface Client {
+  name: string;
+  src: string;
+  ratio: number;
+  at: [x: number, y: number, w: number];
+  phone: [x: number, y: number, w: number];
+  out: [x: number, y: number, phoneX: number, phoneY: number];
+  turn: number;
+  dark?: boolean;
+}
+
+export const clients: Client[] = [
+  {
+    name: "Hamleys",
+    src: `${PATCH}/hamleys.webp`,
+    ratio: 900 / 542,
+    at: [-560, -70, 230],
+    phone: [-118, -158, 116],
+    out: [-16, 6, -64, 4],
+    turn: -6,
+  },
+  {
+    name: "Calvin Klein",
+    src: `${PATCH}/calvin-klein.webp`,
+    ratio: 900 / 181,
+    at: [-225, -256, 350],
+    phone: [8, -272, 220],
+    out: [-34, -22, -30, -56],
+    turn: 3,
+    dark: true,
+  },
+  {
+    name: "Lee Cooper",
+    src: `${PATCH}/lee-cooper.webp`,
+    ratio: 900 / 603,
+    at: [568, 10, 220],
+    phone: [122, 138, 116],
+    out: [42, -40, 64, -34],
+    turn: 6,
+  },
+  {
+    name: "Wakefit",
+    src: `${PATCH}/wakefit.webp`,
+    ratio: 900 / 333,
+    at: [-334, 232, 300],
+    phone: [-84, 152, 164],
+    out: [-44, 12, -78, 6],
+    turn: -4,
+    dark: true,
+  },
+  {
+    name: "Myntra",
+    src: `${PATCH}/myntra.webp`,
+    ratio: 900 / 278,
+    at: [286, -240, 310],
+    phone: [92, -176, 166],
+    out: [30, -10, 84, -22],
+    turn: 4,
+  },
+  {
+    name: "Gap",
+    src: `${PATCH}/gap.webp`,
+    ratio: 900 / 752,
+    at: [318, 226, 170],
+    phone: [26, 254, 104],
+    out: [34, 16, 96, 8],
+    turn: -5,
+    dark: true,
+  },
+];
+
 /** One case study card. Without a logo file, the brand's name is set in type. */
 export interface Case {
   client: string;
   logo?: { src: string; ratio: number };
   result: string;
-  how: string[];
   photo: string;
-  bg: string;
   href: string;
 }
 
 export const content = {
   meta: { title: "ShopOS · Studios with taste" },
   hero: {
-    /** What the page opens on, in the two halves the logos pop up between. */
-    word: ["shop", "os"],
     /** The one line of the first screen, in the words from the call. */
     title: "We roll up taste.",
     /** The small line along the foot; pointing at a logo rewrites it for that studio. */
     line: "ShopOS acquires creative agencies and accelerates them with context and the best of AI.",
+    /** One scroll on: what that means for a brand, in two rows, over the brands' logos. */
+    then: {
+      title: "So your brand gets outcomes\nnever possible before.",
+      line: "Brands we’ve worked with",
+    },
   },
-  /** On the black that rises over the hero: one line that fills in a letter at a time. */
-  outcomes: {
-    line: "So your brand gets outcomes never possible before.",
-  },
+  /** The small way to write to us that stays in the corner once the page has been scrolled. */
+  hi: "Get in touch",
   /**
-   * Case studies as Bending Spoons' product cards: the brand's logo, what it moved, how, and a
-   * picture running off the card. All six are Crafeed's, in its own words. The card colours are
-   * one set of light tints, equally light, each in the hue of its picture. Under them, every brand we've worked with,
-   * in KTLG's grid.
+   * Case studies as a slow row of tall cards, after Framer's: the brand's logo on black, with what
+   * it moved along the foot, and the picture coming up behind when it is pointed at. All six are
+   * Crafeed's, in its own words.
    */
   cases: {
     title: "Case studies",
-    more: "See the work",
-    roster: "Brands we’ve worked with",
     items: [
       {
         client: "Cosmix",
         result: "7× growth in Shopify revenue",
-        how: ["Rebuilt paid ads across Meta and Google", "Paired customer videos with ads that teach", "Sharply cut the cost of a new customer"],
         photo: "cosmix",
-        bg: "#c1f0c1",
         href: "/crafeed/work/paid-ads",
       },
       {
         client: "Dressfolk",
         logo: { src: "dressfolk.png", ratio: 510 / 48 },
         result: "3× return on festive ads",
-        how: ["Restructured the funnel across Meta and Google", "Launched limited sarees for Diwali and Karwa Chauth", "Brought in more first-time customers"],
         photo: "dressfolk",
-        bg: "#c3ddff",
         href: "/crafeed/work/dressfolk",
       },
       {
         client: "Odd Giraffe",
         logo: { src: "giraffe.png", ratio: 280 / 69 },
         result: "120% growth in revenue",
-        how: ["Made a fresh bank of unboxings, flatlays and jokes", "Scaled the winners into new audiences", "Brought more customers back"],
         photo: "oddgiraffe",
-        bg: "#faed9e",
         href: "/crafeed/work/odd-giraffe",
       },
       {
         client: "NeceSera",
         logo: { src: "necesera.png", ratio: 390 / 89 },
         result: "2× revenue, at a lower cost per order",
-        how: ["Reworked the ad account and its audiences", "Tested editorial, founder-led and customer videos", "Made landing pages more personal"],
         photo: "necesera",
-        bg: "#e0d2fd",
         href: "/crafeed/work/necesera",
       },
       {
         client: "Petsy",
         logo: { src: "petsy.png", ratio: 423 / 163 },
         result: "A lower cost for every new customer",
-        how: ["Moved from broad audiences to new pet parents", "Ran campaigns for supplements, grooming and treats", "Won more repeat orders"],
         photo: "petsy",
-        bg: "#ffcfb6",
         href: "/crafeed/work/petsy",
       },
       {
         client: "My Avni",
         result: "40% more customers coming back",
-        how: ["Made ads that answer real questions", "Sent emails made for each kind of customer", "Raised what each customer is worth over time"],
         photo: "myavni",
-        bg: "#fccbdd",
         href: "/crafeed/work/my-avni",
       },
     ] as Case[],
-    /** The brands shopos.ai shows, in its order: file, name, and the logo's size. */
-    brands: [
-      ["shein", "SHEIN", 424, 89],
-      ["celio", "Celio", 444, 96],
-      ["van-heusen", "Van Heusen", 515, 96],
-      ["derby-jeans", "Derby Jeans", 312, 116],
-      ["calvin-klein", "Calvin Klein", 521, 82],
-      ["tommy-hilfiger", "Tommy Hilfiger", 792, 44],
-      ["gap", "Gap", 191, 142],
-      ["armani-exchange", "Armani Exchange", 360, 166],
-      ["myntra", "Myntra", 356, 116],
-      ["ajio", "AJIO", 348, 101],
-      ["lifestyle", "Lifestyle", 528, 75],
-      ["max", "Max", 350, 89],
-      ["splash", "Splash", 302, 118],
-      ["lee-cooper", "Lee Cooper", 205, 118],
-      ["nautica", "Nautica", 526, 75],
-      ["french-connection", "French Connection", 178, 33],
-      ["libas", "Libas", 181, 135],
-      ["blackberrys", "Blackberrys", 524, 65],
-      ["campus-sutra", "Campus Sutra", 181, 120],
-      ["john-player-special", "John Player Special", 92, 106],
-      ["raid-london", "Raid London", 443, 94],
-      ["r-and-b", "R&B", 265, 108],
-      ["6th-street", "AIVI (6thStreet)", 220, 130],
-      ["the-bear-house", "The Bear House", 363, 101],
-      ["one8", "One8", 152, 183],
-      ["agilitas", "Agilitas", 303, 113],
-      ["giva", "Giva", 348, 101],
-      ["mothercare", "Mothercare", 525, 80],
-      ["babyshop", "Babyshop", 457, 99],
-      ["hamleys", "Hamleys", 261, 140],
-      ["gerber", "Gerber", 212, 183],
-      ["r-for-rabbit", "R for Rabbit", 272, 183],
-      ["wakefit", "Wakefit", 340, 108],
-      ["amazon-basics", "Amazon Basics", 199, 130],
-      ["nothing-phone", "Nothing", 513, 68],
-      ["cred", "CRED", 154, 183],
-      ["sonic-lamb", "Sonic Lamb", 391, 106],
-      ["story-tv", "Story TV", 278, 77],
-      ["narayana-health", "Narayana Health", 341, 135],
-      ["apparel-group", "Apparel Group", 472, 89],
-      ["landmark-group", "Landmark Group", 449, 99],
-      ["aditya-birla-lifestyle-brands", "Aditya Birla Lifestyle Brands", 156, 152],
-    ] as [file: string, name: string, w: number, h: number][],
   },
   /**
    * The manifesto, read in the middle of the screen as the page scrolls (after atulkhola.com): the
-   * line being read is dark, the rest faint, and things pop up round it. The page turns white as it
-   * starts. The last line holds a role ({role}) that never stops turning over, each with its own
+   * line being read is dark, the rest faint, and things pop up round it. The last line holds a role ({role}) that never stops turning over, each with its own
    * colour and two felt objects; its line break is kept. *Starred* words get the pen.
    */
   manifesto: {
-    label: "Manifesto",
     lines: [
       "ShopOS is an AI lab.",
       "We acquire creative studios, and accelerate them with AI.",
@@ -313,10 +328,9 @@ export const content = {
     ],
   },
   /**
-   * Memory (the Warehouse), after Legora's stack: plates of glass drop onto each other as the page
-   * scrolls, one for each layer, then what comes out of them, and a clear cover marked Memory
-   * closes over it all. Each layer says its line while it lands. The names are also set on the
-   * plates in the film (scripts/memory-stack.py), so change both together.
+   * Memory (the Warehouse), after legora.com: six felt cushions for what we keep drop onto each
+   * other as the page scrolls, then a black cover with OS on it comes down over them. The film is
+   * made by scripts/memory-stack.py, and these names match what is sewn on the cushions.
    */
   memory: {
     title: "And it gets better each time.",
@@ -326,15 +340,28 @@ export const content = {
       { name: "Brand language", text: "How you sound, in every line we write." },
       { name: "Brand context", text: "Who buys, and why. Who else is on the shelf." },
       { name: "Everything made", text: "Every campaign so far, and what worked." },
-      { name: "Better work", text: "Films, ads, posts and stores that start from all of it." },
-      { name: "Memory", text: "It all stays in one place, so the next thing we make is better." },
+      { name: "Benchmarks", text: "The best work so far, kept as the mark to beat." },
+      { name: "Evals", text: "Every new piece is checked against that before you see it." },
+      { name: "ShopOS", text: "It all runs as one system, so the next thing we make is better." },
     ],
   },
-  /** How the page ends: the building, one line, where to write, then a last screen of film. */
+  /**
+   * How the page ends: on the black, one line, a sentence to fill in that becomes a mail to us, and
+   * our name with the way to the About page; then a last screen of film.
+   */
   contact: {
-    /** A tall warehouse in coloured lines that draws itself (scripts/warehouse-drawing.py). */
-    picture: { src: `${IMG}/foot/warehouse.svg`, width: 740, height: 950 },
     line: "Stop by and say hi.",
+    /** The sentence, in pieces round its blanks: what each is called, and the hint in it. */
+    ask: {
+      parts: ["Hi, I’m", "from", "and we’d love help with"],
+      blanks: [
+        { name: "Your name", hint: "your name" },
+        { name: "Your brand", hint: "your brand" },
+        { name: "What you need", hint: "our next launch" },
+      ],
+      send: "Get in touch",
+      subject: "Hello from",
+    },
     mail: "hi@shopos.ai",
     mailFor: "for brands and agencies",
     copy: "Copy the address",
@@ -344,18 +371,31 @@ export const content = {
       href: "https://www.linkedin.com/company/shopos-ai/",
       text: "for what we’re making",
     },
+    /** The other page, beside our name. */
+    pages: [{ label: "About", href: `${HOME}/about` }],
     place: "ShopOS AI Labs, 2026",
-    /** Where the studio is, and the time there, on the last screen. */
-    city: "Bengaluru, India",
-    zone: { name: "Asia/Kolkata", short: "IST", label: "Local time" },
+    /** Where the studio is, and what time it is for whoever is reading. */
+    city: "San Francisco",
+    time: "Your time",
     /**
-     * The last screen, after littleplains.com: a calm film that fills it, with the hero's line
-     * over it once more. The film is Content Factory's closing field (public/closer).
+     * The last screen, after littleplains.com: a calm film that fills it, with one line
+     * over it.
      */
     scene: {
-      film: "/closer/field-loop.mp4",
-      still: `${IMG}/foot/field.jpg`,
-      line: "We roll up taste.",
+      still: `${IMG}/foot/evening.jpg`,
+      film: `${IMG}/foot/evening.mp4`,
+      line: "Ideas, Art & Technology.",
     },
+  },
+  /** The About page: who we are, in the words of the first ShopOS site, then each studio. */
+  about: {
+    meta: "About · ShopOS",
+    title: "About",
+    studios: "The studios",
+    lines: [
+      "Hello, there! We’re ShopOS, the best creative studios in the world under one roof.",
+      "The internet is filling up with bots talking to bots, and moving at the speed of AI shouldn’t mean making AI slop.",
+      "So we find studios with taste, bring them in and supercharge them, and brands make more, sell more, and still feel human.",
+    ],
   },
 };

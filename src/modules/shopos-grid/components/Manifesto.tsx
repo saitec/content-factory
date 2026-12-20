@@ -13,10 +13,7 @@ import {
 import { content, patches } from "../content";
 import { useProgress } from "./useProgress";
 
-/** How far the page scrolls (in screens) for the wipe to white at the start, then for each step. */
-const WIPE = 0.35;
-/** The wipe starts this far (in screens) before the section reaches the top, so the black does not linger. */
-const LEAD = 0.5;
+/** How far the page scrolls, in screens, for each step. */
 const STEP = 0.6;
 
 /** The steps, in order: each reads a line, and the roles line holds for a few. */
@@ -47,7 +44,7 @@ const POPS: Record<number, Pop[]> = {
       ["oddgiraffe", [89, 76], [82, 87], -5],
     ] as [string, [number, number], [number, number], number][]
   ).map(([id, at, phone, turn]) => ({
-    src: `/crafeed/art/wt-${id}.jpg`,
+    src: `/images/shopos-grid/manifesto/${id}.jpg`,
     at,
     phone,
     turn,
@@ -71,6 +68,28 @@ const POPS: Record<number, Pop[]> = {
   ),
 };
 
+/** Where each line's own step starts, and how its words fill in over the scroll, in steps. */
+const START = t.lines.map((_, i) => STEPS.indexOf(i));
+const FILL = 0.75;
+const LEAD = 0.3;
+
+/** Text with each word in its own span, so it can turn from grey to black by itself. */
+function Words({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\s+)/).map((w, i) =>
+        i % 2 || !w ? (
+          w
+        ) : (
+          <span key={i} className="sgx-w">
+            {w}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
 /** A line, with its *starred* words under the pen: a marker stroke, or on the last line a circle. */
 function Line({ text, circle = false }: { text: string; circle?: boolean }) {
   const parts = text.split(/\*(.+?)\*/);
@@ -79,7 +98,7 @@ function Line({ text, circle = false }: { text: string; circle?: boolean }) {
       {parts.map((part, i) =>
         i % 2 ? (
           <span key={i} className="sgx-pen" data-circle={circle ? "" : undefined}>
-            {part}
+            <Words text={part} />
             {circle && (
               <svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden>
                 <path
@@ -90,7 +109,7 @@ function Line({ text, circle = false }: { text: string; circle?: boolean }) {
             )}
           </span>
         ) : (
-          part
+          <Words key={i} text={part} />
         ),
       )}
     </>
@@ -134,7 +153,7 @@ function Role({ at }: { at: number }) {
   }, []);
   const { word, ink } = t.roles[at];
   return (
-    <span className="sgx-role" ref={box}>
+    <span className="sgx-role sgx-w" ref={box}>
       <span className="sgx-sizes" ref={sizes}>
         {t.roles.map((r) => (
           <span key={r.word}>{r.word}</span>
@@ -145,97 +164,30 @@ function Role({ at }: { at: number }) {
   );
 }
 
-/** A small WebGL shader that dissolves the black into white from the middle out, ragged at the edge. */
-const FRAG = `
-precision mediump float;
-uniform vec2 r;
-uniform float u;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int k=0;k<5;k++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
-void main(){
-  vec2 q=(gl_FragCoord.xy-.5*r)/r.y;
-  float f=fbm(q*3.2+3.)*.6+length(q)*.8;
-  float t=u*1.75-.25;
-  gl_FragColor=vec4(smoothstep(t+.006,t-.006,f));
-}`;
-
-function wipe(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
-  if (!gl) return null;
-  const sh = (type: number, src: string) => {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  };
-  const prog = gl.createProgram()!;
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
-  gl.useProgram(prog);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const R = gl.getUniformLocation(prog, "r");
-  const U = gl.getUniformLocation(prog, "u");
-  return (u: number) => {
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    const w = Math.round(canvas.clientWidth * dpr);
-    const h = Math.round(canvas.clientHeight * dpr);
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    gl.viewport(0, 0, w, h);
-    gl.uniform2f(R, w, h);
-    gl.uniform1f(U, u);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-}
-
 /**
- * The manifesto. A shader wipes the black away to white, then it is held in the middle of the
- * screen while the page scrolls (after atulkhola.com and the Herd Unherd manifesto): the line being
- * read is dark and the others faint, things pop up round
- * it, the roles line flips through its words by itself (21st.dev's flip words) with two felt
- * objects for each, and the pen circles "magical" (21st.dev's doodle highlight). The white page follows on.
+ * The manifesto. Its white comes up after the black as the black came up after the hero, with
+ * every line on it already, in grey; then it is held while the page scrolls, and the words turn
+ * black one after another as they are read (as the big paragraphs on Apple's product pages do).
+ * The same flat felt as the hero's pops up round the line being read, the roles line flips through
+ * its words by itself (21st.dev's flip words) with two felt objects for each, and the pen circles
+ * "magical" (21st.dev's doodle highlight).
  */
 export function Manifesto() {
   const [line, setLine] = useState(0);
   const [role, setRole] = useState(0);
   const track = useRef<HTMLDivElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const draw = useRef<((u: number) => void) | null>(null);
-  const last = useRef(-1);
 
   const ref = useProgress<HTMLElement>((_, into, screen, top) => {
-    const s = Math.min(STEPS.length - 1, Math.max(0, Math.floor((into / screen - WIPE) / STEP)));
-    setLine(STEPS[s]);
-    const w = Math.min(1, Math.max(0, (LEAD * screen - top) / ((LEAD + WIPE * 0.85) * screen)));
-    pin.current?.style.setProperty("--w", w.toFixed(3));
-    if (w !== last.current) {
-      last.current = w;
-      draw.current?.(w);
-    }
+    setLine(STEPS[Math.min(STEPS.length - 1, Math.floor(into / screen / STEP))]);
+    // How far along, in steps; below zero while the sheet is still coming up, when the first line fills.
+    const at = (top > 0 ? -top : into) / screen / STEP;
+    [...(track.current?.children ?? [])].forEach((el, i) => {
+      const words = el.querySelectorAll(".sgx-w");
+      const from = i ? START[i] - LEAD : -1.1;
+      const lit = Math.round(Math.min(1, Math.max(0, (at - from) / FILL)) * words.length);
+      words.forEach((w, k) => w.toggleAttribute("data-lit", k < lit));
+    });
   });
-
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    draw.current = wipe(c);
-    if (!draw.current) pin.current?.setAttribute("data-plain", "");
-    draw.current?.(Math.max(0, last.current));
-    const again = () => draw.current?.(Math.max(0, last.current));
-    window.addEventListener("resize", again);
-    return () => window.removeEventListener("resize", again);
-  }, []);
 
   // While the last line is read, its role turns over by itself, round and round.
   const turning = line === ROLES_AT;
@@ -248,27 +200,13 @@ export function Manifesto() {
     };
   }, [turning]);
 
-  // The lines ride up so the one being read sits in the middle.
-  useLayoutEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const place = () => {
-      const now = el.children[line] as HTMLElement | undefined;
-      if (now) el.style.setProperty("--y", `${-(now.offsetTop + now.offsetHeight / 2)}px`);
-    };
-    place();
-    const ro = new ResizeObserver(place);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [line]);
-
   // The roles line is one sentence with the role that is up now set into it.
   const said: ReactNode[] = t.lines.map((text, i) => {
     if (i !== ROLES_AT) return <Line key={i} text={text} />;
     const [before, after] = text.split("{role}");
     return (
       <Fragment key={i}>
-        {before}
+        <Words text={before} />
         <Role at={role} />
         <Line text={after} circle />
       </Fragment>
@@ -280,17 +218,13 @@ export function Manifesto() {
       className="sgx"
       id="manifesto"
       ref={ref}
-      style={{ "--steps": STEPS.length, "--step": STEP, "--wipe": WIPE } as CSSProperties}
+      style={{ "--steps": STEPS.length, "--step": STEP } as CSSProperties}
     >
       <p className="sg-sr">
         {t.lines.map((l) => l.replace("{role}", t.roles.map((r) => r.word).join(", ")).replaceAll("*", "")).join(" ")}
       </p>
-      <div className="sgx-pin" ref={pin} data-late={turning ? "" : undefined} aria-hidden>
-        <canvas className="sgx-wipe" ref={canvas} />
+      <div className="sgx-pin" data-late={turning ? "" : undefined} aria-hidden>
         <span className="sgx-grey" />
-        <p className="sgx-label">
-          {t.label} <b>{String(line + 1).padStart(2, "0")}</b> / {String(t.lines.length).padStart(2, "0")}
-        </p>
         {Object.entries(POPS).map(([k, pops]) =>
           pops.map((p, i) => (
             <span
