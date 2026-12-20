@@ -4,12 +4,12 @@ import { useRef, type CSSProperties } from "react";
 import { useArrive } from "./frame";
 import s from "./factory.module.css";
 
-export type Tone = "coral" | "pink" | "yellow" | "uv" | "ink" | "white";
-export type Part = string | { tag: string; tone: Tone } | { br: true };
+export type Tone = "lime" | "ink" | "green" | "pale" | "white";
+export type Part = string | { tag: string; tone: Tone } | { dot: Tone } | { br: true };
 
 /**
- * A headline that arrives word by word. Words in a tag sit on a lit colour block shaped like a
- * post, which sweeps in from the left with two more colours behind it.
+ * A headline that arrives word by word. Words in a tag sit on a pill, which sweeps in from the
+ * left with two more colours behind it. A dot is an empty round pill that starts a line.
  */
 export function Headline({
   parts,
@@ -31,6 +31,7 @@ export function Headline({
       {parts.map((p, i) => {
         if (typeof p !== "string" && "br" in p) return <br key={i} />;
         const style = { "--i": beats.slice(0, i).reduce((a, b) => a + b, 0) } as CSSProperties;
+        if (typeof p !== "string" && "dot" in p) return <span key={i} className={s.lead} data-tone={p.dot} style={style} aria-hidden="true" />;
         return (
           <span key={i}>
             {typeof p === "string" ? (

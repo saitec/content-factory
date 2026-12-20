@@ -1,24 +1,31 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Foot } from "@/components/factory/foot";
-import { Climb } from "@/components/factory/climb";
+import { TalkButton } from "@/components/factory/button";
 import { Clip } from "@/components/factory/clip";
 import { Close } from "@/components/factory/close";
 import s from "@/components/factory/factory.module.css";
 import { Header } from "@/components/factory/header";
+import { Feed } from "@/components/factory/feed";
 import { Floor } from "@/components/factory/floor";
+import { FloorBack, FloorFront } from "@/components/factory/floor-art";
 import { Headline } from "@/components/factory/headline";
 import { Hero } from "@/components/factory/hero";
+import { TALL, WIDE } from "@/components/factory/line";
+import { LineBack, LineFront } from "@/components/factory/line-art";
 import { byId, campaigns, RATIO, signals } from "@/components/factory/pieces";
+import { Rail } from "@/components/factory/rail";
+import { Stacks } from "@/components/factory/stacks";
 import { Stage } from "@/components/factory/stage";
 import { Stats } from "@/components/factory/stats";
-import { Wall } from "@/components/factory/wall";
 
 export const metadata: Metadata = {
   title: { absolute: "Content Factory: the AI-native content studio" },
   description: "We run your content like a factory. 24/7, on every channel you have, and it learns what the algorithm rewards.",
   robots: { index: false },
 };
+
+const FORMATS = ["Reels", "Posts", "Carousels", "Ads", "Product films", "Thumbnails", "UGC"];
 
 export default function Page() {
   return (
@@ -28,13 +35,13 @@ export default function Page() {
       </a>
       <Header />
       <main>
-        <Hero />
+        <Hero wideBack={<LineBack line={WIDE} />} wideFront={<LineFront line={WIDE} />} tallBack={<LineBack line={TALL} />} tallFront={<LineFront line={TALL} />} />
 
         <section id="what" className={s.what} aria-labelledby="what-title">
           <Headline
             id="what-title"
             className={s.h1}
-            parts={["We", "run", "your", { tag: "content", tone: "coral" }, "like", "a", { tag: "factory.", tone: "yellow" }]}
+            parts={[{ tag: "We run", tone: "ink" }, "your", { tag: "content", tone: "lime" }, { br: true }, "like", "a", { tag: "factory", tone: "pale" }]}
           />
           <div className={s.whatCopy}>
             <p>It runs 24/7, on every channel you have.</p>
@@ -42,7 +49,7 @@ export default function Page() {
           </div>
         </section>
 
-        <section id="output" aria-labelledby="output-title" className={s.output}>
+        <section id="output" aria-labelledby="output-title">
           <Stage
             name="Five brands on the line"
             slides={campaigns.map((c) => ({
@@ -65,23 +72,29 @@ export default function Page() {
               ),
             }))}
           />
-          <div className={s.outputHead}>
-            <Headline id="output-title" parts={[{ tag: "Every format.", tone: "pink" }, { br: true }, { tag: "Every day.", tone: "ink" }]} />
-            <p>Reels, posts, carousels, ads, product films, thumbnails and UGC. All of it made here.</p>
+          <div className={s.split}>
+            <div>
+              <Headline id="output-title" parts={[{ tag: "Every format", tone: "ink" }, { br: true }, { dot: "pale" }, { tag: "every day", tone: "lime" }]} />
+              <div className={s.splitCopy}>
+                <p>
+                  <strong>Reels, posts, carousels, ads,</strong> product films, thumbnails and UGC. All of it made here.
+                </p>
+                <p>Food, beauty, fashion, home or tech. Each brand gets its own line, and the line does not stop.</p>
+              </div>
+            </div>
+            <Feed />
           </div>
-          <Wall />
         </section>
 
-        <section id="learns" aria-labelledby="learns-title" className={s.dark}>
-          <Floor />
+        <section id="learns" aria-labelledby="learns-title">
+          <Floor back={<FloorBack />} front={<FloorFront />} />
           <Stage
             name="What we read"
             seconds={5}
-            className={s.signalStage}
             slides={signals.map((x) => ({
               label: x.title,
               node: (
-                <div className={s.signal}>
+                <div className={s.campaign}>
                   <Clip piece={{ ...x, alt: "" }} sizes="100vw" decorative />
                   <div className={s.signalText}>
                     <h3>{x.title}</h3>
@@ -93,22 +106,43 @@ export default function Page() {
           />
         </section>
 
-        <section className={s.drive} aria-labelledby="drive-title">
-          <div className={s.driveText}>
+        <section className={`${s.split} ${s.drive}`} aria-labelledby="drive-title">
+          <div>
             <Headline
               id="drive-title"
-              parts={[{ tag: "We make more", tone: "yellow" }, { br: true }, { tag: "of what works.", tone: "coral" }, { br: true }, { tag: "We stop the rest.", tone: "ink" }]}
+              parts={[{ dot: "lime" }, { tag: "We make more", tone: "lime" }, { br: true }, { tag: "of what works", tone: "ink" }, { br: true }, { tag: "We stop the rest", tone: "pale" }]}
             />
-            <p>When a post takes off, we make ten more like it. When one falls flat, it goes. So reach climbs, and it keeps climbing.</p>
+            <div className={s.splitCopy}>
+              <p>
+                <strong>When a post takes off,</strong> we make ten more like it. When one falls flat, it goes.
+              </p>
+              <p>So reach climbs, and it keeps climbing.</p>
+            </div>
           </div>
-          <Climb />
+          <Stacks />
         </section>
 
         <section className={s.numbers} aria-labelledby="numbers-title">
+          <Headline id="numbers-title" className={`${s.h1} ${s.centred}`} parts={[{ tag: "What has come", tone: "lime" }, { br: true }, "off", { tag: "the line", tone: "pale" }]} />
           <div className={s.card}>
-            <h2 id="numbers-title">What has come off the line.</h2>
-            <Stats />
+            <p className={s.cardLead}>A completely AI-native studio for helping brands dial up content.</p>
+            <div>
+              <Stats />
+              <ul className={s.chips} aria-label="What we make">
+                {FORMATS.map((x) => (
+                  <li key={x} className={s.chip}>
+                    {x}
+                  </li>
+                ))}
+              </ul>
+              <TalkButton />
+            </div>
           </div>
+        </section>
+
+        <section className={s.fresh} aria-labelledby="fresh-title">
+          <Headline id="fresh-title" parts={[{ tag: "Fresh", tone: "lime" }, "off", "the", "line"]} />
+          <Rail />
         </section>
 
         <Close />

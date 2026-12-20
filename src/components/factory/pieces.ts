@@ -47,7 +47,7 @@ export const pieces: Piece[] = [
 ];
 
 export const byId = Object.fromEntries(
-  [...pieces, still("zubbo-lead", "Post", "16:9", "Zubbo hot sauce")].map((p) => [p.id, p]),
+  pieces.map((p) => [p.id, p]),
 ) as Record<string, Piece>;
 
 /** The five campaigns on the big stage: one lead picture each, and three of the pieces made from it. */
@@ -55,22 +55,22 @@ export type Campaign = { brand: string; kind: string; lead: string; alt: string;
 const campaign = (brand: string, kind: string, alt: string, set: string[]): Campaign => ({
   brand,
   kind,
-  lead: `/v2/${brand.toLowerCase()}-lead.jpg`,
+  lead: `/v2/${brand.toLowerCase()}-set.jpg`,
   alt,
   set,
 });
 export const campaigns: Campaign[] = [
-  campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on orange", ["zubbo-pour", "zubbo-ad", "zubbo-carousel"]),
-  campaign("Ovvie", "Beauty", "An Ovvie serum bottle on pink acrylic", ["ovvie-drop", "ovvie-carousel", "ovvie-ad"]),
-  campaign("Norrow", "Fashion", "Someone in a yellow Norrow rain shell", ["norrow-walk", "norrow-ad", "norrow-detail"]),
-  campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a shelf", ["hushel-cat", "hushel-post", "hushel-ad"]),
-  campaign("Blipo", "Tech", "A violet Blipo speaker above dark water", ["blipo-story", "blipo-powder", "blipo-ugc"]),
+  campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on white", ["zubbo-pour", "zubbo-ad", "zubbo-carousel"]),
+  campaign("Ovvie", "Beauty", "An Ovvie serum bottle in clear gel", ["ovvie-drop", "ovvie-carousel", "ovvie-ad"]),
+  campaign("Norrow", "Fashion", "Someone in a yellow Norrow rain shell in falling rain", ["norrow-walk", "norrow-ad", "norrow-detail"]),
+  campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a white shelf", ["hushel-cat", "hushel-post", "hushel-ad"]),
+  campaign("Blipo", "Tech", "A violet Blipo speaker on jumping lime powder", ["blipo-story", "blipo-powder", "blipo-ugc"]),
 ];
 
-export type Signal = { title: string; body: string; src: string; video: string };
-const signal = (id: string, title: string, body: string): Signal => ({ title, body, src: `/v2/${id}.jpg`, video: `/v2/${id}.mp4` });
+export type Signal = { title: string; body: string; src: string; video?: string };
+const signal = (id: string, title: string, body: string): Signal => ({ title, body, src: `/v2/${id}.jpg` });
 export const signals: Signal[] = [
-  signal("signal-score", "Hooks and formats", "Which first second stops the thumb."),
-  signal("signal-rise", "Lengths and sounds", "What people finish, and what they replay."),
-  signal("signal-sort", "Posting times and trends", "When to post, and what is climbing now."),
+  signal("read-score", "Hooks and formats", "Which first second stops the thumb."),
+  signal("read-rise", "Lengths and sounds", "What people finish, and what they replay."),
+  signal("read-sort", "Posting times and trends", "When to post, and what is climbing now."),
 ];

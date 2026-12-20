@@ -17,7 +17,7 @@ export default function Page() {
       <Header />
       <main className={s.talk}>
         <div className={s.talkText}>
-          <Headline as="h1" className={s.h1} parts={["Start", "your", { tag: "factory.", tone: "coral" }]} />
+          <Headline as="h1" className={s.h1} parts={["Start", "your", { tag: "factory", tone: "lime" }]} />
           <p>Twenty minutes. You see a week of output before you sign anything.</p>
         </div>
         <TalkForm />

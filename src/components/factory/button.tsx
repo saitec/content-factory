@@ -1,7 +1,7 @@
 import Link from "next/link";
 import s from "./factory.module.css";
 
-/** The one call to action. On hover three colours sweep through it, one behind the other. */
+/** The one call to action. On hover three round layers sweep through it, one behind the other. */
 export function TalkButton({ className = "", children = "Talk to us" }: { className?: string; children?: string }) {
   return (
     <Link href="/v2/talk" className={`${s.button} ${className}`}>

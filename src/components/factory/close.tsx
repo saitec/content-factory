@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { TalkButton } from "./button";
+import { Dots } from "./dots";
 import { lerp, ramp, useFrame } from "./frame";
 import s from "./factory.module.css";
 
@@ -29,6 +30,8 @@ export function Close() {
   return (
     <section ref={ref} className={s.close} aria-labelledby="close">
       <div className={s.closePin}>
+        <Dots cols={12} rows={10} seed={3} className={s.closeDotsA} />
+        <Dots cols={11} rows={9} seed={8} className={s.closeDotsB} />
         <div className={s.closeShapes}>
           <div ref={(el) => void (shapes.current[0] = el)} className={s.closeFrame} data-n="a" aria-hidden="true" />
           <div ref={(el) => void (shapes.current[1] = el)} className={s.closeFrame} data-n="b">

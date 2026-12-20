@@ -1,212 +1,197 @@
 "use client";
 
-import Image from "next/image";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Clip } from "./clip";
+import { BAR, BARS, BELT, BIN, BOARD, cam, COPIER, PUSHER, SCORES, SHELF, STOPS, STOPS_TALL, WORLD } from "./floor-plan";
 import { clamp, lerp, ramp, useFrame } from "./frame";
 import { Headline } from "./headline";
-import { byId } from "./pieces";
+import { boxPaths, INK } from "./iso";
+import { byId, RATIO } from "./pieces";
 import s from "./factory.module.css";
 
 const STEPS = [
-  { title: "Posted", body: "Every piece goes live, on every channel, at the hour people are there." },
-  { title: "Measured", body: "We watch what the algorithm pushes, and which posts it leaves behind." },
-  { title: "Learned", body: "Hooks, formats, lengths, sounds and posting times are scored against each other." },
-  { title: "Made again", body: "The winner goes back to the start, and comes out as ten new posts." },
+  { name: "Posted", text: "Every piece goes live, on every channel, at the hour people are there." },
+  { name: "Measured", text: "We watch what the algorithm pushes, and which posts it leaves behind." },
+  { name: "Learned", text: "Hooks, formats, lengths, sounds and posting times are scored against each other." },
+  { name: "Made again", text: "The winner goes back to the start, and comes out as ten new posts." },
 ];
 
-/** The floor is a flat 1800 unit square seen from above at an angle. One stop per corner, in loop order. */
-const SIZE = 1800;
-const STOPS: [number, number][] = [[460, 1340], [460, 460], [1340, 460], [1340, 1340]];
-const TILT = 54;
-/**
- * The camera never turns, so "up" is always the same direction across the floor: LIFT along x and
- * -LIFT along y for each unit of height. Everything that stands or jumps uses that instead of real
- * depth, which draws the same picture with flat layers and does not rely on nested 3D in Safari.
- */
-const LIFT = Math.tan((TILT * Math.PI) / 180) / Math.SQRT2;
-const up = (h: number) => `translate3d(${LIFT * h}px,${-LIFT * h}px,0)`;
+/** Posts stand upright on the belt, this tall. */
+const TALL = 236;
+const sized = (id: string, h = TALL): [number, number] => [Math.round(Math.min(300, h * RATIO[byId[id].ratio])), Math.round(Math.min(300, h * RATIO[byId[id].ratio]) / RATIO[byId[id].ratio])];
 
-/** The loop the posts ride between the stops. */
-const LOOP = { lo: 460, hi: 1340 };
-const RIDERS = 12;
-
-const GRID = ["ovvie-drop", "zubbo-ad", "hushel-post", "norrow-ad", "zubbo-pour", "blipo-story", "ovvie-ad", "norrow-detail", "hushel-cat"];
-const BARS = [0.22, 0.5, 0.16, 0.3, 1, 0.24, 0.66, 0.14, 0.4];
-const barHeight = (v: number) => Math.round(v * 420);
-const SCORES = [
-  { name: "Hook", v: 0.94 },
-  { name: "Format", v: 0.78 },
-  { name: "Length", v: 0.6 },
-  { name: "Sound", v: 0.5 },
-  { name: "Time", v: 0.34 },
-  { name: "Trend", v: 0.22 },
+/** Along the first stretch, in order. Only the one marked goes on; the rest leave at the pusher. */
+const FIRST = ["hushel-post", "zubbo-pour", "norrow-ad", "ovvie-drop", "blipo-story", "zubbo-ad", "ovvie-carousel", "norrow-ugc", "hushel-cat", "ovvie-ad", "blipo-thumb", "zubbo-carousel", "hushel-ugc", "norrow-detail", "ovvie-ugc", "blipo-ugc"];
+const WINNERS = new Set(["zubbo-pour", "zubbo-ad", "zubbo-carousel"]);
+/** What the winner comes back as. */
+const AGAIN = ["zubbo-pour", "zubbo-ad", "zubbo-carousel", "zubbo-ugc", "zubbo-thumb", "zubbo-ad", "zubbo-pour", "zubbo-carousel"];
+const ON_SHELF = [
+  ["ovvie-ugc", "norrow-detail", "hushel-ad", "zubbo-ugc"],
+  ["blipo-ugc", "hushel-post", "norrow-walk", "hushel-ugc"],
 ];
-/** Where the ten copies land, in tile steps from the winner. */
-const COPIES: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1], [2, 0], [2, 1]];
 
-/** The winner is the sauce reel, so what comes out of it is more of the sauce. */
-const COPY_IDS = ["zubbo-ugc", "zubbo-ad", "zubbo-carousel", "zubbo-thumb", "zubbo-lead"];
+/** Units a second along the belt. */
+const SPEED = 70;
+const A = { from: BELT.from + 100, to: COPIER.x + 150, gap: 0 };
+A.gap = (A.to - A.from) / FIRST.length;
+const B = { from: COPIER.x + 130, to: BELT.to - 60, gap: 0 };
+B.gap = (B.to - B.from) / AGAIN.length;
+const FACE = cam.basis("front");
+const DEEP = BELT.y + BELT.width / 2 + 10;
 
-/** A point on the square loop, 0..1 around from the first stop. */
-const along = (u: number): [number, number] => {
-  const { lo, hi } = LOOP;
-  const t = (((u % 1) + 1) % 1) * 4;
-  const f = t % 1;
-  if (t < 1) return [lo, lerp(hi, lo, f)];
-  if (t < 2) return [lerp(lo, hi, f), lo];
-  if (t < 3) return [hi, lerp(lo, hi, f)];
-  return [lerp(hi, lo, f), hi];
+const place = (el: HTMLElement, x: number, y: number, z: number) => {
+  const [px, py] = cam.at(x, y, z);
+  el.style.transform = `translate3d(${px}px,${py}px,0) matrix(${FACE},0,0)`;
 };
 
-/** The learning loop: one floor, four stops, the camera moving on as you scroll. */
-export function Floor() {
+/** One post standing up: the picture on its face, and a thin edge that gives it a body. */
+function Slab({ id, size, innerRef, style }: { id: string; size: [number, number]; innerRef?: (el: HTMLDivElement | null) => void; style?: CSSProperties }) {
+  const [w, h] = size;
+  const t = 16;
+  return (
+    <div ref={innerRef} className={s.slab} style={{ width: w, height: h, ...style }}>
+      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true">
+        <path d={`M0 0L${t} ${-1.028 * t}L${w + t} ${-1.028 * t}L${w + t} ${h - 1.028 * t}L${w} ${h}L0 ${h}Z`} fill="#fff" />
+        <path d={`M${w} 0L${w + t} ${-1.028 * t}`} />
+      </svg>
+      <div className={s.slabFace}>
+        <Clip piece={{ ...byId[id], video: undefined }} sizes="220px" decorative />
+      </div>
+    </div>
+  );
+}
+
+/** The floor fills the screen while the page scrolls four screens; the camera slides from stop to stop. */
+export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const plane = useRef<HTMLDivElement>(null);
-  const riders = useRef<(HTMLDivElement | null)[]>([]);
-  const posts = useRef<(HTMLDivElement | null)[]>([]);
-  const bars = useRef<(HTMLDivElement | null)[]>([]);
-  const scores = useRef<(HTMLSpanElement | null)[]>([]);
-  const copies = useRef<(HTMLDivElement | null)[]>([]);
+  const world = useRef<HTMLDivElement>(null);
+  const first = useRef<(HTMLDivElement | null)[]>([]);
+  const again = useRef<(HTMLDivElement | null)[]>([]);
+  const bars = useRef<(SVGGElement | null)[]>([]);
+  const scores = useRef<(HTMLElement | null)[]>([]);
   const [step, setStep] = useState(0);
 
   useFrame(
     ref,
-    ({ top, progress, time, width, still }) => {
-      const at = progress * STEPS.length;
-      const now = Math.min(STEPS.length - 1, Math.floor(at));
-      setStep(now);
+    ({ progress, top, time, width, still }) => {
+      const at = progress * STOPS.length - 0.5;
+      const i = clamp(Math.floor(at), 0, STOPS.length - 2);
+      // Rests a little at each stop, and drifts in between.
+      const raw = clamp(at - i);
+      const t = lerp(raw, ramp(raw, 0, 1), 0.55);
+      const tall = width < 768;
+      const stops = tall ? STOPS_TALL : STOPS;
+      const look = [0, 1, 2].map((k) => lerp(stops[i][k], stops[i + 1][k], t)) as [number, number, number];
+      const k = tall ? 0.56 : clamp(width / 1440, 0.72, 1.35);
+      const [x, y] = cam.at(...look);
+      const screen = window.innerHeight;
+      if (world.current) world.current.style.transform = `translate3d(${width * (tall ? 0.5 : 0.48) - x * k}px,${screen * (tall ? 0.44 : 0.46) - y * k}px,0) scale(${k})`;
+      const now = Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length));
+      setStep((was) => (was === now ? was : now));
 
-      const small = width < 768;
-      const zoom = small ? 0.62 : clamp((width / 1440) * 1.14, 0.78, 1.4);
-      if (plane.current) {
-        // Hold on a stop, then travel to the next over the last third of its stretch.
-        const go = still ? 0 : ramp(at - now, 0.66, 1);
-        const a = STOPS[now];
-        const b = STOPS[Math.min(STOPS.length - 1, now + 1)];
-        const x = lerp(a[0], b[0], go);
-        const y = lerp(a[1], b[1], go);
-        const pull = 1 - 0.16 * Math.sin(go * Math.PI);
-        plane.current.style.transform = `scale(${zoom * pull}) rotateX(${TILT}deg) rotateZ(-45deg) translate3d(${-x}px,${-y}px,0)`;
-      }
-
-      riders.current.forEach((el, i) => {
+      const moved = time * SPEED + (progress + (1 - top) * 0.02) * 900;
+      first.current.forEach((el, n) => {
         if (!el) return;
-        const [x, y] = along(i / RIDERS + time / 60 + progress * 0.35);
-        el.style.transform = `translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+        const id = FIRST[n];
+        const [w, h] = sized(id);
+        const bx = A.from + ((n * A.gap + moved) % (A.to - A.from));
+        // What did not work is pushed off the belt at the third stop, into the bin.
+        const out = WINNERS.has(id) ? 0 : clamp((bx - PUSHER.x + 60) / 190);
+        const slide = ramp(out, 0, 0.55) * (BIN.y + BIN.d / 2 - DEEP);
+        const drop = ramp(out, 0.45, 1) * (BELT.z + h + 30);
+        place(el, (out > 0 ? lerp(bx, PUSHER.x + 40, ramp(out, 0, 0.3)) : bx) - w / 2, DEEP + slide, BELT.z + h - drop);
+        el.style.opacity = out >= 1 || bx > COPIER.x + 60 ? "0" : "1";
+      });
+      again.current.forEach((el, n) => {
+        if (!el) return;
+        const [w, h] = sized(AGAIN[n]);
+        place(el, B.from + ((n * B.gap + moved) % (B.to - B.from)) - w / 2, DEEP, BELT.z + h);
       });
 
-      // Each stop plays as the camera reaches it. The first starts while the floor is still arriving.
-      const enter = (i: number) => (still ? 1 : i === 0 ? 1 - ramp(top, -0.02, 0.6) : ramp(at, i - 0.22, i + 0.42));
-      const one = enter(0);
-      posts.current.forEach((el, i) => {
-        if (!el) return;
-        const t = ramp(one, i * 0.07, i * 0.07 + 0.42);
-        el.style.transform = up((1 - t) * 260);
-        el.style.opacity = String(t);
+      const two = still ? 1 : ramp(progress, 0.16, 0.42);
+      bars.current.forEach((g, n) => {
+        if (!g) return;
+        const b = BARS[n];
+        const h = Math.round(b.h * (0.08 + 0.92 * ramp(two, (n % 5) * 0.07, (n % 5) * 0.07 + 0.6)));
+        if (g.dataset.h === String(h)) return;
+        g.dataset.h = String(h);
+        boxPaths(cam, b.x, b.y, 20, BAR, BAR, h).forEach((d, f) => g.children[f].setAttribute("d", d));
       });
-      const two = enter(1);
-      bars.current.forEach((el, i) => {
-        if (!el) return;
-        const g = LIFT * (0.04 + 0.96 * ramp(two, i * 0.05, i * 0.05 + 0.6));
-        const h = barHeight(BARS[i]);
-        const [front, side, cap] = el.children as unknown as HTMLElement[];
-        front.style.transform = `matrix(1,0,${-g},${g},0,0)`;
-        side.style.transform = `matrix(${g},${-g},0,1,0,0)`;
-        cap.style.transform = `translate3d(${g * h}px,${-g * h}px,0)`;
-      });
-      const three = enter(2);
-      scores.current.forEach((el, i) => {
-        if (el) el.style.transform = `scaleX(${SCORES[i].v * ramp(three, i * 0.08, i * 0.08 + 0.55)})`;
-      });
-      const four = enter(3);
-      copies.current.forEach((el, i) => {
-        if (!el) return;
-        const t = ramp(four, 0.1 + i * 0.05, 0.5 + i * 0.05);
-        const [x, y] = COPIES[i];
-        el.style.transform = `translate3d(${x * 118 * t}px,${y * 138 * t}px,0) ${up(Math.sin(t * Math.PI) * 120)}`;
-        el.style.opacity = String(ramp(t, 0, 0.2));
+      const three = still ? 1 : ramp(progress, 0.42, 0.6);
+      scores.current.forEach((el, n) => {
+        if (el) el.style.transform = `scaleX(${SCORES[n][1] * ramp(three, n * 0.08, n * 0.08 + 0.55)})`;
       });
     },
     { pinned: true },
   );
 
+  const jump = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const span = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (span * (i + 0.5)) / STEPS.length });
+  };
+
   return (
     <div ref={ref} className={s.floor}>
       <div className={s.floorPin}>
-        <div className={s.floorHead}>
-          <Headline id="learns-title" parts={["It", "learns", "what", "the", { tag: "algorithm", tone: "pink" }, "rewards."]} />
-        </div>
-
-        <div className={s.scene} aria-hidden="true">
-          <div ref={plane} className={s.plane} style={{ width: SIZE, height: SIZE }}>
-            <div className={s.track} />
-            {Array.from({ length: RIDERS }, (_, i) => (
-              <div key={i} ref={(el) => void (riders.current[i] = el)} className={s.rideTile} data-hue={i % 3} />
-            ))}
-
-            <div className={s.stop} style={{ left: STOPS[0][0], top: STOPS[0][1] }}>
-              {GRID.map((id, i) => (
-                <div key={id} ref={(el) => void (posts.current[i] = el)} className={s.tile} style={{ left: (i % 3) * 150, top: Math.floor(i / 3) * 172 }}>
-                  <Image src={byId[id].src} alt="" fill sizes="180px" className={s.cover} />
-                </div>
+        <div ref={world} className={s.world} style={{ width: WORLD.w, height: WORLD.h }} aria-hidden="true">
+          {back}
+          {/* The bars behind the scanner grow as you reach them. */}
+          <svg viewBox={`0 0 ${WORLD.w} ${WORLD.h}`} width={WORLD.w} height={WORLD.h} className={s.floorArt}>
+            <g stroke={INK} strokeWidth={2} strokeLinejoin="round">
+              {BARS.map((b, i) => (
+                <g key={i} ref={(el) => void (bars.current[i] = el)}>
+                  {boxPaths(cam, b.x, b.y, 20, BAR, BAR, b.h).map((d, f) => (
+                    <path key={f} d={d} fill={(b.tone === "lime" ? ["#e7ff07", "#dbf200", "#c4d800"] : ["#ffffff", "#f6f7f1", "#e9ebe1"])[f]} />
+                  ))}
+                </g>
               ))}
-            </div>
-
-            <div className={s.stop} style={{ left: STOPS[1][0], top: STOPS[1][1] }}>
-              {BARS.map((v, i) => (
-                <div
-                  key={i}
-                  ref={(el) => void (bars.current[i] = el)}
-                  className={s.bar}
-                  data-hue={v > 0.6 ? "yellow" : v > 0.35 ? "coral" : "dim"}
-                  // Nearer the viewer is lower on the screen: down a row, or back a column.
-                  style={{ left: (i % 3) * 160 + 16, top: Math.floor(i / 3) * 172 + 16, zIndex: Math.floor(i / 3) - (i % 3) + 3, "--h": `${barHeight(v)}px` } as CSSProperties}
-                >
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              ))}
-            </div>
-
-            <div className={s.stop} style={{ left: STOPS[2][0], top: STOPS[2][1] }}>
-              {SCORES.map((x, i) => (
-                <div key={x.name} className={s.score} style={{ top: i * 86 }}>
-                  <b>{x.name}</b>
-                  <span>
-                    <span ref={(el) => void (scores.current[i] = el)} data-win={i === 0} />
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <div className={s.stop} style={{ left: STOPS[3][0], top: STOPS[3][1] }}>
-              {COPIES.map((_, i) => (
-                <div key={i} ref={(el) => void (copies.current[i] = el)} className={s.copy}>
-                  <Image src={byId[COPY_IDS[i % COPY_IDS.length]].src} alt="" fill sizes="140px" className={s.cover} />
-                </div>
-              ))}
-              <div className={s.copy} data-win>
-                <Image src={byId["zubbo-pour"].src} alt="" fill sizes="140px" className={s.cover} />
+            </g>
+          </svg>
+          <div className={s.board} style={{ width: BOARD.w, height: BOARD.h, transform: cam.matrix("front", BOARD.x, BOARD.y, BOARD.z) }}>
+            {SCORES.map(([name], i) => (
+              <div key={name} className={s.score}>
+                <b ref={(el) => void (scores.current[i] = el)} />
+                <span>{name}</span>
               </div>
-            </div>
+            ))}
           </div>
+          {ON_SHELF.map((row, r) =>
+            row.map((id, i) => {
+              const [w, h] = sized(id, 226);
+              const x = SHELF.x + 34 + i * 226 + (190 - w) / 2;
+              const [px, py] = cam.at(x, SHELF.y + SHELF.d - 34, SHELF.rows[r] + 18 + h);
+              return <Slab key={id} id={id} size={[w, h]} style={{ transform: `translate3d(${px}px,${py}px,0) matrix(${FACE},0,0)` }} />;
+            }),
+          )}
+          {FIRST.map((id, i) => (
+            <Slab key={id} id={id} size={sized(id)} innerRef={(el) => void (first.current[i] = el)} />
+          ))}
+          {AGAIN.map((id, i) => (
+            <Slab key={i} id={id} size={sized(id)} innerRef={(el) => void (again.current[i] = el)} />
+          ))}
+          {front}
         </div>
 
-        <div className={s.scrim} aria-hidden="true" />
+        <div className={s.floorHead}>
+          <Headline id="learns-title" parts={[{ tag: "It learns what", tone: "lime" }, { br: true }, { tag: "the algorithm rewards", tone: "white" }]} />
+        </div>
 
         <div className={s.stepCard}>
-          <ol className={s.steps}>
+          <div className={s.stepText}>
             {STEPS.map((x, i) => (
-              <li key={x.title} data-on={i === step}>
-                <h3>{x.title}</h3>
-                <p>{x.body}</p>
-              </li>
+              <div key={x.name} data-on={i === step} aria-hidden={i !== step}>
+                <h3>{x.name}</h3>
+                <p>{x.text}</p>
+              </div>
             ))}
-          </ol>
-          <div className={s.stepDots} aria-hidden="true">
+          </div>
+          <div className={s.stepDots}>
             {STEPS.map((x, i) => (
-              <i key={x.title} data-on={i <= step} />
+              <button key={x.name} type="button" className={s.dot} data-state={i === step ? "on" : i < step ? "done" : "next"} aria-label={`Go to ${x.name}`} aria-current={i === step} onClick={() => jump(i)}>
+                <span className={s.dotShape}>{i === step && <span className={s.dotFull} />}</span>
+              </button>
             ))}
           </div>
         </div>
