@@ -64,9 +64,9 @@ const campaign = (brand: string, kind: string, alt: string, set: string[]): Camp
   set,
 });
 export const campaigns: Campaign[] = [
+  campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a white shelf", ["hushel-cat", "hushel-ad", "hushel-ugc"]),
   campaign("Blipo", "Tech", "A violet Blipo speaker on jumping lime powder", ["blipo-story", "blipo-ugc"]),
   campaign("Norrow", "Fashion", "Someone in a yellow Norrow rain shell in falling rain", ["norrow-walk", "norrow-ad", "norrow-detail"]),
-  campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a white shelf", ["hushel-cat", "hushel-ad", "hushel-ugc"]),
   campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on white", ["zubbo-fries", "zubbo-ad", "zubbo-toast"]),
   campaign("Ovvie", "Beauty", "An Ovvie serum bottle in clear gel", ["ovvie-drop", "ovvie-carousel", "ovvie-ad"]),
 ];

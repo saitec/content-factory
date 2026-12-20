@@ -126,7 +126,7 @@ export default function Page() {
         <section className={s.numbers} aria-labelledby="numbers-title">
           <Headline id="numbers-title" className={`${s.h1} ${s.centred}`} parts={[{ tag: "What has come", tone: "lime" }, { br: true }, "off", { tag: "the line", tone: "pale" }]} />
           <div className={s.card}>
-            <p className={s.cardLead}>A completely AI-native studio for helping brands dial up content.</p>
+            <p className={s.cardLead}>A completely <span className={s.keep}>AI-native</span> studio for helping brands dial up content.</p>
             <div>
               <Stats />
               <ul className={s.chips} aria-label="What we make">

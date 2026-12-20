@@ -46,7 +46,7 @@ function ArchSide({ x, w, h }: ArchProps) {
   return (
     <g>
       <path d={archBox(x, w, h)[2]} fill="#e9ebe1" />
-      <Panel c={c} face="side" x={end} y={BELT.y + BELT.width + 10} z={BELT.z + 272} w={BELT.width + 20} h={290} r={26} fill={INK} />
+      <Panel c={c} face="side" x={end} y={BELT.y + BELT.width + 10} z={BELT.z + 272} w={BELT.width + 20} h={274} r={26} fill={INK} />
       <Panel c={c} face="side" x={end} y={BELT.y + BELT.width + 10} z={h - 34} w={BELT.width + 20} h={34} r={17} fill={LIME} />
       <clipPath id={`belt-${x}`}>
         <path d={on} />
@@ -54,6 +54,7 @@ function ArchSide({ x, w, h }: ArchProps) {
       <g clipPath={`url(#belt-${x})`}>
         <LongBelt />
       </g>
+      <path d={line([end, BELT.y + BELT.width, BELT.z], [end, BELT.y + BELT.width, BELT.z - 44])} />
     </g>
   );
 }

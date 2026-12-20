@@ -34,9 +34,8 @@ export function Clip({ piece, sizes, decorative = false }: { piece: Pick<Piece, 
     io.observe(el);
     return () => {
       io.disconnect();
-      // Also when the slide leaves, or the page is kept in memory behind another one.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      film.current?.pause();
+      // Also when the slide leaves, or the page is kept in memory behind another one. React has let go of the ref by then.
+      el.querySelector("video")?.pause();
     };
   }, [piece.video, showing]);
 

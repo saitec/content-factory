@@ -43,6 +43,13 @@
     font-size: 20px;
   }
 }
+.page p,
+.page li {
+  text-wrap: pretty;
+}
+.keep {
+  white-space: nowrap;
+}
 .srOnly {
   position: absolute;
   width: 1px;
@@ -150,6 +157,11 @@
     color: #5f7a12;
   }
 }
+@media (max-width: 767px) {
+  .nav .button {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+}
 @media (min-width: 768px) {
   .header {
     padding-top: 28px;
@@ -176,6 +188,7 @@
   justify-content: center;
   overflow: hidden;
   min-height: 48px;
+  text-align: center;
   padding: 10px 22px;
   border-radius: 999px;
   background: var(--lime);
@@ -258,15 +271,15 @@
   }
 }
 .word {
-  opacity: 0.12;
+  opacity: 0;
   transition: opacity 0.4s calc(var(--i) * 90ms) linear;
 }
 .tag,
 .lead {
   --bg: var(--lime);
   --fg: var(--ink);
-  --b: #fff;
-  --c: var(--green);
+  --b: var(--pale-2);
+  --c: var(--lime-2);
 }
 .tag[data-tone="ink"],
 .lead[data-tone="ink"] {
@@ -279,13 +292,13 @@
 .lead[data-tone="pale"] {
   --bg: var(--pale);
   --b: var(--lime);
-  --c: var(--green);
+  --c: var(--pale-2);
 }
 .tag[data-tone="white"],
 .lead[data-tone="white"] {
   --bg: #fff;
   --b: var(--lime);
-  --c: var(--green);
+  --c: var(--lime-2);
 }
 .tag {
   position: relative;
@@ -512,6 +525,11 @@
   line-height: 1.3;
   letter-spacing: -0.015em;
 }
+@media (max-width: 1023px) {
+  .heroFrame[data-n="a"] {
+    top: calc(62vw + 56px);
+  }
+}
 @media (max-width: 767px) {
   .hero {
     --down: 190px;
@@ -648,7 +666,7 @@
 .dot {
   display: grid;
   place-items: center;
-  min-width: 24px;
+  min-width: 28px;
   height: 36px;
   cursor: pointer;
 }
@@ -660,19 +678,13 @@
   height: 14px;
   border-radius: 999px;
   background: var(--pale-2);
-  transform-origin: 0 50%;
 }
 .dot[data-state="done"] .dotShape {
   background: var(--ink);
 }
 .dot[data-state="on"] .dotShape {
   width: 96px;
-  animation: stretch 0.4s var(--ease);
-}
-@keyframes stretch {
-  from {
-    transform: scaleX(0.15);
-  }
+  animation: appear 0.3s linear;
 }
 .dot[data-state="on"] {
   padding: 0 4px;
@@ -716,19 +728,20 @@
 .set {
   position: absolute;
   top: 50%;
-  right: 4vw;
+  right: 2vw;
   display: flex;
   align-items: center;
   gap: 1.4vw;
-  height: 60%;
+  height: 55%;
   transform: translateY(-54%);
 }
 .setPost {
   position: relative;
   flex: none;
   height: 100%;
+  --round: clamp(12px, 1.4vw, 22px);
   border: 2px solid var(--ink);
-  border-radius: clamp(12px, 1.4vw, 22px);
+  border-radius: var(--round);
   background: #fff;
 }
 .setPost:nth-child(2) {
@@ -800,6 +813,10 @@
   }
 }
 @media (max-width: 767px) {
+  .campaignName {
+    right: var(--gutter);
+    left: auto;
+  }
   .stage {
     height: 118vw;
   }
@@ -1014,10 +1031,12 @@
 .stepText > div {
   grid-area: 1 / 1;
   opacity: 0;
-  transition: opacity 0.2s ease-in-out;
+  transition: opacity 0.12s linear;
 }
+/* Waits until the last step's words are gone, so the two never lie over each other. */
 .stepText > div[data-on="true"] {
   opacity: 1;
+  transition: opacity 0.2s linear 0.12s;
 }
 .stepText h3 {
   font-size: 22px;
@@ -1284,7 +1303,7 @@
   display: none;
 }
 .rail li {
-  --tall: 432px;
+  --tall: 380px;
   flex: none;
   width: calc(var(--ratio) * var(--tall));
   scroll-snap-align: start;
@@ -1292,9 +1311,15 @@
 .railPicture {
   position: relative;
   height: var(--tall);
+  --round: 24px;
   margin-bottom: 20px;
   border: 2px solid var(--ink);
-  border-radius: 24px;
+  border-radius: var(--round);
+}
+/* Inside the line, so its corner is that much tighter. */
+.railPicture > .clip,
+.setPost > .clip {
+  border-radius: calc(var(--round) - 2px);
 }
 .rail h3 {
   margin-top: 12px;
@@ -1312,12 +1337,23 @@
   margin-top: 4px;
 }
 .railNote {
-  margin-top: 32px;
-  padding: 0 var(--gutter);
+  position: absolute;
+  left: var(--gutter);
 }
 @media (max-width: 1023px) {
   .rail li {
     --tall: 340px;
+  }
+}
+@media (max-width: 1023px) {
+  .railBar {
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .railNote {
+    position: static;
+    flex: 0 0 100%;
+    padding: 0 var(--gutter);
   }
 }
 @media (max-width: 767px) {
@@ -1334,6 +1370,7 @@
   }
 }
 .railBar {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1381,6 +1418,8 @@
   height: 200svh;
 }
 .closePin {
+  /* The width of the square, which the line under it follows. */
+  --mid: calc((min(76vw, 1180px) - 4.8vw) / 3);
   position: sticky;
   top: 0;
   overflow: clip;
@@ -1398,7 +1437,7 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr var(--mid) 1fr;
   gap: 2.4vw;
   align-items: center;
   justify-content: center;
@@ -1434,12 +1473,13 @@
 }
 .closeNote {
   position: absolute;
-  top: calc(50% + (min(76vw, 1180px) - 4.8vw) / 6 + 24px);
+  top: calc(50% + var(--mid) / 2 + 24px);
   left: 50%;
-  width: min(22vw, 330px);
+  width: min(var(--mid), 330px);
   font-size: clamp(16px, 1.4vw, 20px);
   line-height: 1.4;
   text-align: center;
+  text-wrap: balance;
   opacity: var(--said, 1);
   transform: translateX(-50%);
 }
@@ -1462,32 +1502,45 @@
 .closeType span:nth-child(2) {
   margin-left: auto;
 }
-@media (max-width: 767px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+  .closePin {
+    --mid: 32vw;
+  }
+}
+/* On phones nothing is pinned: the type, the frames and the line stand under each other. The same for
+   anyone who asked for less motion or has no JavaScript, or the type would never leave the line. */
+@media (max-width: 767px), (prefers-reduced-motion: reduce), (scripting: none) {
   .close {
     height: auto;
-    padding-bottom: 56px;
+    padding-bottom: 88px;
   }
   .closePin {
     position: relative;
+    display: flex;
+    overflow: visible;
+    flex-direction: column;
+    gap: 36px;
     height: auto;
   }
   .closeType {
     position: relative;
     top: 0;
-    padding-top: 24px;
-    margin: 0 var(--gutter);
     right: auto;
     left: auto;
-    font-size: 23vw;
-  }
-  .closePin {
-    display: flex;
-    overflow: visible;
-    flex-direction: column;
-    gap: 36px;
-  }
-  .closeType {
     order: -1;
+    margin: 0 var(--gutter);
+    padding-top: 24px;
+  }
+  .closeShapes {
+    position: relative;
+    inset: auto;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    width: min(100% - 2 * var(--gutter), 720px);
+    margin: 0 auto;
+  }
+  .closeFrame[data-n="a"],
+  .closeFrame[data-n="c"] {
+    height: min(58vw, 400px);
   }
   .closeNote {
     position: static;
@@ -1496,24 +1549,22 @@
     font-size: 18px;
     transform: none;
   }
+}
+@media (max-width: 767px) {
+  .closeType {
+    font-size: 23vw;
+  }
   .closeShapes {
-    position: relative;
-    inset: auto;
-    width: auto;
-    margin: 0 var(--gutter);
-    grid-template-columns: 1fr 1.5fr 1fr;
     gap: 10px;
   }
-  .closeFrame {
-    border-radius: 32px;
-  }
-  .closeFrame[data-n="a"],
-  .closeFrame[data-n="c"] {
-    height: 58vw;
-  }
+  .closeFrame,
   .closeButton {
     border-radius: 32px;
-    font-size: 24px;
+  }
+  .closeButton {
+    padding: 0;
+    font-size: clamp(18px, 6vw, 24px);
+    white-space: nowrap;
   }
 }
 

@@ -5,7 +5,7 @@ export const WORLD = { w: 5800, h: 3700 };
 export const cam = camera(45, 36, 1, [1250, 620]);
 
 /** The belt all four stations share. */
-export const BELT = { y: 0, width: 200, z: 128, from: -900, to: 6300 };
+export const BELT = { y: 0, width: 200, z: 128, from: -900, to: 6600 };
 
 /**
  * Where the camera looks at each stop, on the floor, and how close it is. The last two stand back:
@@ -13,8 +13,8 @@ export const BELT = { y: 0, width: 200, z: 128, from: -900, to: 6300 };
  */
 export const STOPS: [x: number, y: number, z: number, zoom: number][] = [
   [560, 40, 150, 1],
-  [2160, 40, 150, 1],
-  [3170, -168, 250, 0.78],
+  [1898, 61, 150, 1],
+  [3224, -222, 250, 0.78],
   [4680, 428, 150, 0.8],
 ];
 

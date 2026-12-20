@@ -8,8 +8,10 @@ import { lineCamera, ON_BELT, runLength, spot, TALL, WIDE, type Line } from "./l
 import { byId } from "./pieces";
 import s from "./factory.module.css";
 
-/** What comes off the line, in order. Films are spread out so only a few play at once. */
-// One size for all, so each covers the last one whole when it lands on the pile.
+/**
+ * What comes off the line, in order. Films are spread out so only a few play at once, and all are
+ * one size, so each covers the last one whole when it lands on the pile.
+ */
 const LINE = ["ovvie-drop", "blipo-story", "norrow-walk", "hushel-cat", "zubbo-pour", "ovvie-ugc", "blipo-ugc"];
 
 /** Seconds between one post and the next. */
@@ -39,7 +41,7 @@ export function Hero({ wideBack, wideFront, tallBack, tallFront }: { wideBack: R
         <span aria-hidden="true">Content</span>
         <span aria-hidden="true">Factory</span>
       </h1>
-      <p className={s.heroLine}>The AI-native studio that dials up your content.</p>
+      <p className={s.heroLine}>The <span className={s.keep}>AI-native</span> studio that dials up your content.</p>
     </section>
   );
 }

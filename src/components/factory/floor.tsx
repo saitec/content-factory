@@ -10,7 +10,7 @@ import { byId, RATIO } from "./pieces";
 import s from "./factory.module.css";
 
 const STEPS = [
-  { name: "Posted", text: "Every piece goes live, on every channel, at the hour people are there." },
+  { name: "Posted", text: "Every piece goes live at the hour people are there." },
   { name: "Measured", text: "We watch what the algorithm pushes, and which posts it leaves behind." },
   { name: "Learned", text: "Every post gets a score. The good ones move on. The rest come off the line." },
   { name: "Made again", text: "The winner goes back in, and comes out as new posts." },
@@ -20,15 +20,15 @@ const STEPS = [
 const TALL = 236;
 const sized = (id: string, h = TALL): [number, number] => [Math.round(Math.min(300, h * RATIO[byId[id].ratio])), Math.round(Math.min(300, h * RATIO[byId[id].ratio]) / RATIO[byId[id].ratio])];
 
-/** Along the first stretch, in order. The good ones go on; the others leave at the pusher. */
-const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "ovvie-drop", "blipo-thumb", "zubbo-ad", "ovvie-carousel", "norrow-ad", "norrow-ugc", "blipo-story", "zubbo-thumb", "hushel-cat", "hushel-ugc", "zubbo-carousel", "ovvie-ad"];
-/** A post that is thrown away here is never shown as good work further down the page. */
-const OUT = new Set(["hushel-post", "norrow-detail", "blipo-thumb", "ovvie-carousel", "norrow-ugc", "zubbo-thumb", "hushel-ugc"]);
+/** Along the first stretch: every second post is a winner. None of the others is in the rail further down. */
+const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "zubbo-ad", "blipo-thumb", "zubbo-ugc", "ovvie-carousel", "zubbo-carousel", "norrow-ad", "zubbo-fries", "hushel-ugc", "zubbo-thumb", "ovvie-ad", "zubbo-night"];
+/** One winner, so that what goes into the copier is what comes out of it. */
+const wins = (id: string) => id.startsWith("zubbo");
 /** What a winner comes back as: seven different posts for the same sauce. */
 const AGAIN = ["zubbo-fries", "zubbo-ad", "zubbo-ugc", "zubbo-toast", "zubbo-pour", "zubbo-night", "zubbo-carousel"];
 const ON_SHELF = [
   ["ovvie-ugc", "norrow-ad", "hushel-ad", "zubbo-ugc"],
-  ["blipo-ugc", "ovvie-ad", "norrow-walk", "hushel-cat"],
+  ["blipo-ugc", "ovvie-ad", "norrow-walk", "ovvie-carousel"],
 ];
 
 /** Units a second along the belt. */
@@ -125,9 +125,9 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
         const [w, h] = size;
         const x = A.left(n, moved);
         // What did not work stops at the third stop; the arm comes out, pushes it off, and it drops in the bin.
-        const out = OUT.has(FIRST[n]) ? clamp((x + w / 2 - PUSHER.x + 30) / 200) : 0;
+        const out = wins(FIRST[n]) ? 0 : clamp((x + w / 2 - PUSHER.x + 30) / 200);
         const push = ramp(out, 0.2, 0.55);
-        const fall = ramp(out, 0.5, 0.95);
+        const fall = ramp(out, 0.55, 1);
         reach = Math.max(reach, (ramp(out, 0, 0.2) * REST + push * 115) * (1 - ramp(out, 0.6, 0.95)));
         place(el, size, out > 0 ? lerp(x, PUSHER.x + 35 - w / 2, ramp(out, 0, 0.2)) : x, DEEP + push * 135 + fall * (BIN.y + BIN.d / 2 - DEEP - 135), BELT.z + h - fall * (BELT.z + h - 10));
         el.style.zIndex = out > 0.2 ? "1" : "0";

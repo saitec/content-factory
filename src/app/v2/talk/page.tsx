@@ -26,7 +26,7 @@ export default function Page() {
           <ol className={s.talkSteps}>
             <li>We look at what you post now.</li>
             <li>We pick the formats.</li>
-            <li>You see a week of output.</li>
+            <li>If it isn’t good, you walk away.</li>
           </ol>
           <TalkArt />
         </div>
