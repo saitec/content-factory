@@ -1905,13 +1905,6 @@
   background: var(--ground);
   pointer-events: none;
 }
-.sgr[data-night] {
-  --ground: var(--night);
-  --h1: #5868ff;
-  --h2: #a878ff;
-  --h3: #ffae6e;
-  z-index: -1;
-}
 /* Each sheet of rays is drawn at half size and scaled up. Its bars have eased edges drawn into the
    gradient itself, and the two sheets are laid over each other plainly, so there is no blur and no
    blending for the browser to redo: once drawn, a sheet only slides. */
@@ -1933,8 +1926,6 @@
   animation-duration: 110s;
   animation-direction: alternate-reverse;
 }
-.sgr[data-night] i { opacity: 0.34; }
-.sgr[data-night] i + i { opacity: 0.24; }
 @keyframes sgr-drift {
   from { transform: scale(2) translate3d(-9%, 0, 0); }
   to { transform: scale(2) translate3d(9%, 0, 0); }
@@ -2228,4 +2219,30 @@
 .sga-copy:active { scale: 0.96; }
 @media (prefers-reduced-motion: reduce) {
   .sga, .sgd { animation: none; }
+}
+
+/* ---- the night as silk (Silk.tsx): one cloth behind the end of the world model and the last sheet ---- */
+.sgq { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sgq:not([data-live]) { display: none; }
+.sgc-silk { z-index: -1; }
+.sgm2-pin > .sgm2-silk { position: absolute; z-index: 3; opacity: clamp(0, calc((var(--z) - 0.78) / 0.22), 1); }
+
+/* The sunshine's own colour turns as slowly as the glass does: a wide band of the same soft tones
+   slides behind the slats. Only a transform moves. A studio's tone, when one is under the pointer,
+   takes its place. */
+.sgb-sunflat::before {
+  content: "";
+  position: absolute;
+  inset: 0 -150%;
+  background: linear-gradient(90deg, rgb(201 184 240 / 0.1), rgb(246 180 140 / 0.1), rgb(242 184 198 / 0.1), rgb(142 156 240 / 0.1), rgb(233 207 160 / 0.1), rgb(201 184 240 / 0.1));
+  animation: sgb-tone 70s linear infinite alternate;
+  transition: opacity 0.7s var(--settle);
+}
+.sgb-sunflat[data-tone]::before { opacity: 0; }
+@keyframes sgb-tone {
+  from { transform: translate3d(-37%, 0, 0); }
+  to { transform: translate3d(37%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgb-sunflat::before { animation: none; }
 }
