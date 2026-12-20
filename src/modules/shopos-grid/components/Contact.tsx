@@ -5,7 +5,7 @@ import { type FormEvent, Fragment, useRef, useState } from "react";
 import { content } from "../content";
 import { Letters } from "./Letters";
 import { useLiquid } from "./liquid";
-import { Rays } from "./Rays";
+import { Silk } from "./Silk";
 
 const t = content.contact;
 
@@ -77,7 +77,7 @@ export function Contact() {
   return (
     <footer className="sgc" id="contact">
       <div className="sgc-in">
-        <Rays night />
+        <Silk className="sgc-silk" />
         <h2 className="sgc-line">
           <span className="sg-sr">{t.line}</span>
           <Letters text={t.line} />

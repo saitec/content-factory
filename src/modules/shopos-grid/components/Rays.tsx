@@ -1,10 +1,10 @@
 /**
  * God rays: two sheets of slanted stripes over slanted colour, drifting against each other, fading
- * out from the top right corner. By day they are pale on paper; `night` makes them beams in the dark.
+ * out from the top right corner. Pale on paper.
  */
-export function Rays({ night = false, className = "" }: { night?: boolean; className?: string }) {
+export function Rays({ className = "" }: { className?: string }) {
   return (
-    <span className={`sgr ${className}`} data-night={night ? "" : undefined} aria-hidden>
+    <span className={`sgr ${className}`} aria-hidden>
       <i />
       <i />
     </span>

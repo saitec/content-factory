@@ -4,6 +4,7 @@ import { type CSSProperties, useRef, useState } from "react";
 
 import { content } from "../content";
 import { Orb } from "./Orb";
+import { Silk } from "./Silk";
 import { useProgress } from "./useProgress";
 
 const t = content.memory;
@@ -310,6 +311,8 @@ export function MemoryFlow() {
             </span>
           )}
         </p>
+        {/* The night the orb brings is the same silk the last sheet is made of. */}
+        <Silk className="sgm2-silk" />
       </div>
     </section>
   );

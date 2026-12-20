@@ -73,7 +73,7 @@ export function Dock() {
     const sheet = document.querySelector(".sgf")?.previousElementSibling;
     let off = false;
     const foot = () => {
-      const next = !!sheet && sheet.getBoundingClientRect().bottom < innerHeight * 0.55;
+      const next = !!sheet && sheet.getBoundingClientRect().bottom < innerHeight - 8;
       if (next !== off) set("data-off", (off = next));
     };
     addEventListener("scroll", foot, { passive: true });

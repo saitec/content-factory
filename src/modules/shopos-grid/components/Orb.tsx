@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { tone } from "../light";
 
 /**
- * Our mark as a living thing. A small fragment shader draws the ShopOS mark as liquid ink: it
- * breathes, sheds a drop now and then, reaches toward the pointer, and every so often melts into
- * seven drops that circle and gather back into the mark. The ink is black on paper and white on
- * night; colour only ever arrives as light, in the halo and on the fringe of the ink.
+ * Our mark as a living thing. A small fragment shader draws the ShopOS mark as white glass: a
+ * rounded bevel that catches light, a highlight, and colour only where the light falls, on the bevel
+ * and in the glow round it, turning slowly through the tones in light.ts. It breathes, sheds a drop
+ * now and then, reaches toward the pointer, and every so often melts into seven drops that circle
+ * and gather back into the mark.
  *
  * One pointer listener and one frame loop serve every orb on the page, and only orbs on screen
  * are drawn. Without WebGL, or before it starts, the plain mark shows (see .sgi-orb::before).
@@ -15,11 +17,12 @@ import { useEffect, useRef } from "react";
 const VERT = `attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }`;
 
 const FRAG = `precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec2 uLook; uniform float uNear; uniform float uLight; uniform float uZoom;
+uniform vec2 uRes; uniform float uTime; uniform vec2 uLook; uniform float uNear; uniform float uLight; uniform float uZoom; uniform vec3 uA; uniform vec3 uB;
 const float TAU = 6.28318530718;
 const float R = 0.56;
 
 float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h*h*k*0.25; }
+vec3 sat(vec3 c, float k){ return max(mix(vec3(dot(c, vec3(0.299, 0.587, 0.114))), c, k), 0.0); }
 float hash(float n){ return fract(sin(n*91.7 + 13.1)*43758.5453); }
 
 // The ShopOS mark, in units of its own radius, y pointing down, measured off the brand vector:
@@ -92,28 +95,36 @@ void main(){
   float m = min(uRes.x, uRes.y);
   vec2 p = (2.0*gl_FragCoord.xy - uRes)/m;
   float t = uTime;
-  vec2 dir = normalize(p + 1e-5);
-  float ab = 0.017*smoothstep(0.0, 0.2, length(p));
-  vec3 d = vec3(field(p - dir*ab, t), field(p, t), field(p + dir*ab, t));
+  float sd = field(p, t);
+  vec2 g = vec2(field(p + vec2(0.014, 0.0), t), field(p + vec2(0.0, 0.014), t)) - sd;
+  g /= max(length(g), 1e-5);
   float aa = 2.5/m;
-  vec3 c = smoothstep(aa, -aa, d);
-  float cm = max(c.r, max(c.g, c.b));
+  float inside = smoothstep(aa, -aa, sd);
 
-  // Light round the ink: warm to cool, turning slowly. No green in it.
+  // The glass: how deep we are in the shape gives a rounded bevel, and the bevel gives a normal.
+  float h = clamp(-sd/(R*0.15), 0.0, 1.0);
+  float z = sqrt(max(0.0, 1.0 - (1.0 - h)*(1.0 - h)));
+  vec3 N = normalize(vec3(g*sqrt(max(0.0, 1.0 - z*z)), z + 1e-4));
+  float fres = pow(1.0 - z, 2.2);
+  float cloud = 0.5 + 0.5*sin(p.x*2.6 + p.y*1.9 + t*0.35 + 2.0*sin(p.y*2.2 - t*0.21));
   float ang = atan(p.y, p.x);
-  float h1 = 0.5 + 0.5*sin(ang + t*0.35);
-  float h2 = 0.5 + 0.5*sin(ang*2.0 - t*0.22 + 1.7);
-  vec3 halo = mix(mix(vec3(1.0, 0.70, 0.46), vec3(0.98, 0.56, 0.76), h2), mix(vec3(0.66, 0.58, 1.0), vec3(0.42, 0.60, 1.0), h2), h1);
-  float aH = exp(-max(d.g, 0.0)*mix(6.5, 2.6, uZoom))*(0.62 + 0.3*uZoom)*(0.85 + 0.15*sin(t*0.9))*smoothstep(1.0, 0.72, length(p));
+  vec3 A = sat(uA, 1.6), B = sat(uB, 1.6);
 
-  float alpha = cm + (1.0 - cm)*aH;
-  vec3 v;
-  if(uLight < 0.5){
-    vec3 ink = vec3(0.043, 0.043, 0.047);
-    v = 1.0 - c*(1.0 - ink) - (1.0 - c)*aH*(1.0 - halo) - (1.0 - alpha);
-  } else {
-    v = c + (1.0 - c)*aH*halo;
-  }
+  // White glass. Colour is only light, caught on the bevel and turning slowly.
+  vec3 glass = mix(vec3(0.78, 0.78, 0.82), vec3(0.975, 0.975, 0.985), z) + (0.01 + 0.03*cloud)*z;
+  vec3 irid = mix(A, B, 0.5 + 0.5*sin(ang + fres*3.0 + cloud*1.6 + t*0.3));
+  glass = mix(glass, irid*mix(irid, vec3(1.0), uLight), fres*0.62);
+  float spec = pow(max(dot(reflect(-normalize(vec3(-0.5, 0.6, 0.75)), N), vec3(0.0, 0.0, 1.0)), 0.0), 28.0);
+  glass += spec*0.6;
+
+  // And the light it throws round itself: close and deep on paper, wide and soft in the dark.
+  vec3 lit = mix(A, B, 0.5 + 0.5*sin(ang + t*0.35));
+  lit = mix(lit*lit, lit, uLight);
+  float fade = smoothstep(1.0, 0.72, length(p));
+  float glow = exp(-max(sd, 0.0)*mix(mix(11.0, 6.5, uLight), 2.6, uZoom))*(mix(0.8, 0.6, uLight) + 0.3*uZoom)*(0.85 + 0.15*sin(t*0.9))*fade;
+
+  float alpha = inside + (1.0 - inside)*glow;
+  vec3 v = inside*glass + (1.0 - inside)*glow*lit;
   gl_FragColor = vec4(clamp(v, 0.0, alpha), alpha);
 }`;
 
@@ -127,6 +138,8 @@ type Live = {
   uNear: WebGLUniformLocation | null;
   uZoom: WebGLUniformLocation | null;
   uLight: WebGLUniformLocation | null;
+  uA: WebGLUniformLocation | null;
+  uB: WebGLUniformLocation | null;
   seen: boolean;
   light: number;
   lx: number;
@@ -166,6 +179,8 @@ function draw(o: Live, now: number) {
   gl.uniform1f(o.uNear, still ? 0 : o.near);
   gl.uniform1f(o.uZoom, Math.max(0, Math.min(1, (r.width - 280) / 640)));
   gl.uniform1f(o.uLight, o.light);
+  gl.uniform3fv(o.uA, tone(still ? 2 : now / 1000));
+  gl.uniform3fv(o.uB, tone(still ? 2 : now / 1000, 2.5));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
@@ -240,7 +255,7 @@ function start(el: HTMLElement, canvas: HTMLCanvasElement): Live | null {
   gl.enableVertexAttribArray(a);
   gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  return { el, canvas, gl, uRes: u("uRes"), uTime: u("uTime"), uLook: u("uLook"), uNear: u("uNear"), uZoom: u("uZoom"), uLight: u("uLight"), seen: false, light: 0, lx: 0, ly: 0, near: 0 };
+  return { el, canvas, gl, uRes: u("uRes"), uTime: u("uTime"), uLook: u("uLook"), uNear: u("uNear"), uZoom: u("uZoom"), uLight: u("uLight"), uA: u("uA"), uB: u("uB"), seen: false, light: 0, lx: 0, ly: 0, near: 0 };
 }
 
 export function Orb({ className = "", label }: { className?: string; label?: string }) {
