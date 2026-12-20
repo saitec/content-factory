@@ -8,22 +8,26 @@ import { useProgress } from "./useProgress";
 const t = content.memory;
 
 /** The film (scripts/memory-stack.py): its last frame, its speed, and the frame each layer comes in on. */
-const END = 140;
+const END = 148;
 const FPS = 30;
-/** How far through the scroll the film ends; the rest holds on the finished block. */
-const HOLD = 0.94;
-const IN = [0, 22, 42, 62, 84, 108];
+/** How far through the scroll the film ends, then when the black grows out of it. */
+const HOLD = 0.694;
+const DARK = [0.735, 0.83];
+const IN = [0, 20, 38, 56, 74, 92, 113];
 /** The frame each layer has settled by, which its button scrolls to. */
-const LANDED = [18, 38, 58, 78, 103, END];
+const LANDED = [17, 35, 53, 71, 89, 107, END];
 
 /**
  * Memory (the Warehouse), after legora.com's second section. The screen is held while the page
- * scrolls, and the scroll plays a film: plates of glass drop onto each other, one for each thing we
- * know about a brand, then the work that comes out of them, and a clear cover closes over it all.
- * Down the side each layer opens as it lands and says its line; pressing one goes to it.
+ * scrolls, and the scroll plays a film: six stitched felt cushions, made like the hero's patches,
+ * drop onto each other, one for each thing we keep about a brand, then a black felt cover with OS
+ * on it comes down over them all. Down the side each layer opens as it lands and says its line; pressing one goes to it. At the end a circle of black grows out of the stack until it is the page, which
+ * is where the foot follows.
  */
 export function Memory() {
   const film = useRef<HTMLVideoElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
+  const dark = useRef<HTMLDivElement>(null);
   const want = useRef(0);
   const [src, setSrc] = useState<string>();
   const [still, setStill] = useState(false);
@@ -33,6 +37,12 @@ export function Memory() {
     const frame = Math.min(1, p / HOLD) * END;
     want.current = frame;
     setNow(IN.findLastIndex((f) => frame >= f));
+    const k = Math.min(1, Math.max(0, (p - DARK[0]) / (DARK[1] - DARK[0])));
+    pin.current?.toggleAttribute("data-dark", k > 0.06);
+    const d = dark.current;
+    if (!d) return;
+    d.style.visibility = k > 0 ? "visible" : "hidden";
+    d.style.setProperty("--k", (k * k).toFixed(4));
   });
 
   // Fetched whole when it is a couple of screens away, so any frame is there the moment it is asked for.
@@ -112,7 +122,7 @@ export function Memory() {
     <section className="sgm" id="memory">
       <h2 className="sgm-title">{t.title}</h2>
       <div className="sgm-track" ref={track}>
-        <div className="sgm-pin">
+        <div className="sgm-pin" ref={pin}>
           {still ? (
             // eslint-disable-next-line @next/next/no-img-element -- the film's last frame, if it won't load
             <img className="sgm-film" src={`${t.film}.jpg`} alt="" />
@@ -132,6 +142,7 @@ export function Memory() {
               </li>
             ))}
           </ol>
+          <div className="sgm-dark" ref={dark} aria-hidden />
         </div>
       </div>
     </section>

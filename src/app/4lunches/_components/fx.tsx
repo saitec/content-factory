@@ -10,7 +10,7 @@ import { useEffect } from "react";
  *   data-t="tx0,tx1,ty0,ty1,r0,r1"  drift + turn across the viewport
  *   data-inview                     adds .is-inview once (tiles)
  *   data-fade                        fades in once (characters)
- *   data-ribbon                     the green ribbon, drawn as you scroll
+ *   data-ribbon                     the pink ribbon, drawn as you scroll
  *   data-rail="speed,dir"           marquee row
  */
 
@@ -132,12 +132,10 @@ export function Fx() {
           const t = p * 1.9;
           draw(strokes("main"), 0.05 + 0.95 * slowStart(clamp(t / 0.9)));
           draw(strokes("second"), clamp(t - 0.9));
-          for (const s of strokes("shade")) s.style.opacity = String(clamp((t - 0.95) / 0.15));
         } else {
           const t = p * 2;
           draw(strokes("m-main"), 0.001 + 0.999 * clamp(t) ** 2);
           draw(strokes("m-end"), clamp(t - 1));
-          for (const s of strokes("m-shade")) s.style.opacity = String(clamp((t - 1.05) / 0.15) * 0.5);
         }
       }
 

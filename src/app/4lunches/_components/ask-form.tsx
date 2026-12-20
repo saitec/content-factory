@@ -17,7 +17,7 @@ export function AskForm() {
   return (
     <form className="ask" id="ask" onSubmit={onSubmit}>
       <textarea name="question" aria-label="Your question" placeholder="What do you want to know?" required />
-      <button className="btn -on-yellow" type="submit">
+      <button className="btn" type="submit">
         <span className="btn_i -h"><Arrow /></span>
         <span className="btn_l">Send</span>
         <span className="btn_i"><Arrow /></span>

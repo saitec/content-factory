@@ -10,7 +10,10 @@ import {
   useState,
 } from "react";
 
-import { content, patches, studios } from "../content";
+import { clients, content, patches, studios } from "../content";
+import { Letters } from "./Letters";
+import { Sunshine } from "./Sunshine";
+import { Wordmark } from "./Wordmark";
 
 /**
  * The opening, in steps: “shopos” is written ("in"); “shop” and “os” part and the patches pop up
@@ -25,7 +28,9 @@ const LINGER = 90;
 const WIDE = 0.6;
 /** How far the pointer has to travel, in px, before it counts as pointing. */
 const MOVED = 3;
-/** How far the page scrolls, in screens, before the logos are gone. */
+/** How far the page scrolls, in screens, before the second statement takes over from the first. */
+const NEXT = 0.05;
+/** How far the page scrolls past the held screen, in screens, before the logos are gone. */
 const GONE = 1;
 
 /**
@@ -36,7 +41,7 @@ const GONE = 1;
 function lay(hero: HTMLElement) {
   const a = hero.querySelector<HTMLElement>(".sgb-a");
   const b = hero.querySelector<HTMLElement>(".sgb-b");
-  const els = [...hero.querySelectorAll<HTMLElement>(".sgp")];
+  const els = [...hero.querySelectorAll<HTMLElement>(".sgp[data-id]")];
   if (!a || !b || !els.length) return;
   // Offsets ignore transforms, so these are the resting places whatever is moving now.
   const box = (el: HTMLElement) => {
@@ -71,8 +76,8 @@ function lay(hero: HTMLElement) {
     "--pb",
     `${(left + A.w + h * span - B.x).toFixed(1)}px`,
   );
-  // On the middle of the lowercase letters, not of the line.
-  const cy = A.y + A.h * 0.56;
+  // On the middle of the capitals: the box also holds the tail of the p.
+  const cy = A.y + A.h * 0.41;
   let x = left + A.w + h * PAD;
   items.forEach((it, n) => {
     const w = h * it.k * it.r;
@@ -110,8 +115,12 @@ function Swap({ text }: { text: string }) {
  * round glass label to the pointer and rewrites the line; a click opens that studio's site.
  * Pointing only counts once the pointer has really moved, so a logo that lands under a resting
  * pointer changes nothing. On a phone the first tap does what pointing does and the second opens
- * it. As the page scrolls on, the black rises from below while the logos stay on top of it and
- * drift out to the sides.
+ * it.
+ *
+ * The screen is held for a while as the page scrolls. The first bit of scroll turns it over: the
+ * second statement takes the first one's place, the brands' logos take the studios', and the
+ * sunshine on the wall (Sunshine.tsx) moves on with a gust. After that the black rises from below
+ * while the logos stay on top of it and drift out to the sides.
  */
 export function Hero() {
   const t = content.hero;
@@ -121,12 +130,16 @@ export function Hero() {
   // What was last shown stays written on the label while it shrinks away, and keeps its colour on
   // the screen while that fades.
   const [last, setLast] = useState<string | null>(null);
-  const host = useRef<HTMLElement>(null);
+  // Whether the second statement is up.
+  const [late, setLate] = useState(false);
+  const track = useRef<HTMLElement>(null);
+  const host = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const badge = useRef<HTMLSpanElement>(null);
   const linger = useRef<ReturnType<typeof setTimeout>>(undefined);
   const touch = useRef(false);
   const away = useRef(false);
+  const turned = useRef(false);
   const lenis = useLenis();
   const live = step === "done";
   const open = hover ?? pinned;
@@ -164,7 +177,7 @@ export function Hero() {
     return () => window.removeEventListener("resize", fit);
   }, [live]);
 
-  // Scrolling on: --s is how far, in screens; --e the same, slow at first, for the way out. They
+  // Scrolling on, past the held screen: --s is how far, in screens; --e the same, slow at first, for the way out. They
   // are off the screen before the work's title and cards come up into it.
   useEffect(() => {
     const f = field.current;
@@ -172,7 +185,16 @@ export function Hero() {
     let raf = 0;
     const read = () => {
       raf = 0;
-      const s = Math.min(GONE, Math.max(0, window.scrollY / window.innerHeight));
+      const screen = window.innerHeight;
+      const held = (track.current?.offsetHeight ?? 0) - (host.current?.offsetHeight ?? 0);
+      const s = Math.min(GONE, Math.max(0, (window.scrollY - held) / screen));
+      const second = window.scrollY > screen * NEXT;
+      if (second !== turned.current) {
+        turned.current = second;
+        setLate(second);
+        setHover(null);
+        setPinned(null);
+      }
       f.style.setProperty("--s", s.toFixed(4));
       f.style.setProperty("--e", ((s * 1.6) ** 1.5).toFixed(4));
       f.style.visibility = s >= GONE ? "hidden" : "";
@@ -201,7 +223,7 @@ export function Hero() {
   const point = (id: string | null) => {
     clearTimeout(linger.current);
     if (id) {
-      if (away.current) return;
+      if (away.current || turned.current) return;
       setHover(id);
       setLast(id);
     } else linger.current = setTimeout(() => setHover(null), LINGER);
@@ -314,16 +336,27 @@ export function Hero() {
     return () => window.removeEventListener("keydown", key);
   }, [open]);
 
+  /** Puts the round label with its middle over (or just above) a place on the screen, kept on it. */
+  const tag = (x: number, y: number) => {
+    const b = badge.current;
+    const r = host.current?.getBoundingClientRect();
+    if (!b || !r) return;
+    const half = b.offsetWidth / 2;
+    const left = Math.min(r.width - half, Math.max(half, x - r.left));
+    b.style.translate = `${left}px ${Math.max(half, y - r.top - half * 1.1)}px`;
+  };
+
   const studio = studios.find((s) => s.id === open);
   const label = studios.find((s) => s.id === last)?.name;
 
   return (
-    <section
+    <section ref={track} className="sgb-track" id="top">
+    <div
       ref={host}
       className="sgb"
-      id="top"
       data-intro={live ? undefined : step}
       data-open={open ? "" : undefined}
+      data-late={late ? "" : undefined}
       onClick={() => (live ? setPinned(null) : setStep("done"))}
     >
       <div
@@ -332,23 +365,31 @@ export function Hero() {
         style={{ backgroundColor: patches.find((p) => p.id === last)?.tone }}
         aria-hidden
       />
+      <Sunshine late={late} />
 
       {!live && (
         <p className="sgb-word" aria-hidden>
-          <span className="sgb-a">{t.word[0]}</span>
-          <span className="sgb-b">{t.word[1]}</span>
+          <span className="sgb-a">
+            <Wordmark half="shop" />
+          </span>
+          <span className="sgb-b">
+            <Wordmark half="os" />
+          </span>
         </p>
       )}
 
       <div className="sgb-top">
         <span className="sgb-icon" role="img" aria-label="ShopOS" />
-        <h1 className="sgb-title" aria-label={t.title}>
-          {t.title.split(" ").map((w, i) => (
-            <span key={i} aria-hidden>
-              <span style={{ "--i": i } as CSSProperties}>{w}</span>
-            </span>
-          ))}
-        </h1>
+        <div className="sgb-lines">
+          <h1 className="sgb-title">
+            <span className="sg-sr">{t.title}</span>
+            <Letters text={t.title} />
+          </h1>
+          <p className="sgb-title" data-then="">
+            <span className="sg-sr">{t.then.title}</span>
+            <Letters text={t.then.title} />
+          </p>
+        </div>
       </div>
 
       <div ref={field} className="sgp-field">
@@ -360,7 +401,7 @@ export function Hero() {
             "data-wide": p.wide ? "" : undefined,
             "data-picked": open === p.id ? "" : undefined,
             "aria-label": p.name,
-            tabIndex: live ? undefined : -1,
+            tabIndex: live && !late ? undefined : -1,
             style: {
               "--x": p.at[0],
               "--y": p.at[1],
@@ -385,8 +426,10 @@ export function Hero() {
             },
             // Reached by keyboard, it does what pointing does.
             onFocus: (e: React.FocusEvent<HTMLElement>) => {
-              if (live && e.currentTarget.matches(":focus-visible"))
-                point(p.id);
+              if (!live || !e.currentTarget.matches(":focus-visible")) return;
+              const at = e.currentTarget.getBoundingClientRect();
+              tag(at.left + at.width / 2, at.top + at.height * 0.3);
+              point(p.id);
             },
             onBlur: () => {
               if (live) point(null);
@@ -400,13 +443,7 @@ export function Hero() {
               // The first tap shows it; only the next one goes to its site.
               if (touch.current && pinned !== p.id) {
                 e.preventDefault();
-                const b = badge.current;
-                const r = host.current?.getBoundingClientRect();
-                if (b && r) {
-                  const half = b.offsetWidth / 2;
-                  const x = Math.min(r.width - half, Math.max(half, e.clientX - r.left));
-                  b.style.translate = `${x}px ${e.clientY - r.top - half * 1.1}px`;
-                }
+                tag(e.clientX, e.clientY);
                 setPinned(p.id);
                 setLast(p.id);
               }
@@ -440,15 +477,54 @@ export function Hero() {
             </button>
           );
         })}
+        {clients.map((c, i) => (
+          <span
+            key={c.name}
+            className="sgp"
+            data-client=""
+            style={
+              {
+                "--x": c.at[0],
+                "--y": c.at[1],
+                "--w": c.at[2],
+                "--mx": c.phone[0],
+                "--my": c.phone[1],
+                "--mw": c.phone[2],
+                "--turn": `${c.turn}deg`,
+                "--ratio": c.ratio,
+                "--ox": c.out[0],
+                "--oy": c.out[1],
+                "--mox": c.out[2],
+                "--moy": c.out[3],
+                "--i": i,
+                "--t": `${4.6 + ((i * 7) % 5) * 0.55}s`,
+                "--d": `${-((i * 13) % 9) * 0.6}s`,
+                "--depth": 10 + ((i * 5) % 7) * 4,
+              } as CSSProperties
+            }
+          >
+            <span className="sgp-tilt">
+              <span className="sgp-bob">
+                {/* eslint-disable-next-line @next/next/no-img-element -- cut-outs, sized by CSS */}
+                <img src={c.src} alt={late ? c.name : ""} draggable={false} />
+                {c.dark && (
+                  // eslint-disable-next-line @next/next/no-img-element -- the same cut-out, turned light
+                  <img className="sgp-light" data-turned="" src={c.src} alt="" />
+                )}
+              </span>
+            </span>
+          </span>
+        ))}
       </div>
 
       <p className="sgb-foot" aria-live="polite">
-        <Swap text={studio ? studio.line : t.line} />
+        <Swap text={studio ? studio.line : late ? t.then.line : t.line} />
       </p>
 
       <span ref={badge} className="sgb-badge" aria-hidden>
         <span>{label}</span>
       </span>
+    </div>
     </section>
   );
 }

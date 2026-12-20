@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 /* Small flat drawings scattered along the ribbon, and the icons. All drawn for 4Lunches. */
 
 const INK = "#2c2e2a";
-const GREEN = "#8ed462";
+const HOT = "#fd6da4";
 const YELLOW = "#f5e211";
 const RED = "#ff705d";
 const BLUE = "#2ba0ff";
-const PINK = "#ebc1ff";
-const CREAM = "#f5f1e4";
+const PINK = "#fdc5db";
+const CREAM = "#fff7ec";
 
 export const Arrow = () => (
   <svg viewBox="0 0 21 21" fill="none" aria-hidden="true">
@@ -73,14 +73,7 @@ export const PROPS: Record<string, ReactNode> = {
       <path d="M62 62l92-11M66 88l92-11M70 114l58-7" stroke={BEIGE()} strokeWidth="6" strokeLinecap="round" />
     </svg>
   ),
-  tall: (
-    <svg viewBox="0 0 610 1182">
-      {blob("M300 60c140-30 260 80 250 240S400 560 290 540 90 420 110 270 200 80 300 60z", GREEN)}
-      {blob("M150 640c90-60 250-30 270 90s-80 220-200 200S60 700 150 640z", YELLOW)}
-      {blob("M330 960c60-40 160-10 170 60s-60 130-140 120-90-140-30-180z", "#fff")}
-    </svg>
-  ),
-  bubbleGreen: bubble(GREEN),
+  bubbleHot: bubble(HOT),
   bubbleRed: bubble(RED),
   bubblePink: bubble(PINK),
   cloud: (
@@ -102,7 +95,7 @@ export const PROPS: Record<string, ReactNode> = {
 };
 
 function BEIGE() {
-  return "#e0dbce";
+  return "#ffd3e1";
 }
 
 function bubble(fill: string) {
@@ -143,8 +136,8 @@ export const HillFront = () => (
       [1340, RED],
     ].map(([x, c]) => (
       <g key={x as number} transform={`translate(${x} 96)`}>
-        <path d="M0 0v90" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-        <path d="M0 50c12-14 26-14 34-6" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        <path d="M0 0v90" stroke={HOT} strokeWidth="5" strokeLinecap="round" />
+        <path d="M0 50c12-14 26-14 34-6" fill="none" stroke={HOT} strokeWidth="5" strokeLinecap="round" />
         <circle r="26" fill={c as string} />
         <circle r="9" fill="#fff" />
       </g>

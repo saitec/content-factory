@@ -1,28 +1,28 @@
-import { sans } from "../fonts";
+import { fonts } from "../fonts";
 import "../grid.css";
 import { Contact } from "./Contact";
 import { Cases } from "./Cases";
 import { Hero } from "./Hero";
 import { Manifesto } from "./Manifesto";
 import { Memory } from "./Memory";
-import { Outcomes } from "./Outcomes";
+import { SayHi } from "./SayHi";
 
 /**
- * The ShopOS home: the hero of big overlapping logos (it opens itself); the black that rises over
- * it with the outcomes line; case studies and every brand we've worked with; the manifesto, which
- * turns the page white; Memory; and the building where it ends, with where to say hi.
+ * The ShopOS home: the hero, which opens itself and turns over to its second statement one scroll
+ * in; the black with the case studies; the manifesto on white; Memory, which closes into black; and
+ * where to say hi and who we are, over a last screen of film.
  */
 export function GridHome() {
   return (
-    <div className={`sg ${sans.variable}`}>
+    <div className={`sg ${fonts}`}>
       <main>
         <Hero />
-        <Outcomes />
         <Cases />
         <Manifesto />
         <Memory />
       </main>
       <Contact />
+      <SayHi />
     </div>
   );
 }
