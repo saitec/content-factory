@@ -1,6 +1,6 @@
 # Sloosh assets on /v2
 
-Everything below is in the Sloosh project "Content Factory site" (production account). Stills use `gemini-nano-banana-3`, films use `seedance-2.6` at 720p, 4 seconds, no sound. Both were the newest models on offer on 2026-12-20.
+Everything below is in the Sloosh project "Content Factory site" (production account). Stills use `gemini-nano-banana-3`, films use `seedance-2.6` at 720p, 4 seconds, no sound. The films arrive in the BT.601 colour standard with no label, so they are converted to BT.709 and labelled on export. Without that the green turns yellow in browsers. Both were the newest models on offer on 2026-12-20.
 
 Templates looked at first: the popular image and video lists, plus searches for social, abstract and product ad. Only the prompt style was borrowed: a named lens and light, a short palette, exact words for any lettering, and "no other text, no logos".
 
