@@ -28,7 +28,9 @@ export function Header() {
   return (
     <header ref={ref} className={s.header}>
       <Link href="/v2" aria-label="Content Factory home" className={s.mark}>
-        <Logo title="" className={s.logo} />
+        <span aria-hidden="true">
+          <Logo title="" className={s.logo} />
+        </span>
       </Link>
       <nav aria-label="Main" className={s.nav}>
         <ul>

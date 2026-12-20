@@ -67,8 +67,8 @@ export const campaigns: Campaign[] = [
   campaign("Blipo", "Tech", "A violet Blipo speaker on jumping lime powder", ["blipo-story", "blipo-powder", "blipo-ugc"]),
 ];
 
-export type Signal = { title: string; body: string; src: string; video?: string };
-const signal = (id: string, title: string, body: string): Signal => ({ title, body, src: `/v2/${id}.jpg` });
+export type Signal = { title: string; body: string; src: string; video: string };
+const signal = (id: string, title: string, body: string): Signal => ({ title, body, src: `/v2/${id}.jpg`, video: `/v2/${id}.mp4` });
 export const signals: Signal[] = [
   signal("read-score", "Hooks and formats", "Which first second stops the thumb."),
   signal("read-rise", "Lengths and sounds", "What people finish, and what they replay."),

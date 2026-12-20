@@ -55,7 +55,7 @@ function Slab({ id, size, innerRef, style }: { id: string; size: [number, number
         <path d={`M${w} 0L${w + t} ${-1.028 * t}`} />
       </svg>
       <div className={s.slabFace}>
-        <Clip piece={{ ...byId[id], video: undefined }} sizes="220px" decorative />
+        <Clip piece={{ ...byId[id], video: undefined }} sizes="(max-width: 767px) 110px, 200px" decorative />
       </div>
     </div>
   );

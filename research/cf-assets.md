@@ -6,59 +6,9 @@ Templates looked at first: the popular image and video lists, plus searches for 
 
 The five brands are made up: Zubbo (hot sauce), Ovvie (skincare), Norrow (rain jackets), Hushel (lamps), Blipo (speakers). Each brand's pieces use its lead picture as the reference, so the product stays the same.
 
-Every still was checked at full size for broken lettering, hands, faces and real brand marks. Three were rejected and redone.
+Every still was checked at full size for broken lettering, hands, faces and real brand marks. Four were rejected and redone.
 
 ## Stills
-
-### ovvie-lead
-
-- File: `/v2/ovvie-lead.jpg`
-- Shape: 16:9
-- Prompt: Wide campaign still for a made-up skincare brand. A squat frosted-glass serum bottle with a glossy hot-pink dropper cap stands on a curved translucent pink acrylic slab, a thick clear gel swirl around its base. On the bottle, one small word in lowercase rounded sans lettering, printed in dark plum: "ovvie". No other text anywhere. Background: seamless studio sweep from fluorescent pink to warm peach. Large soft key light from upper left, crisp rim light, real glass refraction. Bottle left of centre, the right third is clean empty background. Commercial product photography, 100mm lens, true materials, fine natural grain, not CGI.
-
-### zubbo-lead
-
-- File: `/v2/zubbo-lead.jpg`
-- Shape: 16:9
-- Prompt: Wide campaign still for a made-up hot sauce brand. A short round-shouldered glass bottle full of fluorescent orange-red chilli sauce, matte black cap, simple cream paper label carrying one word in chunky hand-cut capitals, printed in red: "ZUBBO". No other text. The bottle stands in a glossy puddle of its own sauce with a few fresh red chillies and a torn piece of crisp flatbread. Background: seamless bright orange fading to hot coral. Hard direct flash with one sharp shadow to the right, wet highlights, appetising. Bottle left of centre, the right third is clean empty background. Editorial food photography, 85mm, fine natural grain, not CGI.
-
-### hushel-lead
-
-- File: `/v2/hushel-lead.jpg`
-- Shape: 16:9
-- Prompt: Wide campaign still for a made-up home lighting brand. A small mushroom-shaped table lamp in glossy tangerine glass glows on a low pale wood shelf, beside a stack of two blank-covered books and a small ceramic bowl with two apricots. Dusk light from a window on the left, deep plum wall behind, warm pool of lamp light on the wall. No text, no logo, no lettering at all. Lamp left of centre, the right third is calm empty wall. Interiors photography, 50mm, soft grain, real glass and wood, not CGI.
-
-### blipo-lead
-
-- File: `/v2/blipo-lead.jpg`
-- Shape: 16:9
-- Prompt: Wide campaign still for a made-up audio brand. A palm-sized round-cornered square speaker in glossy electric violet with a fine perforated front and one hot-pink round button, floating at a slight tilt above a mirror-black surface. On the lower front edge one tiny word in white lowercase geometric letters: "blipo". No other text. Background: deep violet to magenta gradient with a soft halo behind the speaker. Crisp strip-light reflections along the edges, faint ripples in the surface below. Speaker left of centre, the right third is clean empty background. High-end product photography, 100mm, true plastic and metal, fine grain.
-
-### signal-rise
-
-- File: `/v2/signal-rise.jpg`
-- Shape: 16:9
-- Prompt: Abstract signal graphic, wide. Rows of blank rounded upright rectangular tiles, proportioned like phone screens, stand on a dark aubergine-black floor in a receding grid seen from a low three-quarter angle. Most tiles are dim smoked glass. From left to right a curve of tiles rises higher and higher like a climbing chart, and the rising ones glow from inside: coral red, then hot orange, then fluorescent yellow at the peak on the right. Soft coloured light spills on the floor between them, gentle haze. No text, no numbers, no icons, no people, no machines, nothing green. Clean minimal 3D render, matte and glass materials, shallow depth of field, fine grain.
-
-### signal-score
-
-- File: `/v2/signal-score.jpg`
-- Shape: 16:9
-- Prompt: Abstract signal graphic, wide. A single-file line of blank rounded rectangular glass tiles, proportioned like phone screens, floats from left to right through one thin vertical sheet of hot-pink light standing in the middle of the frame. Tiles on the left, before the light, are dim smoked glass. Tiles on the right, after the light, each hold a different height of glowing fill, from a low dull violet to one nearly full of bright fluorescent coral and yellow, as if each has just been scored. Dark aubergine-black space, soft reflections on a glossy floor. No text, no numbers, no icons, no people, no machines, nothing green. Clean minimal 3D render, fine grain.
-
-### norrow-lead
-
-- File: `/v2/norrow-lead.jpg`
-- Shape: 16:9
-- Made from the rejected take below
-- Prompt: Keep this photograph exactly as it is: same person, pose, face, jacket cut, taped black seams, chest word, wall and light. Change only the jacket colour from yellow-green to a warm fluorescent safety yellow leaning towards orange, like a highlighter pen under warm light, with no green tint at all. Also make the wall a richer, cleaner violet-blue.
-
-### signal-sort
-
-- File: `/v2/signal-sort.jpg`
-- Shape: 16:9
-- Made from the rejected take below
-- Prompt: Keep this image exactly as it is: same columns, cards, positions, glass and background. Change only the middle glowing card and its light trail from yellow-green to a warm golden fluorescent yellow, like an egg yolk lit from inside, with no green tint at all.
 
 ### ovvie-ad
 
@@ -190,8 +140,57 @@ Every still was checked at full size for broken lettering, hands, faces and real
 
 - File: `/v2/norrow-detail.jpg`
 - Shape: 1:1
-- Made from the rejected take below
+- Made from the unused take listed below
 - Prompt: Keep this photograph exactly as it is: same yellow fabric, black taped seam, zip, water beads and light. Change only the rubber zip puller: remove the small raised emblem so its surface is an even plain dotted texture with no logo, letter or symbol anywhere.
+
+### zubbo-set
+
+- File: `/v2/zubbo-set.jpg`
+- Shape: 16:9
+- Prompt: Wide campaign still of the hot sauce bottle from @Image 1, same bottle, same cream label with the one word "ZUBBO" in chunky red capitals, same matte black cap. The set is completely different: a pure white seamless studio, white floor and white background with only soft pale grey shadows. The bottle stands on a low glossy acid-lime block (a bright yellow-green, hex E7FF07). A small pool of red sauce on the white floor with two fresh red chillies. Bottle left of centre, the right third is clean empty white. No other colours, no orange background, no other text. Bright even high-key light, one crisp shadow to the right. Editorial food photography, 85mm, real materials, fine natural grain, not CGI.
+
+### ovvie-set
+
+- File: `/v2/ovvie-set.jpg`
+- Shape: 16:9
+- Prompt: Wide campaign still of the skincare serum bottle from @Image 1, same squat frosted glass bottle, same glossy hot-pink dropper cap, same one word "ovvie" in lowercase rounded dark plum lettering. The set is completely different: a pure white seamless studio, white floor and white background with only soft pale grey shadows. The bottle lies half sunk in a thick swirl of clear gel on a white surface, with one curved sheet of transparent acid-lime acrylic (a bright yellow-green, hex E7FF07) standing behind it and throwing a lime caustic on the white floor. Bottle left of centre, the right third is clean empty white. No pink background, no peach, no other text. Bright high-key light, real glass refraction. Commercial product photography, 100mm, true materials, fine natural grain, not CGI.
+
+### norrow-set
+
+- File: `/v2/norrow-set.jpg`
+- Shape: 16:9
+- Prompt: Wide campaign still of the same person in the same boxy golden-yellow rain shell as @Image 1, high collar, taped black seams, one tiny word "NORROW" in spaced black capitals on the chest. The set is completely different: a pure white seamless studio, white floor and white background with soft pale grey shadows. They stand in a shallow mirror-thin puddle on the white floor, hands in the jacket pockets, looking past the camera, calm. Fine clear raindrops hang in the air around them. Beside them on the floor lies one closed acid-lime umbrella (a bright yellow-green, hex E7FF07). Figure left of centre, the right third is clean empty white. No purple, no blue, no other text, no logos. Crisp high-key light. Fashion campaign photography, 70mm, natural skin, correct hands, fine natural grain, not CGI.
+
+### hushel-set
+
+- File: `/v2/hushel-set.jpg`
+- Shape: 16:9
+- Prompt: Wide campaign still of the same tangerine glass table lamp as @Image 1, same mushroom shape, switched on and glowing warmly. The set is completely different: a pure white room, white wall, long white shelf, only soft pale grey shadows. Beside the lamp on the shelf: a short stack of three plain books with blank white covers and one blank acid-lime cover (a bright yellow-green, hex E7FF07), and a small white ceramic cup. Lamp left of centre, the right third is clean empty white wall. No brown wood, no dark colours, no text anywhere. Bright soft daylight with a faint warm pool of light around the lamp. Interior photography, 50mm, real materials, fine natural grain, not CGI.
+
+### blipo-set
+
+- File: `/v2/blipo-set.jpg`
+- Shape: 16:9
+- Prompt: Wide campaign still of the same palm-sized violet speaker as @Image 1, same round-cornered square shape, same perforated front, same hot-pink round button, same tiny lowercase word "blipo" on the lower front edge. The set is completely different: a pure white seamless studio, white floor and white background with only soft pale grey shadows. The speaker sits on a white tray filled with fine acid-lime powder (a bright yellow-green, hex E7FF07), and the bass makes the powder leap up around it in sharp frozen peaks. Speaker left of centre, the right third is clean empty white. No dark background, no pink powder, no other text. Crisp high-key flash. Commercial product photography, 90mm, true materials, fine natural grain, not CGI.
+
+### read-score
+
+- File: `/v2/read-score.jpg`
+- Shape: 16:9
+- Prompt: Abstract signal graphic, wide, seen straight on. A single-file line of blank rounded rectangular tiles, proportioned like phone screens, made of thick matte white acrylic, stands on a pure white floor against a pure white background with soft pale grey shadows. In the middle of the frame one thin vertical sheet of acid-lime light (a bright yellow-green, hex E7FF07) crosses the line. Tiles to the left of it are plain white. Tiles to the right of it are each filled from the bottom with glossy acid-lime liquid to a different height, from nearly empty to completely full. The lower third of the frame is empty white floor. Only white, pale grey and acid lime. No text, no numbers, no icons, no people. Physical miniature set photographed in a bright studio, razor sharp, 100mm, real acrylic and real shadows.
+
+### read-rise
+
+- File: `/v2/read-rise.jpg`
+- Shape: 16:9
+- Prompt: Abstract signal graphic, wide. Rows of blank rounded upright rectangular tiles, proportioned like phone screens, made of thick matte white acrylic, stand on a pure white floor in a receding grid seen from a low three-quarter angle against a pure white background. Across the middle, from left to right, one curve of tiles rises higher and higher like a climbing chart. The rising tiles are glossy solid acid lime (a bright yellow-green, hex E7FF07), the last one by far the tallest. All the other tiles stay low and white with soft pale grey shadows. The lower left corner of the frame is empty white floor. Only white, pale grey and acid lime. No text, no numbers, no icons, no people. Physical miniature set photographed in a bright studio, razor sharp, real acrylic and real shadows.
+
+### read-sort
+
+- File: `/v2/read-sort.jpg`
+- Shape: 16:9
+- Two takes were made; the second is on the site
+- Prompt: Abstract signal graphic, wide, seen straight on like a wall. Five tall columns of blank upright rounded cards, proportioned like phone screens held vertically, stand out slightly from a pure white wall, filling the whole frame edge to edge like an endless feed with nothing written on it. Nearly all cards are matte white with soft pale grey shadows. Three cards, spread across different columns and all fully inside the frame near its middle, are glossy solid acid lime (a bright yellow-green, hex E7FF07); they float well forward of the wall, larger, with longer soft shadows, as if lifted out and moving to the top. Only white, pale grey and acid lime. The wall is pure white everywhere, no grey background. No text, no numbers, no icons, no hands, no people. Physical acrylic set photographed in a bright studio, razor sharp, real shadows.
 
 ## Films
 
@@ -225,24 +224,6 @@ Every still was checked at full size for broken lettering, hands, faces and real
 - Shape: 16:9
 - Prompt: Slow motion underwater. The serum bottle sinks gently and turns a few degrees, the plume of fine bubbles rising past it to the surface, soft light rays moving through the peach-pink water. The bottle and its word stay sharp and unchanged. Locked camera, no cuts.
 
-### signal-score
-
-- File: `/v2/signal-score.mp4`
-- Shape: 16:9
-- Prompt: Seamless loop. The line of glass tiles glides steadily to the right by one tile spacing. Each empty tile that passes through the thin sheet of pink light fills with glowing colour to its own level, the liquid settling. Locked camera, constant speed, no cuts, no text. Ends exactly as it began.
-
-### signal-rise
-
-- File: `/v2/signal-rise.mp4`
-- Shape: 16:9
-- Prompt: Seamless loop. A wave of light runs along the row of glowing tiles from the short coral one to the tall yellow one; each tile rises a little as the wave reaches it and settles back, the glow rippling across the dark glass tiles around them. Locked camera, smooth, no cuts, no text. Ends exactly as it began.
-
-### signal-sort
-
-- File: `/v2/signal-sort.mp4`
-- Shape: 16:9
-- Prompt: Seamless loop. The columns of dark glass cards scroll steadily upward like an endless feed while the three glowing cards float up past them, trade places and settle back where they started, their light trails stretching and shrinking. Locked camera, smooth, no cuts, no text. Ends exactly as it began.
-
 ### norrow-walk
 
 - File: `/v2/norrow-walk.mp4`
@@ -255,22 +236,112 @@ Every still was checked at full size for broken lettering, hands, faces and real
 - Shape: 9:16
 - Prompt: Casual phone video a customer filmed. The woman smiles, tilts the serum bottle a little towards the camera and back beside her cheek, and nods as if recommending it, mouth closed. Small natural handheld movement, soft window light. Her face, hand and the bottle's word stay the same. No cuts.
 
-## Rejected
+### read-score
 
-### rejected take
+- File: `/v2/read-score.mp4`
+- Shape: 16:9
+- Prompt: Seamless loop. The line of white acrylic tiles glides steadily to the right by one tile spacing. Each empty tile that passes through the thin sheet of lime light fills with glossy lime liquid to its own level, the liquid settling with a small slosh. Everything stays white, pale grey and lime. Locked camera, constant speed, no cuts, no text. Ends exactly as it began.
+
+### read-rise
+
+- File: `/v2/read-rise.mp4`
+- Shape: 16:9
+- Prompt: Seamless loop. A wave runs along the curve of lime tiles from the shortest one on the left to the tallest one on the right: each lime tile rises a little as the wave reaches it, overshoots slightly and settles back. The white tiles around them stay still, only the soft shadows move. Everything stays white, pale grey and lime. Locked camera, smooth, no cuts, no text. Ends exactly as it began.
+
+### read-sort
+
+- File: `/v2/read-sort.mp4`
+- Shape: 16:9
+- Prompt: Seamless loop. The three lime cards float gently forward and up a little from the white wall, one after another, their soft shadows stretching and shrinking, then settle back. The white cards stay still. Everything stays white, pale grey and lime. Locked camera, smooth, no cuts, no text. Ends exactly as it began.
+
+## Made but not on the site
+
+### not used
+
+- Not used: from the first, coloured version of the page; still the reference the other pieces of this brand were made from
+- Shape: 16:9
+- Prompt: Wide campaign still for a made-up skincare brand. A squat frosted-glass serum bottle with a glossy hot-pink dropper cap stands on a curved translucent pink acrylic slab, a thick clear gel swirl around its base. On the bottle, one small word in lowercase rounded sans lettering, printed in dark plum: "ovvie". No other text anywhere. Background: seamless studio sweep from fluorescent pink to warm peach. Large soft key light from upper left, crisp rim light, real glass refraction. Bottle left of centre, the right third is clean empty background. Commercial product photography, 100mm lens, true materials, fine natural grain, not CGI.
+
+### not used
+
+- Not used: from the first, coloured version of the page; still the reference the other pieces of this brand were made from
+- Shape: 16:9
+- Prompt: Wide campaign still for a made-up hot sauce brand. A short round-shouldered glass bottle full of fluorescent orange-red chilli sauce, matte black cap, simple cream paper label carrying one word in chunky hand-cut capitals, printed in red: "ZUBBO". No other text. The bottle stands in a glossy puddle of its own sauce with a few fresh red chillies and a torn piece of crisp flatbread. Background: seamless bright orange fading to hot coral. Hard direct flash with one sharp shadow to the right, wet highlights, appetising. Bottle left of centre, the right third is clean empty background. Editorial food photography, 85mm, fine natural grain, not CGI.
+
+### not used
 
 - Not used: first take of the Norrow lead: the yellow read as green, so it was redone
 - Shape: 16:9
 - Prompt: Wide campaign still for a made-up outerwear brand. A person in their twenties with a shaved head wears a boxy fluorescent yellow rain shell with a high collar and taped black seams, standing side-on and looking past the camera, calm expression, hands in the jacket pockets. On the chest one tiny word in spaced black capitals: "NORROW". No other text. Background: plain violet-blue studio wall with a soft gradient and a single diagonal band of light. Figure left of centre, the right third is clean empty wall. Fashion campaign photography, 70mm, real skin texture, crisp fabric detail, fine natural grain.
 
-### rejected take
+### not used
+
+- Not used: from the first, coloured version of the page; still the reference the other pieces of this brand were made from
+- Shape: 16:9
+- Prompt: Wide campaign still for a made-up home lighting brand. A small mushroom-shaped table lamp in glossy tangerine glass glows on a low pale wood shelf, beside a stack of two blank-covered books and a small ceramic bowl with two apricots. Dusk light from a window on the left, deep plum wall behind, warm pool of lamp light on the wall. No text, no logo, no lettering at all. Lamp left of centre, the right third is calm empty wall. Interiors photography, 50mm, soft grain, real glass and wood, not CGI.
+
+### not used
+
+- Not used: from the first, coloured version of the page; still the reference the other pieces of this brand were made from
+- Shape: 16:9
+- Prompt: Wide campaign still for a made-up audio brand. A palm-sized round-cornered square speaker in glossy electric violet with a fine perforated front and one hot-pink round button, floating at a slight tilt above a mirror-black surface. On the lower front edge one tiny word in white lowercase geometric letters: "blipo". No other text. Background: deep violet to magenta gradient with a soft halo behind the speaker. Crisp strip-light reflections along the edges, faint ripples in the surface below. Speaker left of centre, the right third is clean empty background. High-end product photography, 100mm, true plastic and metal, fine grain.
+
+### not used
+
+- Not used: from the first, coloured version of the page; replaced by a white and green one
+- Shape: 16:9
+- Prompt: Abstract signal graphic, wide. Rows of blank rounded upright rectangular tiles, proportioned like phone screens, stand on a dark aubergine-black floor in a receding grid seen from a low three-quarter angle. Most tiles are dim smoked glass. From left to right a curve of tiles rises higher and higher like a climbing chart, and the rising ones glow from inside: coral red, then hot orange, then fluorescent yellow at the peak on the right. Soft coloured light spills on the floor between them, gentle haze. No text, no numbers, no icons, no people, no machines, nothing green. Clean minimal 3D render, matte and glass materials, shallow depth of field, fine grain.
+
+### not used
+
+- Not used: from the first, coloured version of the page; replaced by a white and green one
+- Shape: 16:9
+- Prompt: Abstract signal graphic, wide. A single-file line of blank rounded rectangular glass tiles, proportioned like phone screens, floats from left to right through one thin vertical sheet of hot-pink light standing in the middle of the frame. Tiles on the left, before the light, are dim smoked glass. Tiles on the right, after the light, each hold a different height of glowing fill, from a low dull violet to one nearly full of bright fluorescent coral and yellow, as if each has just been scored. Dark aubergine-black space, soft reflections on a glossy floor. No text, no numbers, no icons, no people, no machines, nothing green. Clean minimal 3D render, fine grain.
+
+### not used
 
 - Not used: first take of the sorting feed: the middle card read as green, so it was redone
 - Shape: 16:9
 - Prompt: Abstract signal graphic, wide, seen straight on. Five tall columns of blank rounded cards, like an endless feed with nothing written on it, float in dark aubergine-black space. Most cards are dim smoked violet glass and out of focus. Three cards are lit from inside, one hot pink, one coral orange, one fluorescent yellow, and are sliding upward out of their columns toward the viewer, larger and sharper than the rest, leaving soft vertical light trails. Strong depth, calm order. No text, no numbers, no icons, no people, no machines, nothing green. Clean minimal 3D render, glass and matte materials, fine grain.
 
-### rejected take
+### not used
+
+- Not used: from the first, coloured version of the page; still the reference the other pieces of this brand were made from
+- Shape: 16:9
+- Prompt: Keep this photograph exactly as it is: same person, pose, face, jacket cut, taped black seams, chest word, wall and light. Change only the jacket colour from yellow-green to a warm fluorescent safety yellow leaning towards orange, like a highlighter pen under warm light, with no green tint at all. Also make the wall a richer, cleaner violet-blue.
+
+### not used
+
+- Not used: from the first, coloured version of the page; replaced by a white and green one
+- Shape: 16:9
+- Prompt: Keep this image exactly as it is: same columns, cards, positions, glass and background. Change only the middle glowing card and its light trail from yellow-green to a warm golden fluorescent yellow, like an egg yolk lit from inside, with no green tint at all.
+
+### not used
 
 - Not used: first take of the Norrow detail: a stray emblem on the zip, so it was redone
 - Shape: 1:1
 - Prompt: Square detail post for a rain jacket brand. Extreme close-up of the warm yellow shell fabric from the reference image with a black taped seam running diagonally and a chunky black zip puller, covered in perfect round beads of water, hard side light. Abstract and graphic. No text, no logos, no people. Macro photography, real woven texture.
+
+### not used
+
+- Not used: from the first, coloured version of the page; replaced by a white and green one
+- Shape: 16:9
+- Prompt: Seamless loop. The line of glass tiles glides steadily to the right by one tile spacing. Each empty tile that passes through the thin sheet of pink light fills with glowing colour to its own level, the liquid settling. Locked camera, constant speed, no cuts, no text. Ends exactly as it began.
+
+### not used
+
+- Not used: from the first, coloured version of the page; replaced by a white and green one
+- Shape: 16:9
+- Prompt: Seamless loop. A wave of light runs along the row of glowing tiles from the short coral one to the tall yellow one; each tile rises a little as the wave reaches it and settles back, the glow rippling across the dark glass tiles around them. Locked camera, smooth, no cuts, no text. Ends exactly as it began.
+
+### not used
+
+- Not used: from the first, coloured version of the page; replaced by a white and green one
+- Shape: 16:9
+- Prompt: Seamless loop. The columns of dark glass cards scroll steadily upward like an endless feed while the three glowing cards float up past them, trade places and settle back where they started, their light trails stretching and shrinking. Locked camera, smooth, no cuts, no text. Ends exactly as it began.
+
+### not used
+
+- Not used: first take of the white sorting graphic: cards cut off at the top and the wall went grey, so it was redone
+- Shape: 16:9
+- Prompt: Abstract signal graphic, wide, seen from directly above at a slight angle. A neat field of many blank rounded cards, proportioned like phone screens, lies in five long columns on a pure white table. Most cards are matte white with soft pale grey shadows. Four cards are glossy solid acid lime (a bright yellow-green, hex E7FF07) and have slid up out of their columns to the top of the frame, lifted higher than the rest with longer shadows, leaving clean gaps behind them. The lower left corner of the frame is empty white table. Only white, pale grey and acid lime. No text, no numbers, no icons, no hands, no people. Physical paper-and-acrylic set photographed in a bright studio, razor sharp, real shadows.
