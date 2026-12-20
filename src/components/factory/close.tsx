@@ -1,0 +1,47 @@
+"use client";
+
+import { useRef } from "react";
+import { TalkButton } from "./button";
+import { lerp, ramp, useFrame } from "./frame";
+import s from "./factory.module.css";
+
+/** The end mirrors the start: the same giant type and the same frames, which settle around the one button. */
+export function Close() {
+  const ref = useRef<HTMLElement>(null);
+  const type = useRef<HTMLHeadingElement>(null);
+  const shapes = useRef<(HTMLDivElement | null)[]>([]);
+
+  useFrame(
+    ref,
+    ({ top, progress, width, still }) => {
+      const pinned = width >= 768 && !still;
+      const t = pinned ? progress : 1;
+      if (type.current) type.current.style.transform = pinned ? `translate3d(0,${-112 * ramp(t, 0.18, 1)}%,0)` : "";
+      const settle = still ? 1 : pinned ? ramp(t, 0, 1) : 1 - ramp(top, -0.3, 0.8);
+      [46, 18, 62].forEach((from, i) => {
+        const el = shapes.current[i];
+        if (el) el.style.transform = `translate3d(0,${lerp(from, 0, settle)}%,0)`;
+      });
+    },
+    { pinned: true },
+  );
+
+  return (
+    <section ref={ref} className={s.close} aria-labelledby="close">
+      <div className={s.closePin}>
+        <div className={s.closeShapes}>
+          <div ref={(el) => void (shapes.current[0] = el)} className={s.closeFrame} data-n="a" aria-hidden="true" />
+          <div ref={(el) => void (shapes.current[1] = el)} className={s.closeFrame} data-n="b">
+            <TalkButton className={s.closeButton} />
+          </div>
+          <div ref={(el) => void (shapes.current[2] = el)} className={s.closeFrame} data-n="c" aria-hidden="true" />
+        </div>
+        <h2 ref={type} id="close" className={s.closeType} aria-label="Start your factory">
+          <span aria-hidden="true">Start</span>
+          <span aria-hidden="true">your</span>
+          <span aria-hidden="true">factory</span>
+        </h2>
+      </div>
+    </section>
+  );
+}
