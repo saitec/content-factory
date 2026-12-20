@@ -68,16 +68,19 @@ export function Dock() {
     };
     addEventListener("scroll", onScroll, { passive: true });
     // The foot is fixed behind the page, so it is always "on screen". It shows once the sheet above
-    // it has scrolled most of the way off, and that is what is watched.
+    // it has scrolled most of the way off. Read on scroll, since a jump to the end of the page
+    // crosses no threshold an observer would report.
     const sheet = document.querySelector(".sgf")?.previousElementSibling;
-    const seen = new IntersectionObserver(
-      ([e]) => set("data-off", !e.isIntersecting && e.boundingClientRect.top < 0),
-      { rootMargin: "0px 0px -45% 0px" },
-    );
-    if (sheet) seen.observe(sheet);
+    let off = false;
+    const foot = () => {
+      const next = !!sheet && sheet.getBoundingClientRect().bottom < innerHeight * 0.55;
+      if (next !== off) set("data-off", (off = next));
+    };
+    addEventListener("scroll", foot, { passive: true });
+    foot();
     return () => {
       removeEventListener("scroll", onScroll);
-      seen.disconnect();
+      removeEventListener("scroll", foot);
     };
   }, []);
 
