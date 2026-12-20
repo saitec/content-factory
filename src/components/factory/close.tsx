@@ -11,14 +11,17 @@ export function Close() {
   const ref = useRef<HTMLElement>(null);
   const type = useRef<HTMLHeadingElement>(null);
   const shapes = useRef<(HTMLDivElement | null)[]>([]);
+  const pin = useRef<HTMLDivElement>(null);
 
   useFrame(
     ref,
     ({ top, progress, width, still }) => {
       const pinned = width >= 768 && !still;
       const t = pinned ? progress : 1;
-      if (type.current) type.current.style.transform = pinned ? `translate3d(0,${-112 * ramp(t, 0.18, 1)}%,0)` : "";
-      const settle = still ? 1 : pinned ? ramp(t, 0, 1) : 1 - ramp(top, -0.3, 0.8);
+      if (type.current) type.current.style.transform = pinned ? `translate3d(0,${-112 * ramp(t, 0.04, 0.82)}%,0)` : "";
+      const settle = still ? 1 : pinned ? ramp(t, 0, 1) : 1 - ramp(top, 0.1, 0.9);
+      // The button's words and the line under it wait until the type has gone past.
+      pin.current?.style.setProperty("--said", String(pinned ? ramp(t, 0.46, 0.6) : 1));
       [46, 18, 62].forEach((from, i) => {
         const el = shapes.current[i];
         if (el) el.style.transform = `translate3d(0,${lerp(from, 0, settle)}%,0)`;
@@ -29,7 +32,7 @@ export function Close() {
 
   return (
     <section ref={ref} className={s.close} aria-labelledby="close">
-      <div className={s.closePin}>
+      <div ref={pin} className={s.closePin}>
         <Dots cols={12} rows={10} seed={3} className={s.closeDotsA} />
         <Dots cols={11} rows={9} seed={8} className={s.closeDotsB} />
         <div className={s.closeShapes}>
@@ -39,6 +42,7 @@ export function Close() {
           </div>
           <div ref={(el) => void (shapes.current[2] = el)} className={s.closeFrame} data-n="c" aria-hidden="true" />
         </div>
+        <p className={s.closeNote}>A 20-minute call. You see a week of output before you sign anything.</p>
         <h2 ref={type} id="close" className={s.closeType} aria-label="Start your factory">
           <span aria-hidden="true">Start</span>
           <span aria-hidden="true">your</span>

@@ -71,8 +71,8 @@ export function useFrame(ref: RefObject<HTMLElement | null>, fn: (f: Frame) => v
     ro.observe(el);
     ro.observe(document.body);
     const io = new IntersectionObserver(
-      ([e]) => {
-        near = e.isIntersecting;
+      (seen) => {
+        near = seen[seen.length - 1].isIntersecting;
         if (near && !raf) {
           measure();
           raf = requestAnimationFrame(tick);
@@ -96,8 +96,8 @@ export function useArrive(ref: RefObject<HTMLElement | null>, line = 0.15) {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
         el.dataset.in = "true";
         io.disconnect();
       },

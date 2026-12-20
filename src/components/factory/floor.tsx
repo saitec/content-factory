@@ -2,7 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Clip } from "./clip";
-import { BAR, BARS, BELT, BIN, BOARD, cam, COPIER, PUSHER, SCORES, SHELF, STOPS, STOPS_TALL, WORLD } from "./floor-plan";
+import { BAR, BARS, BELT, BIN, BOARD, cam, COPIER, PUSHER, SCANNER, SCORES, SHELF, STOPS, STOPS_TALL, WORLD } from "./floor-plan";
 import { clamp, lerp, ramp, useFrame } from "./frame";
 import { Headline } from "./headline";
 import { boxPaths, INK } from "./iso";
@@ -12,37 +12,64 @@ import s from "./factory.module.css";
 const STEPS = [
   { name: "Posted", text: "Every piece goes live, on every channel, at the hour people are there." },
   { name: "Measured", text: "We watch what the algorithm pushes, and which posts it leaves behind." },
-  { name: "Learned", text: "Hooks, formats, lengths, sounds and posting times are scored against each other." },
-  { name: "Made again", text: "The winner goes back to the start, and comes out as ten new posts." },
+  { name: "Learned", text: "Every post gets a score. The good ones move on. The rest come off the line." },
+  { name: "Made again", text: "The winner goes back in, and comes out as new posts." },
 ];
 
 /** Posts stand upright on the belt, this tall. */
 const TALL = 236;
 const sized = (id: string, h = TALL): [number, number] => [Math.round(Math.min(300, h * RATIO[byId[id].ratio])), Math.round(Math.min(300, h * RATIO[byId[id].ratio]) / RATIO[byId[id].ratio])];
 
-/** Along the first stretch, in order. Only the one marked goes on; the rest leave at the pusher. */
-const FIRST = ["hushel-post", "zubbo-pour", "norrow-ad", "ovvie-drop", "blipo-story", "zubbo-ad", "ovvie-carousel", "norrow-ugc", "hushel-cat", "ovvie-ad", "blipo-thumb", "zubbo-carousel", "hushel-ugc", "norrow-detail", "ovvie-ugc", "blipo-ugc"];
-const WINNERS = new Set(["zubbo-pour", "zubbo-ad", "zubbo-carousel"]);
-/** What the winner comes back as. */
-const AGAIN = ["zubbo-pour", "zubbo-ad", "zubbo-carousel", "zubbo-ugc", "zubbo-thumb", "zubbo-ad", "zubbo-pour", "zubbo-carousel"];
+/** Along the first stretch, in order. The good ones go on; the others leave at the pusher. */
+const FIRST = ["hushel-post", "zubbo-pour", "norrow-detail", "ovvie-drop", "blipo-thumb", "zubbo-ad", "ovvie-carousel", "norrow-ad", "norrow-ugc", "blipo-story", "zubbo-thumb", "hushel-cat", "hushel-ugc", "zubbo-carousel", "ovvie-ad"];
+/** A post that is thrown away here is never shown as good work further down the page. */
+const OUT = new Set(["hushel-post", "norrow-detail", "blipo-thumb", "ovvie-carousel", "norrow-ugc", "zubbo-thumb", "hushel-ugc"]);
+/** What a winner comes back as: seven different posts for the same sauce. */
+const AGAIN = ["zubbo-fries", "zubbo-ad", "zubbo-ugc", "zubbo-toast", "zubbo-pour", "zubbo-night", "zubbo-carousel"];
 const ON_SHELF = [
-  ["ovvie-ugc", "norrow-detail", "hushel-ad", "zubbo-ugc"],
-  ["blipo-ugc", "hushel-post", "norrow-walk", "hushel-ugc"],
+  ["ovvie-ugc", "norrow-ad", "hushel-ad", "zubbo-ugc"],
+  ["blipo-ugc", "ovvie-ad", "norrow-walk", "hushel-cat"],
 ];
 
 /** Units a second along the belt. */
 const SPEED = 70;
-const A = { from: BELT.from + 100, to: COPIER.x + 150, gap: 0 };
-A.gap = (A.to - A.from) / FIRST.length;
-const B = { from: COPIER.x + 130, to: BELT.to - 60, gap: 0 };
-B.gap = (B.to - B.from) / AGAIN.length;
+/** A stretch of belt and where each post starts on it, with the same space between any two. */
+const stretch = (ids: string[], from: number, to: number) => {
+  const sizes = ids.map((id) => sized(id));
+  const space = (to - from - sizes.reduce((sum, [w]) => sum + w, 0)) / ids.length;
+  const at = sizes.map((_, n) => sizes.slice(0, n).reduce((sum, [w]) => sum + w + space, 0));
+  return { sizes, left: (n: number, moved: number) => from + ((at[n] + moved) % (to - from)) };
+};
+// Both ends are inside a machine or off the screen, so nothing is seen to start or stop.
+const A = stretch(FIRST, BELT.from, COPIER.x + 10);
+const B = stretch(AGAIN, COPIER.x + COPIER.w - 310, BELT.to - 200);
 const FACE = cam.basis("front");
 const DEEP = BELT.y + BELT.width / 2 + 10;
+const REST = DEEP - PUSHER.y;
 
-const place = (el: HTMLElement, x: number, y: number, z: number) => {
+/** Puts a post's top left corner at x, y, z, and cuts away what is inside a machine or under the floor of the bin. */
+const place = (el: HTMLElement, [w, h]: [number, number], x: number, y: number, z: number) => {
   const [px, py] = cam.at(x, y, z);
   el.style.transform = `translate3d(${px}px,${py}px,0) matrix(${FACE},0,0)`;
+  let left = 0;
+  let right = 0;
+  for (const m of [SCANNER, COPIER]) {
+    const end = m.x + m.w;
+    if (x < end && x + w > end) left = end - x;
+    else if (x < m.x && x + w > m.x) right = x + w - m.x;
+    else if (x >= m.x && x + w <= end) left = w;
+  }
+  const under = Math.max(0, 10 - (z - h));
+  el.style.visibility = left >= w || under >= h ? "hidden" : "";
+  el.style.clipPath = left || right || under ? `inset(-20px ${right || -20}px ${under || -4}px ${left || -4}px)` : "";
 };
+
+/** The pusher's rod and pad, reaching `e` units out from its housing. */
+const armPaths = (e: number) => [
+  ...boxPaths(cam, PUSHER.x + PUSHER.w / 2 - 13, PUSHER.y, PUSHER.z - PUSHER.h / 2 - 13, 26, Math.max(1, e - 22), 26),
+  ...boxPaths(cam, PUSHER.x, PUSHER.y + Math.max(0, e - 22), PUSHER.z - PUSHER.h, PUSHER.w, 22, PUSHER.h),
+];
+const ARM_FILL = ["#ffffff", "#f6f7f1", "#e9ebe1", "#e7ff07", "#e7ff07", "#c4d800"];
 
 /** One post standing up: the picture on its face, and a thin edge that gives it a body. */
 function Slab({ id, size, innerRef, style }: { id: string; size: [number, number]; innerRef?: (el: HTMLDivElement | null) => void; style?: CSSProperties }) {
@@ -68,6 +95,7 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
   const first = useRef<(HTMLDivElement | null)[]>([]);
   const again = useRef<(HTMLDivElement | null)[]>([]);
   const bars = useRef<(SVGGElement | null)[]>([]);
+  const arm = useRef<SVGGElement>(null);
   const scores = useRef<(HTMLElement | null)[]>([]);
   const [step, setStep] = useState(0);
 
@@ -82,31 +110,38 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
       const tall = width < 768;
       const stops = tall ? STOPS_TALL : STOPS;
       const look = [0, 1, 2].map((k) => lerp(stops[i][k], stops[i + 1][k], t)) as [number, number, number];
-      const k = tall ? 0.56 : clamp(width / 1440, 0.72, 1.35);
+      const k = (tall ? 0.56 : clamp(width / 1440, 0.72, 1.35)) * lerp(stops[i][3], stops[i + 1][3], t);
       const [x, y] = cam.at(...look);
       const screen = window.innerHeight;
       if (world.current) world.current.style.transform = `translate3d(${width * (tall ? 0.5 : 0.48) - x * k}px,${screen * (tall ? 0.44 : 0.46) - y * k}px,0) scale(${k})`;
       const now = Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length));
       setStep((was) => (was === now ? was : now));
 
-      const moved = time * SPEED + (progress + (1 - top) * 0.02) * 900;
+      const moved = still ? 260 : time * SPEED + (progress + (1 - top) * 0.02) * 900;
+      let reach = 0;
       first.current.forEach((el, n) => {
         if (!el) return;
-        const id = FIRST[n];
-        const [w, h] = sized(id);
-        const bx = A.from + ((n * A.gap + moved) % (A.to - A.from));
-        // What did not work is pushed off the belt at the third stop, into the bin.
-        const out = WINNERS.has(id) ? 0 : clamp((bx - PUSHER.x + 60) / 190);
-        const slide = ramp(out, 0, 0.55) * (BIN.y + BIN.d / 2 - DEEP);
-        const drop = ramp(out, 0.45, 1) * (BELT.z + h + 30);
-        place(el, (out > 0 ? lerp(bx, PUSHER.x + 40, ramp(out, 0, 0.3)) : bx) - w / 2, DEEP + slide, BELT.z + h - drop);
-        el.style.opacity = out >= 1 || bx > COPIER.x + 60 ? "0" : "1";
+        const size = A.sizes[n];
+        const [w, h] = size;
+        const x = A.left(n, moved);
+        // What did not work stops at the third stop; the arm comes out, pushes it off, and it drops in the bin.
+        const out = OUT.has(FIRST[n]) ? clamp((x + w / 2 - PUSHER.x + 30) / 200) : 0;
+        const push = ramp(out, 0.2, 0.55);
+        const fall = ramp(out, 0.5, 0.95);
+        reach = Math.max(reach, (ramp(out, 0, 0.2) * REST + push * 115) * (1 - ramp(out, 0.6, 0.95)));
+        place(el, size, out > 0 ? lerp(x, PUSHER.x + 35 - w / 2, ramp(out, 0, 0.2)) : x, DEEP + push * 135 + fall * (BIN.y + BIN.d / 2 - DEEP - 135), BELT.z + h - fall * (BELT.z + h - 10));
+        el.style.zIndex = out > 0.2 ? "1" : "0";
+        if (out >= 1) el.style.visibility = "hidden";
       });
       again.current.forEach((el, n) => {
-        if (!el) return;
-        const [w, h] = sized(AGAIN[n]);
-        place(el, B.from + ((n * B.gap + moved) % (B.to - B.from)) - w / 2, DEEP, BELT.z + h);
+        if (el) place(el, B.sizes[n], B.left(n, moved), DEEP, BELT.z + B.sizes[n][1]);
       });
+      const a = arm.current;
+      const e = String(Math.round(reach));
+      if (a && a.dataset.e !== e) {
+        a.dataset.e = e;
+        armPaths(+e).forEach((d, f) => a.children[f].setAttribute("d", d));
+      }
 
       const two = still ? 1 : ramp(progress, 0.16, 0.42);
       bars.current.forEach((g, n) => {
@@ -147,6 +182,11 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
                   ))}
                 </g>
               ))}
+              <g ref={arm}>
+                {armPaths(0).map((d, f) => (
+                  <path key={f} d={d} fill={ARM_FILL[f]} />
+                ))}
+              </g>
             </g>
           </svg>
           <div className={s.board} style={{ width: BOARD.w, height: BOARD.h, transform: cam.matrix("front", BOARD.x, BOARD.y, BOARD.z) }}>
@@ -166,10 +206,10 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
             }),
           )}
           {FIRST.map((id, i) => (
-            <Slab key={id} id={id} size={sized(id)} innerRef={(el) => void (first.current[i] = el)} />
+            <Slab key={id} id={id} size={A.sizes[i]} innerRef={(el) => void (first.current[i] = el)} />
           ))}
           {AGAIN.map((id, i) => (
-            <Slab key={i} id={id} size={sized(id)} innerRef={(el) => void (again.current[i] = el)} />
+            <Slab key={id} id={id} size={B.sizes[i]} innerRef={(el) => void (again.current[i] = el)} />
           ))}
           {front}
         </div>
@@ -181,7 +221,7 @@ export function Floor({ back, front }: { back: ReactNode; front: ReactNode }) {
         <div className={s.stepCard}>
           <div className={s.stepText}>
             {STEPS.map((x, i) => (
-              <div key={x.name} data-on={i === step} aria-hidden={i !== step}>
+              <div key={x.name} data-on={i === step}>
                 <h3>{x.name}</h3>
                 <p>{x.text}</p>
               </div>

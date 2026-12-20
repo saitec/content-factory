@@ -12,11 +12,13 @@ const NAV = [
   { href: "/v2#learns", label: "How it learns" },
 ];
 
-/** Stays put the whole way down. Once the page moves, the logo gets a backing so it reads over anything. */
+/** Stays put the whole way down. Once the page moves, the logo gets a plate so it reads over anything. */
 export function Header() {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    // The site scrolls smoothly to anchors. This tells Next to jump when the page itself changes.
+    document.documentElement.dataset.scrollBehavior = "smooth";
     const onScroll = () => {
       if (ref.current) ref.current.dataset.down = String(window.scrollY > 80);
     };

@@ -8,10 +8,10 @@ import s from "./factory.module.css";
 
 /** Four columns of posts. Every piece is here once, then the column repeats itself to loop. */
 const COLUMNS = [
-  ["ovvie-drop", "zubbo-carousel", "norrow-ad", "blipo-thumb", "hushel-ugc"],
-  ["hushel-ad", "norrow-walk", "ovvie-carousel", "zubbo-ugc", "ovvie-fall"],
-  ["zubbo-pour", "blipo-story", "hushel-post", "norrow-ugc", "zubbo-thumb"],
-  ["ovvie-ad", "hushel-cat", "norrow-detail", "ovvie-ugc", "zubbo-ad", "blipo-ugc"],
+  ["norrow-ad", "ovvie-ugc", "blipo-thumb", "zubbo-fries", "hushel-post", "ovvie-drop"],
+  ["hushel-ugc", "zubbo-toast", "norrow-walk", "ovvie-carousel", "hushel-ad", "blipo-powder"],
+  ["ovvie-ad", "blipo-story", "zubbo-thumb", "norrow-ugc", "zubbo-night", "ovvie-fall"],
+  ["norrow-detail", "zubbo-ugc", "hushel-cat", "zubbo-carousel", "blipo-ugc", "zubbo-ad", "zubbo-pour"],
 ];
 /** Screens a minute, so to speak: each column at its own pace, every second one the other way. */
 const PACE = [0.016, -0.012, 0.014, -0.017];
@@ -20,10 +20,10 @@ const PACE = [0.016, -0.012, 0.014, -0.017];
 export function Feed() {
   const ref = useRef<HTMLDivElement>(null);
   const cols = useRef<(HTMLDivElement | null)[]>([]);
-  useFrame(ref, ({ time, top }) => {
+  useFrame(ref, ({ time, top, still }) => {
     cols.current.forEach((el, i) => {
       if (!el) return;
-      const t = (((time * PACE[i] + (1 - top) * 0.05 * Math.sign(PACE[i])) % 1) + 1) % 1;
+      const t = (((time * PACE[i] + (still ? 0 : 1 - top) * 0.05 * Math.sign(PACE[i])) % 1) + 1) % 1;
       el.style.transform = `translate3d(0,${-t * 50}%,0)`;
     });
   });

@@ -11,7 +11,10 @@ const STATS = [
 ];
 const fmt = new Intl.NumberFormat("en-US");
 
-/** The four numbers. They are on the page from the start, and count up once when they come into view. */
+/** Counting starts here and never below: the same number of digits all the way, so nothing shifts. */
+const first = (n: number) => Math.max(10 ** (String(n).length - 1), Math.round(n * 0.2));
+
+/** The four numbers. They are in the page from the start, and count up once when they come into view. */
 export function Stats() {
   const ref = useRef<HTMLDListElement>(null);
 
@@ -20,9 +23,12 @@ export function Stats() {
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const faces = [...el.querySelectorAll<HTMLElement>("[data-count]")];
     let raf = 0;
+    // Wound back before they are seen. Already on screen, they stay as they are.
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    faces.forEach((f, i) => (f.textContent = fmt.format(first(STATS[i].value))));
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
         io.disconnect();
         const start = performance.now();
         const tick = (now: number) => {
@@ -30,7 +36,7 @@ export function Stats() {
           faces.forEach((f, i) => {
             const t = Math.min(1, Math.max(0, (now - start - i * 120) / 1600));
             if (t < 1) busy = true;
-            f.textContent = fmt.format(Math.round(STATS[i].value * (1 - (1 - t) ** 4)));
+            f.textContent = fmt.format(Math.round(STATS[i].value - (STATS[i].value - first(STATS[i].value)) * (1 - t) ** 4));
           });
           if (busy) raf = requestAnimationFrame(tick);
         };

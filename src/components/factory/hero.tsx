@@ -9,7 +9,8 @@ import { byId } from "./pieces";
 import s from "./factory.module.css";
 
 /** What comes off the line, in order. Films are spread out so only a few play at once. */
-const LINE = ["ovvie-drop", "zubbo-carousel", "norrow-walk", "hushel-ad", "zubbo-pour", "ovvie-ad", "blipo-story"];
+// One size for all, so each covers the last one whole when it lands on the pile.
+const LINE = ["ovvie-drop", "blipo-story", "norrow-walk", "hushel-cat", "zubbo-pour", "ovvie-ugc", "blipo-ugc"];
 
 /** Seconds between one post and the next. */
 const PACE = 5.5;
@@ -28,10 +29,10 @@ export function Hero({ wideBack, wideFront, tallBack, tallFront }: { wideBack: R
 
   return (
     <section ref={ref} className={s.hero} aria-labelledby="name">
+      <Dots cols={9} rows={6} seed={5} className={s.heroDots} />
       {["a", "b", "c"].map((n, i) => (
         <div key={n} ref={(el) => void (shapes.current[i] = el)} className={s.heroFrame} data-n={n} aria-hidden="true" />
       ))}
-      <Dots cols={9} rows={6} seed={5} className={s.heroDots} />
       <Run line={WIDE} back={wideBack} front={wideFront} className={s.onlyWide} />
       <Run line={TALL} back={tallBack} front={tallFront} className={s.onlyTall} />
       <h1 id="name" className={s.poster} aria-label="Content Factory">
@@ -51,10 +52,10 @@ function Run({ line, back, front, className }: { line: Line; back: ReactNode; fr
   // One spare gap at the end: a post rests on the stack until the next one has landed on it.
   const gap = total / (line.count - 1);
 
-  useFrame(ref, ({ width, time, progress }) => {
+  useFrame(ref, ({ width, time, progress, still }) => {
     if (!width) return;
     const k = width / line.w;
-    const moved = (time / PACE + progress * 1.6) * gap;
+    const moved = still ? 0 : (time / PACE + progress * 1.6) * gap;
     posts.current.forEach((el, i) => {
       if (!el) return;
       const raw = (i + 0.35) * gap + moved;
@@ -62,8 +63,8 @@ function Run({ line, back, front, className }: { line: Line; back: ReactNode; fr
       const p = spot(line, along);
       const [x, y] = c.at(p.x, p.y, p.z);
       el.style.transform = `translate3d(${x * k}px,${y * k}px,0) matrix(${c.basis("top")},0,0) translate(-50%,-50%)`;
-      // The one that landed last is on top of the stack.
-      el.style.zIndex = along > total ? "1" : "2";
+      // Further back on the line is on top: it drops onto whatever went before it.
+      el.style.zIndex = String(100 - Math.floor(along / 60));
       el.dataset.state = p.printed ? "post" : "blank";
     });
   });

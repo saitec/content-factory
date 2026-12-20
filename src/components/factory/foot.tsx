@@ -17,7 +17,7 @@ export function Foot() {
           </li>
           <li>© 2026 Content Factory</li>
         </ul>
-        {/* The ShopOS easter egg: one last small post that opens when you press it. */}
+        {/* The ShopOS easter egg: one last small post. Its line floats above the bar, so it takes no room while it is shut. */}
         <ShopOSEgg lead="Made on the night shift." className={s.egg} trigger={<span aria-hidden="true" className={s.eggPost} />} />
       </div>
     </footer>

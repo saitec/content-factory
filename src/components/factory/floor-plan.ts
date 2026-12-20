@@ -7,24 +7,28 @@ export const cam = camera(45, 36, 1, [1250, 620]);
 /** The belt all four stations share. */
 export const BELT = { y: 0, width: 200, z: 128, from: -900, to: 6300 };
 
-/** Where the camera looks at each stop, on the floor. */
-export const STOPS: [x: number, y: number, z: number][] = [
-  [560, 40, 150],
-  [2160, 40, 150],
-  [3680, -90, 250],
-  [5160, 60, 150],
+/**
+ * Where the camera looks at each stop, on the floor, and how close it is. The last two stand back:
+ * the whole board has to fit beside the headline, and the copier has to clear it.
+ */
+export const STOPS: [x: number, y: number, z: number, zoom: number][] = [
+  [560, 40, 150, 1],
+  [2160, 40, 150, 1],
+  [3170, -168, 250, 0.78],
+  [4680, 428, 150, 0.8],
 ];
 
 /** A phone sees a narrower strip, so each stop is centred on the one thing that matters there. */
 export const STOPS_TALL: typeof STOPS = [
-  [480, -40, 210],
-  [1900, -40, 230],
-  [3420, -190, 330],
-  [4960, -40, 200],
+  [480, -40, 210, 1],
+  [1900, -40, 230, 1],
+  [3305, -170, 250, 0.75],
+  [4960, -40, 200, 0.9],
 ];
 
-export const SCANNER = { x: 1560, w: 250 };
-export const PUSHER = { x: 3420 };
+export const SCANNER = { x: 1500, w: 310 };
+/** The arm that pushes out what did not work: it waits at `y`, behind the belt. */
+export const PUSHER = { x: 3420, y: -100, w: 150, h: 90, z: 236 };
 export const COPIER = { x: 4520, w: 330 };
 export const BIN = { x: 3300, y: 330, w: 330, d: 250, h: 170 };
 
@@ -46,7 +50,7 @@ export const SCORES: [string, number][] = [
   ["Posting time", 0.58],
   ["Trend", 0.34],
 ];
-export const BOARD = { x: 2980, y: -330, z: 640, w: 860, h: 470 };
+export const BOARD = { x: 3060, y: -330, z: 560, w: 700, h: 360 };
 
 /** The shelf of channels at the first stop: where its posts stand. */
 export const SHELF = { x: 60, y: -420, d: 130, w: 940, rows: [90, 400], h: 720 };

@@ -44,14 +44,15 @@ export default function Page() {
             parts={[{ tag: "We run", tone: "ink" }, "your", { tag: "content", tone: "lime" }, { br: true }, "like", "a", { tag: "factory", tone: "pale" }]}
           />
           <div className={s.whatCopy}>
-            <p>It runs 24/7, on every channel you have.</p>
-            <p>Many pages. Many formats. New posts every day.</p>
+            <p>You bring the brand. We make the posts, put them out and watch how they do.</p>
+            <p>24/7, on every channel you have.</p>
           </div>
         </section>
 
         <section id="output" aria-labelledby="output-title">
           <Stage
             name="Five brands on the line"
+            className={s.campaigns}
             slides={campaigns.map((c) => ({
               label: `${c.brand}, ${c.kind}`,
               node: (
@@ -60,7 +61,7 @@ export default function Page() {
                   <div className={s.set}>
                     {c.set.map((id) => (
                       <div key={id} className={s.setPost} style={{ aspectRatio: RATIO[byId[id].ratio] }}>
-                        <Clip piece={byId[id]} sizes="(max-width: 767px) 28vw, 16vw" />
+                        <Clip piece={byId[id]} sizes="(max-width: 1023px) 28vw, 18vw" />
                         <span className={s.format}>{byId[id].format}</span>
                       </div>
                     ))}
@@ -77,9 +78,9 @@ export default function Page() {
               <Headline id="output-title" parts={[{ tag: "Every format", tone: "ink" }, { br: true }, { dot: "pale" }, { tag: "every day", tone: "lime" }]} />
               <div className={s.splitCopy}>
                 <p>
-                  <strong>Reels, posts, carousels, ads,</strong> product films, thumbnails and UGC. All of it made here.
+                  <strong>One idea becomes a reel,</strong> a carousel, an ad and a thumbnail. All of it made here.
                 </p>
-                <p>Food, beauty, fashion, home or tech. Each brand gets its own line, and the line does not stop.</p>
+                <p>Food, beauty, fashion, home or tech. Each brand gets its own line and its own look.</p>
               </div>
             </div>
             <Feed />
@@ -114,9 +115,9 @@ export default function Page() {
             />
             <div className={s.splitCopy}>
               <p>
-                <strong>When a post takes off,</strong> we make ten more like it. When one falls flat, it goes.
+                <strong>When a post takes off,</strong> we make more like it. When one falls flat, it stops there.
               </p>
-              <p>So reach climbs, and it keeps climbing.</p>
+              <p>So the next batch starts from what worked.</p>
             </div>
           </div>
           <Stacks />
@@ -141,7 +142,7 @@ export default function Page() {
         </section>
 
         <section className={s.fresh} aria-labelledby="fresh-title">
-          <Headline id="fresh-title" parts={[{ tag: "Fresh", tone: "lime" }, "off", "the", "line"]} />
+          <Headline id="fresh-title" parts={["A", { tag: "closer", tone: "lime" }, "look"]} />
           <Rail />
         </section>
 

@@ -43,6 +43,10 @@ export const pieces: Piece[] = [
   still("norrow-detail", "Post", "1:1", "Water beading on yellow rain fabric"),
   still("blipo-ugc", "UGC", "9:16", "A speaker strapped to a pink bicycle by the sea"),
   still("ovvie-ad", "Ad", "4:5", "Serum bottle on wet pink tiles: Skin, but awake."),
+  // Stand-ins: these three show an existing picture until their own are made.
+  { ...still("zubbo-fries", "Reel", "9:16", "Chilli sauce poured over dumplings"), src: "/v2/zubbo-pour.jpg" },
+  { ...still("zubbo-night", "Ad", "4:5", "Hot sauce poster that says Dinner just woke up"), src: "/v2/zubbo-ad.jpg" },
+  { ...still("zubbo-toast", "Post", "1:1", "Carousel slide: Three ways with Zubbo"), src: "/v2/zubbo-carousel.jpg" },
   still("hushel-ugc", "UGC", "9:16", "Someone laughing in a kitchen lit by a glass lamp"),
 ];
 
@@ -50,7 +54,7 @@ export const byId = Object.fromEntries(
   pieces.map((p) => [p.id, p]),
 ) as Record<string, Piece>;
 
-/** The five campaigns on the big stage: one lead picture each, and three of the pieces made from it. */
+/** The five campaigns on the big stage: one lead picture each, and the pieces made from it. */
 export type Campaign = { brand: string; kind: string; lead: string; alt: string; set: string[] };
 const campaign = (brand: string, kind: string, alt: string, set: string[]): Campaign => ({
   brand,
@@ -60,17 +64,17 @@ const campaign = (brand: string, kind: string, alt: string, set: string[]): Camp
   set,
 });
 export const campaigns: Campaign[] = [
-  campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on white", ["zubbo-pour", "zubbo-ad", "zubbo-carousel"]),
-  campaign("Ovvie", "Beauty", "An Ovvie serum bottle in clear gel", ["ovvie-drop", "ovvie-carousel", "ovvie-ad"]),
+  campaign("Blipo", "Tech", "A violet Blipo speaker on jumping lime powder", ["blipo-story", "blipo-ugc"]),
   campaign("Norrow", "Fashion", "Someone in a yellow Norrow rain shell in falling rain", ["norrow-walk", "norrow-ad", "norrow-detail"]),
-  campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a white shelf", ["hushel-cat", "hushel-post", "hushel-ad"]),
-  campaign("Blipo", "Tech", "A violet Blipo speaker on jumping lime powder", ["blipo-story", "blipo-powder", "blipo-ugc"]),
+  campaign("Hushel", "Home", "A tangerine glass Hushel lamp on a white shelf", ["hushel-cat", "hushel-ad", "hushel-ugc"]),
+  campaign("Zubbo", "Food", "A bottle of Zubbo hot sauce on white", ["zubbo-fries", "zubbo-ad", "zubbo-toast"]),
+  campaign("Ovvie", "Beauty", "An Ovvie serum bottle in clear gel", ["ovvie-drop", "ovvie-carousel", "ovvie-ad"]),
 ];
 
 export type Signal = { title: string; body: string; src: string; video: string };
 const signal = (id: string, title: string, body: string): Signal => ({ title, body, src: `/v2/${id}.jpg`, video: `/v2/${id}.mp4` });
 export const signals: Signal[] = [
-  signal("read-score", "Hooks and formats", "Which first second stops the thumb."),
-  signal("read-rise", "Lengths and sounds", "What people finish, and what they replay."),
-  signal("read-sort", "Posting times and trends", "When to post, and what is climbing now."),
+  signal("read-score", "We read hooks and formats", "Which first second stops the thumb."),
+  signal("read-rise", "We read lengths and sounds", "What people finish, and what they replay."),
+  signal("read-sort", "We read times and trends", "When to post, and what is climbing now."),
 ];

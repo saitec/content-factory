@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMediaQuery } from "@/lib/motion";
+import { Showing } from "./clip";
 import s from "./factory.module.css";
 
 export type Slide = { label: string; node: ReactNode };
@@ -21,7 +22,7 @@ export function Stage({ slides, name, seconds = 4, className = "" }: { slides: S
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver((seen) => setSeen(seen[seen.length - 1].isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -40,7 +41,9 @@ export function Stage({ slides, name, seconds = 4, className = "" }: { slides: S
           aria-label={slide.label}
           inert={i !== now}
         >
-          <div className={s.slideInner}>{slide.node}</div>
+          <div className={s.slideInner}>
+            <Showing value={i === now}>{slide.node}</Showing>
+          </div>
         </div>
       ))}
       <div className={s.stageBar}>

@@ -35,18 +35,40 @@ function Crates({ x, y, plan, size = 160 }: { x: number; y: number; plan: [numbe
   );
 }
 
-/** An arch over the belt. The belt runs in one side and out of the dark slot on the other. */
-function Arch({ x, w, h, lid }: { x: number; w: number; h: number; lid: "lime" | "paper" }) {
+type ArchProps = { x: number; w: number; h: number; lid: "lime" | "paper" };
+const archBox = (x: number, w: number, h: number) => boxPaths(c, x, BELT.y - 70, 0, w, BELT.width + 140, h);
+
+/** The side of a machine that posts come out of. It is drawn under them, and the belt runs on from its slot. */
+function ArchSide({ x, w, h }: ArchProps) {
+  const end = x + w;
+  const p = (...v: [number, number, number]) => c.at(...v).map(Math.round).join(" ");
+  const on = `M${p(end, BELT.y - 4, BELT.z + 3)}L${p(end, BELT.y + BELT.width, BELT.z + 3)}L${p(end, BELT.y + BELT.width, BELT.z - 60)}L${p(end + 700, BELT.y + BELT.width, BELT.z - 60)}L${p(end + 700, BELT.y - 4, BELT.z + 3)}Z`;
+  return (
+    <g>
+      <path d={archBox(x, w, h)[2]} fill="#e9ebe1" />
+      <Panel c={c} face="side" x={end} y={BELT.y + BELT.width + 10} z={BELT.z + 272} w={BELT.width + 20} h={290} r={26} fill={INK} />
+      <Panel c={c} face="side" x={end} y={BELT.y + BELT.width + 10} z={h - 34} w={BELT.width + 20} h={34} r={17} fill={LIME} />
+      <clipPath id={`belt-${x}`}>
+        <path d={on} />
+      </clipPath>
+      <g clipPath={`url(#belt-${x})`}>
+        <LongBelt />
+      </g>
+    </g>
+  );
+}
+
+const LongBelt = () => <Belt c={c} along="x" x={BELT.from} y={BELT.y} z={BELT.z} length={BELT.to - BELT.from} width={BELT.width} rollers={125} />;
+
+/** The top and front of a machine: posts pass behind them. */
+function Arch({ x, w, h, lid }: ArchProps) {
   const y = BELT.y - 70;
   const d = BELT.width + 140;
-  const [top, front, side] = boxPaths(c, x, y, 0, w, d, h);
+  const [top, front] = archBox(x, w, h);
   return (
     <g>
       <path d={front} fill="#f6f7f1" />
-      <path d={side} fill="#e9ebe1" />
       <path d={top} fill={lid === "lime" ? LIME : "#fff"} />
-      <Panel c={c} face="side" x={x + w} y={BELT.y + BELT.width + 10} z={BELT.z + 272} w={BELT.width + 20} h={290} r={26} fill={INK} />
-      <Panel c={c} face="side" x={x + w} y={y + d - 60} z={h - 34} w={d - 120} h={34} r={17} fill={LIME} />
       <Panel c={c} face="top" x={x + 34} y={y + 40} z={h} w={w - 68} h={d - 80} r={26} fill={lid === "lime" ? "#fff" : LIME} />
       <Panel c={c} face="front" x={x + 30} y={y + d} z={h - 40} w={w - 60} h={130} r={20} fill="#fff" />
       {[0, 1, 2].map((i) => (
@@ -58,6 +80,9 @@ function Arch({ x, w, h, lid }: { x: number; w: number; h: number; lid: "lime" |
     </g>
   );
 }
+
+const SCAN: ArchProps = { ...SCANNER, h: 520, lid: "lime" };
+const COPY: ArchProps = { ...COPIER, h: 560, lid: "paper" };
 
 /** Everything behind the posts: the floor, the machines' backs, the shelf, the bars' plate and the belt. */
 export function FloorBack() {
@@ -98,13 +123,22 @@ export function FloorBack() {
         <Drum c={c} x={5840} y={-420} r={84} h={190} />
 
         <Legs c={c} h={BELT.z - 40} at={legs([-600, -100, 400, 900, 1400, 2100, 2600, 3100, 3700, 4200, 5100, 5600, 6100])} />
-        <Belt c={c} along="x" x={BELT.from} y={BELT.y} z={BELT.z} length={BELT.to - BELT.from} width={BELT.width} rollers={125} />
+        <LongBelt />
+        <ArchSide {...SCAN} />
+        <ArchSide {...COPY} />
 
-        {/* The arm that pushes out what did not work, waiting behind the belt. */}
-        <Box c={c} x={PUSHER.x - 70} y={-230} w={210} d={130} h={250} />
-        <Panel c={c} face="front" x={PUSHER.x - 40} y={-100} z={226} w={150} h={84} r={18} fill={LIME} />
-        {/* Inside of the bin. */}
-        <path d={boxPaths(c, BIN.x, BIN.y, 0, BIN.w, BIN.d, BIN.h)[0]} fill="#dfe3d3" />
+        {/* Where the pushing arm lives, behind the belt. */}
+        <Box c={c} x={PUSHER.x - 30} y={PUSHER.y - 130} w={PUSHER.w + 60} d={130} h={PUSHER.z + 34} />
+        {/* Inside of the bin: its two far walls, seen through the opening. */}
+        <clipPath id="bin">
+          <path d={boxPaths(c, BIN.x, BIN.y, 0, BIN.w, BIN.d, BIN.h)[0]} />
+        </clipPath>
+        <g clipPath="url(#bin)">
+          <path d={boxPaths(c, BIN.x, BIN.y, 0, BIN.w, BIN.d, 0)[0]} fill="#dfe3d3" />
+          <path d={boxPaths(c, BIN.x, BIN.y, 0, BIN.w, 0, BIN.h)[1]} fill="#c9cfb8" />
+          <path d={boxPaths(c, BIN.x, BIN.y, 0, 0, BIN.d, BIN.h)[2]} fill="#aeb79b" />
+        </g>
+        <path d={boxPaths(c, BIN.x, BIN.y, 0, BIN.w, BIN.d, BIN.h)[0]} fill="none" />
       </g>
     </svg>
   );
@@ -114,10 +148,10 @@ export function FloorBack() {
 export function FloorFront() {
   const [, front, side] = boxPaths(c, BIN.x, BIN.y, 0, BIN.w, BIN.d, BIN.h);
   return (
-    <svg viewBox={`0 0 ${WORLD.w} ${WORLD.h}`} width={WORLD.w} height={WORLD.h} className={s.floorArt} aria-hidden="true">
+    <svg viewBox={`0 0 ${WORLD.w} ${WORLD.h}`} width={WORLD.w} height={WORLD.h} className={`${s.floorArt} ${s.floorFront}`} aria-hidden="true">
       <g {...draw}>
-        <Arch x={SCANNER.x} w={SCANNER.w} h={520} lid="lime" />
-        <Arch x={COPIER.x} w={COPIER.w} h={560} lid="paper" />
+        <Arch {...SCAN} />
+        <Arch {...COPY} />
 
         <path d={front} fill="#f6f7f1" />
         <path d={side} fill="#e9ebe1" />

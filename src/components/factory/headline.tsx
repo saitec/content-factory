@@ -4,7 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import { useArrive } from "./frame";
 import s from "./factory.module.css";
 
-export type Tone = "lime" | "ink" | "green" | "pale" | "white";
+export type Tone = "lime" | "ink" | "pale" | "white";
 export type Part = string | { tag: string; tone: Tone } | { dot: Tone } | { br: true };
 
 /**
@@ -31,7 +31,10 @@ export function Headline({
       {parts.map((p, i) => {
         if (typeof p !== "string" && "br" in p) return <br key={i} />;
         const style = { "--i": beats.slice(0, i).reduce((a, b) => a + b, 0) } as CSSProperties;
-        if (typeof p !== "string" && "dot" in p) return <span key={i} className={s.lead} data-tone={p.dot} style={style} aria-hidden="true" />;
+        if (typeof p !== "string" && "dot" in p) return <span key={i} className={s.lead} data-tone={p.dot} style={style} aria-hidden="true">
+              {/* A line of no width, so the dot sits on the same baseline as the pills. */}
+              {"\u200b"}
+            </span>;
         return (
           <span key={i}>
             {typeof p === "string" ? (

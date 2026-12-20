@@ -1,10 +1,17 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type InvalidEvent } from "react";
 import s from "./factory.module.css";
 
 /** Placeholder address, the same one the /book page uses, until the real inbox is set. */
 const EMAIL = "hello@contentfactory.example";
+
+/** A few spaces are not an answer. */
+const filled = {
+  pattern: ".*\\S.*",
+  onInvalid: (e: InvalidEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity(e.currentTarget.value && !e.currentTarget.value.trim() ? "Please fill in this field." : ""),
+  onInput: (e: FormEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity(""),
+};
 
 /** There is no booking backend yet, so the form opens an email with everything filled in. */
 export function TalkForm() {
@@ -13,8 +20,9 @@ export function TalkForm() {
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const body = `Name: ${f.get("name")}\nEmail: ${f.get("email")}\nBrand: ${f.get("brand")}\n\n${f.get("note") || ""}`;
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Content Factory: ${f.get("brand")}`)}&body=${encodeURIComponent(body)}`;
+    const get = (k: string) => String(f.get(k) ?? "").trim();
+    const body = `Name: ${get("name")}\nEmail: ${get("email")}\nBrand: ${get("brand")}\n\n${get("note")}`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Content Factory: ${get("brand")}`)}&body=${encodeURIComponent(body)}`;
     setSent(true);
   }
 
@@ -22,7 +30,7 @@ export function TalkForm() {
     <form onSubmit={onSubmit} className={s.form}>
       <label>
         Your name
-        <input name="name" required autoComplete="name" />
+        <input name="name" required {...filled} autoComplete="name" />
       </label>
       <label>
         Work email
@@ -30,7 +38,7 @@ export function TalkForm() {
       </label>
       <label>
         Brand or website
-        <input name="brand" required autoComplete="organization" />
+        <input name="brand" required {...filled} autoComplete="organization" />
       </label>
       <label>
         What do you post today? (optional)
@@ -42,9 +50,13 @@ export function TalkForm() {
           <i />
           <i />
         </span>
-        <span className={s.buttonText}>Talk to us</span>
+        <span className={s.buttonText}>Write the email</span>
       </button>
-      <p role="status">{sent ? "Your email app should be open with this filled in. Press send there and we will reply." : ""}</p>
+      <p role="status">{sent && (
+          <>
+            Your email app should be open with this filled in. Press send there and we will reply. If nothing opened, write to <b>{EMAIL}</b>.
+          </>
+        )}</p>
     </form>
   );
 }

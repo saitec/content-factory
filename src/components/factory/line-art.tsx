@@ -30,8 +30,11 @@ export function LineFront({ line: l }: { line: Line }) {
   const c = lineCamera(l);
   const d = 400;
   const y0 = -l.press - d / 2;
-  const [top, front, side] = boxPaths(c, -36, y0, -26, WIDTH + 72, d, 214);
+  const [top, , side] = boxPaths(c, -36, y0, -26, WIDTH + 72, d, 214);
   const face = y0 + d;
+  // The front stands astride the belt: under the slot it is open, so a post comes out over the belt, not from behind.
+  const at = (x: number, z: number) => c.at(x, face, z).map((n) => Math.round(n * 10) / 10).join(" ");
+  const front = `M${at(-36, 188)}L${at(WIDTH + 36, 188)}L${at(WIDTH + 36, -26)}L${at(WIDTH - 4, -26)}L${at(WIDTH - 4, 0)}L${at(4, 0)}L${at(4, -26)}L${at(-36, -26)}Z`;
   return (
     <svg viewBox={`0 0 ${l.w} ${l.h}`} className={s.lineArt} aria-hidden="true">
       <g {...draw} strokeWidth={l.scale < 1 ? 1.4 : 2}>
@@ -44,9 +47,7 @@ export function LineFront({ line: l }: { line: Line }) {
         {[0, 1, 2].map((i) => (
           <Panel key={i} c={c} face="front" x={206 + i * 40} y={face} z={144} w={28} h={28} r={14} fill={i === 2 ? LIME : "#fff"} />
         ))}
-        {/* Lid, hatch and vents. */}
-        <Panel c={c} face="top" x={-4} y={y0 + 34} z={188} w={WIDTH + 8} h={d - 68} r={30} fill="#fff" />
-        <Panel c={c} face="top" x={34} y={y0 + 74} z={188} w={WIDTH - 68} h={d - 190} r={20} fill={LIME} />
+        {/* The lid stays plain, since the name runs across it. */}
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <Panel key={i} c={c} face="top" x={40 + i * 42} y={y0 + d - 92} z={188} w={18} h={34} r={9} fill="#c4d800" />
         ))}

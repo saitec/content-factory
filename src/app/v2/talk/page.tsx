@@ -3,22 +3,32 @@ import { Foot } from "@/components/factory/foot";
 import s from "@/components/factory/factory.module.css";
 import { Header } from "@/components/factory/header";
 import { Headline } from "@/components/factory/headline";
+import { TalkArt } from "@/components/factory/talk-art";
 import { TalkForm } from "@/components/factory/talk-form";
 
 export const metadata: Metadata = {
   title: { absolute: "Talk to us: Content Factory" },
-  description: "Twenty minutes. You see a week of output before you sign anything.",
+  description: "A 20-minute call. You see a week of output before you sign anything.",
   robots: { index: false },
 };
 
 export default function Page() {
   return (
     <div id="top" className={s.page}>
+      <a href="#talk" className={s.skip}>
+        Skip to the form
+      </a>
       <Header />
-      <main className={s.talk}>
+      <main id="talk" className={s.talk}>
         <div className={s.talkText}>
           <Headline as="h1" className={s.h1} parts={["Start", "your", { tag: "factory", tone: "lime" }]} />
-          <p>Twenty minutes. You see a week of output before you sign anything.</p>
+          <p>A 20-minute call. You see a week of output before you sign anything.</p>
+          <ol className={s.talkSteps}>
+            <li>We look at what you post now.</li>
+            <li>We pick the formats.</li>
+            <li>You see a week of output.</li>
+          </ol>
+          <TalkArt />
         </div>
         <TalkForm />
       </main>
