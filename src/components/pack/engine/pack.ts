@@ -43,6 +43,7 @@ const X1 = (COLS - 1) * CELL.px + 0.5, Z1 = -(ROWS - 1) * CELL.pz - 1, Y1 = LEVE
 const wide = { lo: [BOX.x - BOX.w / 2, 0, BOX.z - BOX.d / 2], hi: [BOX.x + BOX.w / 2, BOX.h, BOX.z + BOX.d / 2] };
 
 const DOLLS = ["body", "head", "lipLow", "lipUp", "gum", "vault", "tongue", "eyeWhite", "lids", "pupil", "hat", "arm", "mitt"];
+const BIGGEST = ["wall", "roof", "phone", "posts", "body", "head", "hat"];
 /** Where the worker stands on its phone. */
 const DOLL_AT = { x: -0.24, z: 0.08 };
 
@@ -765,7 +766,12 @@ export class Pack {
   private poseCells(s: number) {
     const boxed = s > 2.98, last = s > 4.7, many = s > 1.5 && !last ? 1 : 0, count = last || s <= 1.02 ? 1 : many ? N : COLS * ROWS;
     const SHEDS = ["wall", "roof", "dark", "wood", "rub", "metal", "glow"], ENDS = ["phone", "glass", ...DOLLS];
-    for (const k in this.forms) this.inst[k].geometry = this.forms[k][many];
+    for (const k in this.forms) {
+      const it = this.inst[k];
+      it.geometry = this.forms[k][many];
+      // in a crowd only the big shapes throw a shadow anyone can see
+      it.castShadow = it.receiveShadow && (!many || BIGGEST.includes(k));
+    }
     for (const k in this.inst) {
       if (k === "blocks") continue;
       // before anything falls there is only the phone

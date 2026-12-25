@@ -139,7 +139,7 @@ export const cotton = () => join(puffs.map(([x, y, z, r]) => ball(r, x, y, z, 24
 /** Four turned posts that hold the next phone up. Hung from the phone above, so they fall with it. */
 export function posts() {
   const h = CELL.py - CELL.floor, l: G[] = [];
-  for (const x of [-1, 1]) for (const z of [-1, 1]) l.push(lathe([[0.001, -h], [0.04, -h], [0.04, -h + 0.03], [0.024, -h + 0.06], [0.024, -0.06], [0.04, -0.03], [0.04, 0], [0.001, 0]], 20).translate(x * (CELL.w / 2 - 0.05), 0, z * (CELL.d / 2 - 0.06)));
+  for (const x of [-1, 1]) for (const z of [-1, 1]) l.push(lathe([[0.001, -h], [0.04, -h], [0.04, -h + 0.03], [0.024, -h + 0.06], [0.024, -0.06], [0.04, -0.03], [0.04, 0], [0.001, 0]], plain ? 6 : 20).translate(x * (CELL.w / 2 - 0.05), 0, z * (CELL.d / 2 - 0.06)));
   return join(l);
 }
 
