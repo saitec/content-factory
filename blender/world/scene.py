@@ -782,7 +782,92 @@ def movers(font):
     g.lathe([(0.0, 0.142), (0.2, 0.146), (0.235, 0.152), (0.25, 0.151)], Mat("#cfe300", 0.24, 0, PAINT), 60, smooth=True)
     g.box((0.21, 0, 0.153), (0.14, 0.026, 0.012), black, b=0.004)
     out["dial"] = g
+    crew(out, T)
     return out
+
+
+def crew(out, T):
+    """The seven who work here: a body, an arm, a wheel, hats and things to carry. White paint takes each one's colour on the page."""
+    def new(name):
+        out[name] = Geo()
+        return out[name]
+
+    shell, dark = Mat("#ffffff", 0.2, 0, GLOSS), Mat("#141517", 0.3, 0, GLOSS)
+    g = new("bot")  # stands on its wheel at 0; head centre at 0.86, looking at -y
+    g.lathe([(0.0, 0.2), (0.15, 0.2), (0.235, 0.26), (0.262, 0.36), (0.245, 0.47), (0.17, 0.545), (0.1, 0.57)], shell, 40, smooth=True)
+    g.lathe([(0.262, 0.31), (0.27, 0.315), (0.27, 0.345), (0.262, 0.35)], dark, 40)
+    g.cyl((0, 0, 0.55), (0, 0, 0.66), 0.075, dark, 24, b=0.01)
+    g.rbox((0, 0, 0.86), (0.72, 0.46, 0.46), 0.19, shell, axis=1, b=0.07, seg=9)
+    g.rbox((0, -0.222, 0.86), (0.6, 0.05, 0.35), 0.145, dark, axis=1, b=0.018, seg=9)
+    for s in (-1, 1):
+        g.cyl((s * 0.345, 0, 0.86), (s * 0.4, 0, 0.86), 0.1, dark, 26, b=0.018)
+        g.cyl((s * 0.25, 0, 0.44), (s * 0.29, 0, 0.44), 0.06, dark, 20, b=0.012)
+    g.cyl((0, -0.245, 0.39), (0, -0.268, 0.39), 0.045, Mat("#e7ff07", 0.3, 0, GLOW), 20, b=0.006)
+    g = new("bot_arm")  # from the shoulder down
+    g.pipe([(0, 0, 0), (0.03, 0, -0.1), (0.02, -0.03, -0.24)], 0.034, dark, 12, bend=0.06)
+    g.lathe([(0.0, -0.325), (0.045, -0.31), (0.064, -0.27), (0.05, -0.23), (0.0, -0.215)], shell, 22, smooth=True)
+    g = new("bot_wheel")
+    t = np.linspace(-math.pi / 2, math.pi / 2, 15)
+    g.lathe([(0.17 * math.cos(a), 0.17 * math.sin(a)) for a in t], Mat("#1b1c1e", 0.6, 0, RUBBER), 32, smooth=True)
+    g.push(rot(ax=math.pi / 2))
+    for s in (-1, 1):
+        g.cyl((0, 0, s * 0.13), (0, 0, s * 0.166), 0.07, Mat("#e7ff07", 0.25, 0, GLOSS), 20, b=0.01)
+    g.pop()
+    # hats: the crown of the head is at 0
+    g = new("hat_hard")
+    g.lathe([(0.34, 0.0), (0.345, 0.012), (0.27, 0.03), (0.262, 0.1), (0.2, 0.19), (0.1, 0.228), (0.0, 0.235)], Mat("#ffc21a", 0.16, 0, GLOSS), 40, smooth=True)
+    g.rbox((0, 0, 0.13), (0.07, 0.5, 0.25), 0.1, Mat("#ffc21a", 0.16, 0, GLOSS), axis=0, b=0.012, seg=8)
+    g = new("hat_phones")
+    a = np.linspace(0.0, math.pi, 15)
+    g.pipe([(0.42 * math.cos(q), 0, -0.23 + 0.32 * math.sin(q)) for q in a], 0.03, dark, 12, bend=0.02)
+    for s in (-1, 1):
+        g.cyl((s * 0.375, 0, -0.23), (s * 0.475, 0, -0.23), 0.135, Mat("#ff3d6e", 0.2, 0, GLOSS), 30, b=0.03)
+    g = new("hat_beanie")
+    g.lathe([(0.315, -0.03), (0.33, 0.0), (0.325, 0.05), (0.305, 0.06), (0.28, 0.14), (0.19, 0.24), (0.06, 0.285), (0.0, 0.29)], Mat("#5b2fc4", 0.9, 0, RUBBER), 36, smooth=True)
+    g.push(None, (0, 0, 0.33)), g.lathe([(0.075 * math.cos(q), 0.075 * math.sin(q)) for q in t], Mat("#f4efe4", 0.95, 0, RUBBER), 20, smooth=True), g.pop()
+    g = new("hat_party")
+    for i, c in enumerate(("#ff3d6e", "#e7ff07", "#ff3d6e", "#e7ff07", "#ff3d6e")):
+        r0, r1 = 0.2 * (1 - i / 5), 0.2 * (1 - (i + 1) / 5)
+        g.lathe([(r0, i * 0.086), (r1, (i + 1) * 0.086)], Mat(c, 0.35, 0, GLOSS), 30)
+    g = new("hat_crown")
+    for k in range(7):
+        g.push(rot(az=2 * math.pi * k / 7))
+        g.box((0, -0.21, 0.06), (0.2, 0.02, 0.12), Mat("#f7b21c", 0.14, 1, METAL), b=0.004)
+        g.cyl((0, -0.21, 0.11), (0, -0.21, 0.23), 0.06, Mat("#f7b21c", 0.14, 1, METAL), 18, b=0.0, r1=0.004)
+        g.pop()
+    g = new("mop")
+    g.cyl((0, 0, 0.12), (0, 0, 1.25), 0.017, ply, 12, b=0.0)
+    for k in range(16):
+        q = 2 * math.pi * k / 16
+        g.pipe([(0, 0, 0.17), (0.07 * math.cos(q), 0.07 * math.sin(q), 0.13), (0.17 * math.cos(q), 0.17 * math.sin(q), 0.018)], 0.017, Mat("#e9e4d8", 0.95, 0, RUBBER), 7, bend=0.03)
+    g = new("carton")
+    g.box((0, 0, 0), (0.44, 0.34, 0.3), card, b=0.008)
+    g.box((0, 0, 0.151), (0.06, 0.342, 0.002), Mat("#d8c39a", 0.3), b=0)
+    # the mirror ball: real facets
+    g = new("ball")
+    R, rows = 0.62, 17
+    for i in range(rows):
+        p0, p1 = math.pi * (i / rows - 0.5), math.pi * ((i + 1) / rows - 0.5)
+        n = max(5, int(2 * rows * math.cos((p0 + p1) / 2)))
+        for k in range(n):
+            q0, q1 = 2 * math.pi * (k + 0.03) / n, 2 * math.pi * (k + 0.97) / n
+            c = [(R * math.cos(p) * math.cos(q), R * math.cos(p) * math.sin(q), R * math.sin(p)) for p, q in ((p0 + 0.004, q0), (p0 + 0.004, q1), (p1 - 0.004, q1), (p1 - 0.004, q0))]
+            m, w = (p0 + p1) / 2, (q0 + q1) / 2
+            g.add(c, [(math.cos(m) * math.cos(w), math.cos(m) * math.sin(w), math.sin(m))] * 4, [(0, 1, 2), (0, 2, 3)], Mat("#f2f4f6", 0.03, 1, GLOSS, 0.77))
+    g.lathe([((R - 0.012) * math.cos(q), (R - 0.012) * math.sin(q)) for q in t], dark, 32, smooth=True)
+    g.cyl((0, 0, R - 0.02), (0, 0, R + 0.09), 0.08, dark, 20, b=0.01), g.cyl((0, 0, R), (0, 0, 9), 0.012, dark, 8, b=0)
+    # neon, facing the viewer
+    for name, word, w, c in (("neon_in", "BRANDS GO IN", 3.3, "#ff2f7d"), ("neon_no", "NOPE", 1.75, "#ff3a14"), ("neon_yes", "OH YES", 2.0, "#e7ff07")):
+        g = new(name)
+        V, F = fit(T(word, 1), w)
+        hh = float(np.ptp(V[:, 1]))
+        g.rbox((0, 0.05, 0), (w + 0.36, 0.05, hh + 0.3), 0.1, Mat("#17181b", 0.25, 0.4, GLOSS), axis=1, b=0.01, seg=6)
+        g.push(rot(ax=math.pi / 2))
+        g.mesh2d(V, F, 0.05, Mat("#2a2c2f", 0.4, 0, GLOSS))
+        g.push(None, (0, 0, 0.052)), g.mesh2d(V, F, 0, Mat(c, 0.3, 0, GLOW)), g.pop()
+        g.pop()
+        for s in (-1, 1):
+            g.cyl((s * w * 0.36, 0.05, hh / 2 + 0.1), (s * w * 0.36, 0.05, 4.5), 0.014, dark, 8, b=0)
 
 
 def _dot(r, k=8):

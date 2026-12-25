@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { Crew, TEMPO } from "./crew";
 import { HALL, loadGeometry, loadTexture } from "./load";
 import { BELT_TOP, brandOf, COPIER, hold, LEAVE, NAMES, placeOf, postOf, PRESS, PRODUCT, READER, SORTER, STEP, travel, type Post } from "./line";
 import { shotAt } from "./path";
@@ -6,7 +7,7 @@ import { Pipeline, sunTarget, TIERS, type Look, type Tier } from "./pipeline";
 import * as S from "./shaders";
 
 type U = Record<string, { value: unknown }>;
-export type WorldEvent = "lamp" | "stamp" | "read" | "good" | "push" | "copy" | "land";
+export type WorldEvent = "lamp" | "stamp" | "read" | "good" | "push" | "copy" | "land" | "beat" | "poke" | "ow" | "party";
 export type WorldOptions = {
   tier: Tier;
   /** Phones get the light maps at half size. */
@@ -103,6 +104,9 @@ export class World {
   private readonly textures: THREE.Texture[] = [];
   private readonly videos: { el: HTMLVideoElement; tex: THREE.VideoTexture }[] = [];
   private readonly shot: number[] = [];
+  private crew!: Crew;
+  private party = 0;
+  private beat = 0;
   private readonly bars = new Float32Array(6);
   private boardKey = 0;
   private flash = 0;
@@ -129,7 +133,7 @@ export class World {
   manual = false;
   /** With `manual`: the moment before the lamps come on, which is what the first picture on the page shows. */
   early = false;
-  readonly look: Look = { focus: 8, aperture: 0.3, exposure: 0.7, warm: new THREE.Vector3(1, 1, 1), haze: new THREE.Vector3(), blur: 0.5, dim: 1, steam: 1 };
+  readonly look: Look = { focus: 8, aperture: 0.3, exposure: 0.7, warm: new THREE.Vector3(1, 1, 1), haze: new THREE.Vector3(), blur: 0.5, dim: 1, steam: 1, glow: 0.13, amb: new THREE.Vector3() };
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly opt: WorldOptions) {
     this.events = opt.onEvent;
@@ -143,11 +147,11 @@ export class World {
     canvas.addEventListener("webglcontextlost", this.lost);
     const v3 = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) });
     this.shared = {
-      uTime: { value: 0 }, uDay: { value: 1 }, uLamp: { value: 1 }, uLampFront: { value: -20 }, uBelt: { value: 0 }, uFlash: { value: 0 }, uFrame: { value: 0 }, uSun: { value: 1 },
+      uTime: { value: 0 }, uDay: { value: 1 }, uLamp: { value: 1 }, uLampFront: { value: -20 }, uBelt: { value: 0 }, uFlash: { value: 0 }, uBall: { value: new THREE.Vector4(80.6, 6, -0.9, 0) }, uFrame: { value: 0 }, uSun: { value: 1 },
       uSunDir: { value: SUN.clone().negate() }, uSunCol: v3(16, 13.8, 10.6), uSkyTint: v3(1, 1, 1), uEye: v3(), uFwd: v3(),
       uSunMat: { value: new THREE.Matrix4() }, uSunFar: { value: new THREE.Matrix4() },
       uRange: { value: new THREE.Vector2(HALL.env.day, HALL.env.night) }, uProbeAt: { value: HALL.probes.map((p) => new THREE.Vector3(...(p as [number, number, number]))) },
-      uPointPos: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, -50, 0, 1)) }, uPointCol: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) },
+      uPointPos: { value: Array.from({ length: S.POINT_COUNT }, () => new THREE.Vector4(0, -50, 0, 1)) }, uPointCol: { value: Array.from({ length: S.POINT_COUNT }, () => new THREE.Vector3()) },
       tSun: { value: null }, tSunFar: { value: null }, tEnvDay: { value: null }, tEnvNight: { value: null }, tMat: { value: null }, tDecal: { value: null }, tGrunge: { value: null }, tMirror: { value: null },
       uRes: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2() },
       uVP: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() }, uJitterVP: { value: new THREE.Matrix4() },
@@ -172,7 +176,7 @@ export class World {
     return new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: S.SURFACE_VERT, fragmentShader: S.SURFACE_FRAG, side: THREE.DoubleSide, toneMapped: false,
       defines: { DECAL: 0, STATIC: stat ? 1 : 0, MIRROR: mirror && this.pipe.q.mirror ? 1 : 0, SHADOW_TAPS: this.pipe.q.shadowTaps },
-      uniforms: { ...this.shared, tDay: { value: null }, tNight: { value: null }, uLightRange: { value: new THREE.Vector2(1, 1) }, uPrevModel: { value: new THREE.Matrix4() }, uStretch: { value: new THREE.Vector4() }, uGlow: { value: 1 }, uTurn: { value: new THREE.Matrix3() }, ...extra },
+      uniforms: { ...this.shared, tDay: { value: null }, tNight: { value: null }, uLightRange: { value: new THREE.Vector2(1, 1) }, uPrevModel: { value: new THREE.Matrix4() }, uStretch: { value: new THREE.Vector4() }, uGlow: { value: 1 }, uTurn: { value: new THREE.Matrix3() }, uPaint: { value: new THREE.Vector3(1, 1, 1) }, ...extra },
     });
   }
 
@@ -191,17 +195,17 @@ export class World {
     return m;
   }
 
-  private screen(geo: THREE.BufferGeometry, defines: Record<string, number>, uniforms: U) {
+  private screen(geo: THREE.BufferGeometry, defines: Record<string, number>, uniforms: U, parent: THREE.Object3D = this.scene) {
     const mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: S.SCREEN_VERT, fragmentShader: S.SCREEN_FRAG, side: THREE.DoubleSide, toneMapped: false, defines: { SHADOW_TAPS: 1, ...defines },
       uniforms: {
         ...this.shared, uPrevModel: { value: new THREE.Matrix4() }, uSize: { value: new THREE.Vector2(1, 1) }, uPic: { value: new THREE.Vector4(0, 0, 1, 1) }, uFilm: { value: new THREE.Vector4(0, 0, 1, 1) },
-        uUseFilm: { value: 0 }, uPower: { value: 1 }, uCorner: { value: 0.05 }, uLit: { value: 0 }, uScan: { value: 0 }, uFade: { value: 0 }, uHover: { value: 0 }, uBars: { value: this.bars }, uVerdict: { value: new THREE.Vector2() }, tText: { value: null }, ...uniforms,
+        uUseFilm: { value: 0 }, uPower: { value: 1 }, uCorner: { value: 0.05 }, uLit: { value: 0 }, uScan: { value: 0 }, uFade: { value: 0 }, uHover: { value: 0 }, uBars: { value: this.bars }, uVerdict: { value: new THREE.Vector2() }, tText: { value: null }, uGaze: { value: new THREE.Vector4() }, uInk: { value: new THREE.Vector3(1, 1, 1) }, ...uniforms,
       },
     });
     const m = new Mover(new THREE.Mesh(geo, mat), null);
     mat.uniforms.uPrevModel.value = m.prev;
-    this.scene.add(m.mesh);
+    parent.add(m.mesh);
     this.movers.push(m);
     return m;
   }
@@ -339,6 +343,16 @@ export class World {
     this.wall = this.screen(g, { WALL: 1 }, { uSize: { value: new THREE.Vector2(TILE_W, TILE_H) }, uCorner: { value: 0.045 }, uPower: { value: 2.1 }, tPic: { value: black }, tFilm: { value: black } });
     this.wall.mesh.position.set(84.27, 4.65, -1);
     this.wall.mesh.rotation.y = -Math.PI / 2;
+
+    this.crew = new Crew({
+      scene: this.scene, shared: this.shared, geo,
+      part: (g, parent, shadow = true) => this.mover(g, parent, shadow),
+      screen: (d, u, parent) => this.screen(quad, d, u, parent),
+    });
+    const bits = new THREE.Mesh(this.crew.bits, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: S.BURST_VERT, fragmentShader: S.BURST_FRAG, side: THREE.DoubleSide, defines: { SHADOW_TAPS: 1 }, uniforms: { ...this.shared, ...this.crew.burstUniforms() } }));
+    bits.frustumCulled = false;
+    bits.renderOrder = 4;
+    this.scene.add(bits);
 
     if (this.pipe.q.dust) {
       const n = this.pipe.q.dust, seed = new Float32Array(n * 3).map(() => Math.random());
@@ -498,6 +512,7 @@ export class World {
     if (h >= 0.24 && this.beatSeen !== N) {
       this.beatSeen = N;
       this.tell("stamp", PRESS);
+      if (this.near(PRESS)) for (const side of [-1, 1]) this.crew.throwAt(0, PRESS + side * 1.3, 1.12, 0.95, side * 1.6, 1.5, 2.2);
       if (!postOf(N + 1 - 13).good) this.tell("push", SORTER);
       else this.tell("copy", COPIER);
     }
@@ -606,6 +621,8 @@ export class World {
       if (x > READER && n > this.readTold) {
         this.readTold = n; this.boardKey = n;
         this.tell(post.good ? "good" : "read", READER);
+        this.crew.react(post.good);
+        if (post.good && this.near(READER)) this.crew.throwAt(1, READER + 0.5, 2.7, 0.4, 0.5, 1.6, 1.6);
       }
       const many = post.good && x > COPIER;
       for (let c = many ? -1 : 0; c <= (many ? 1 : 0); c++) {
@@ -655,6 +672,9 @@ export class World {
     this.point(1, READER, 2.2, 0.55, 4.2, 5.5 * (0.4 + reading), 7 * (0.4 + reading), 0.3);
     const cop = Math.exp(-Math.abs(((d - (COPIER - PRESS) / STEP) % 2) - 1) * 2);
     this.point(2, 65.5, 2.3, 0.4, 4.5, 3 + 7 * cop, 4 + 8 * cop, 0.4);
+  }
+  private near(x: number) {
+    return Math.abs(x - this.cam.position.x) < 13;
   }
   private readonly taken = new Set<Slab>();
   private readonly kept = new Set<number>();
@@ -764,7 +784,7 @@ export class World {
 
     const cam = this.cam, tall = ss(1.15, 0.72, cam.aspect);
     cam.position.copy(P(v[0], v[1], v[2]));
-    const target = P(v[3], v[4], v[5]);
+    const target = P(v[3], v[4], v[5] + 0.4 * this.party);
     cam.up.set(0, 1, 0);
     cam.lookAt(target);
     cam.updateMatrixWorld();
@@ -793,7 +813,10 @@ export class World {
     sh.uSun.value = v[11] * dawn;
     const front = this.manual ? (this.early ? -30 : 200) : -9 + Math.pow(Math.max(0, age - 0.25), 1.5) * 26;
     sh.uLampFront.value = front;
-    sh.uLamp.value = mix(1, 0.62, day);
+    const wild = ss(0.77, 0.92, this.dialS) * at6;
+    if (wild > 0.5 && this.party <= 0.5) this.events?.("party", 1);
+    this.party = wild;
+    sh.uLamp.value = mix(1, 0.62, day) * (1 - 0.66 * wild);
     const row = Math.min(13, Math.floor(front / 6));
     if (row > this.lampRow && !this.manual) {
       this.lampRow = row;
@@ -807,6 +830,13 @@ export class World {
     // the line runs faster as the dial goes up
     const speed = mix(1, mix(0.45, 3.1, this.dialS * this.dialS * 0.6 + this.dialS * 0.4), at6) * (this.manual ? 0 : 1);
     this.beats += (dt / 1.9) * speed;
+    this.crew.step({ t, dt, cam, ptr: this.ptrS, party: wild, night: 1 - day, still: this.manual });
+    if (wild > 0.3 && Math.floor(t * TEMPO) !== this.beat) {
+      this.beat = Math.floor(t * TEMPO);
+      this.events?.("beat", wild);
+      if (this.beat % 4 === 0) this.crew.throwAt(1, 78 + Math.random() * 4, 1.2, -2 + Math.random() * 5, 0, 5.5, 0);
+    }
+    this.crew.lights((...a) => this.point(...a), cam.position.x);
     this.runLine(dt);
     this.dial.mesh.rotation.y = THREE.MathUtils.degToRad(135 - 270 * this.dialS);
 
@@ -832,6 +862,8 @@ export class World {
 
     look.exposure = v[12]; look.aperture = v[13] * (tall ? 0.7 : 1); look.focus = v[14];
     look.haze.set(mix(0.035, 0.40 * v[8], day), mix(0.032, 0.42 * v[9], day), mix(0.036, 0.45 * v[10], day));
+    look.amb.set(mix(0.1, 0.34 * v[8], day), mix(0.085, 0.34 * v[9], day), mix(0.075, 0.37 * v[10], day)).multiplyScalar(1 - 0.5 * wild);
+    look.glow = mix(0.15, 0.09, day) + 0.05 * wild;
     this.draw(this.manual ? 1 : ss(0, 0.9, age));
   }
 
@@ -888,6 +920,22 @@ export class World {
   }
 
   // ---------------------------------------------------------------- hands on
+  /** A worker, or one of the copier's eyes, under a point. */
+  who(nx: number, ny: number) {
+    const o = this.cam.position.clone(), d = new THREE.Vector3(nx, ny, 0.5).unproject(this.cam).sub(o).normalize();
+    return this.crew.pick(new THREE.Ray(o, d))?.who ?? null;
+  }
+  poke(who: string) {
+    this.crew.poke(who);
+    this.events?.(who.startsWith("eye") ? "ow" : "poke", 1);
+  }
+  /** Where a speech bubble goes, in shares of the picture. */
+  bubble(who: string) {
+    const p = this.crew.top(who, new THREE.Vector3());
+    if (!p) return null;
+    p.project(this.cam);
+    return { x: (p.x + 1) / 2, y: (1 - p.y) / 2, on: p.z < 1 && Math.abs(p.x) < 1.05 && Math.abs(p.y) < 1.1 };
+  }
   /** The post under a point (-1..1 each way), nearest first. */
   pick(nx: number, ny: number): { post: Post; brand: string; key: number } | null {
     const inv = new THREE.Matrix4(), a = new THREE.Vector3(nx, ny, -1).unproject(this.cam), b = new THREE.Vector3(nx, ny, 0.99).unproject(this.cam);

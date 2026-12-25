@@ -5,6 +5,7 @@ export class Sound {
   private ctx: AudioContext | null = null;
   private out!: GainNode;
   private noise!: AudioBuffer;
+  private bar = 0;
 
   async on() {
     if (!this.ctx) {
@@ -64,6 +65,17 @@ export class Sound {
     else if (e === "push") {
       this.hiss(3000, 0.5, 0.24, 0.2 * v, 0, "highpass"); this.tone("sine", 120, 55, 0.18, 0.4 * v, 0.24); this.hiss(500, 1, 0.2, 0.3 * v, 0.62);
     } else if (e === "copy") for (let i = 0; i < 3; i++) this.tone("triangle", 520 + i * 130, 500 + i * 130, 0.09, 0.05 * v, i * 0.08);
-    else if (e === "land") this.tone("sine", 620, 990, 0.1, 0.05 * v);
+    else if (e === "poke") {
+      this.tone("square", 420, 980, 0.09, 0.05 * v); this.tone("square", 760, 1500, 0.12, 0.05 * v, 0.1); this.tone("sine", 160, 60, 0.12, 0.3 * v, 0.66);
+    } else if (e === "ow") this.tone("sawtooth", 300, 120, 0.22, 0.08 * v);
+    else if (e === "party") for (let i = 0; i < 6; i++) this.tone("triangle", 330 * 1.26 ** i, 340 * 1.26 ** i, 0.16, 0.07 * v, i * 0.055);
+    else if (e === "beat") {
+      // four to the floor, a hat between, and a bass line that walks
+      const n = this.bar++ % 16, half = 0.246;
+      this.tone("sine", 130, 42, 0.24, 0.7 * v); this.hiss(8000, 0.7, 0.05, 0.12 * v, half, "highpass");
+      if (n % 2) this.hiss(1900, 0.8, 0.13, 0.22 * v);
+      const f = [55, 55, 65.4, 49][n >> 2];
+      this.tone("sawtooth", f * 2, f * 2, 0.17, 0.055 * v, half); this.tone("square", f * 4, f * 4, 0.1, 0.022 * v, half * 1.5);
+    } else if (e === "land") this.tone("sine", 620, 990, 0.1, 0.05 * v);
   }
 }

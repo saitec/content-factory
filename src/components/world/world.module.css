@@ -101,6 +101,11 @@
 @keyframes shade { from { opacity: 0; } }
 @keyframes shadeOut { to { opacity: 0; } }
 
+/* a worker talking */
+.say { position: absolute; left: 0; top: 0; max-width: 17rem; padding: 10px 16px 11px; border-radius: 16px; background: var(--cream); color: #0a0a0b; font-weight: 700; font-size: 1.05rem; line-height: 1.2; text-wrap: balance; animation: pop 0.28s cubic-bezier(0.3, 1.7, 0.5, 1); transform-origin: 0 0; }
+.say::after { content: ""; position: absolute; left: calc(50% + var(--tail, 0px)); bottom: -9px; width: 18px; height: 18px; margin-left: -9px; background: inherit; border-radius: 0 0 5px 0; rotate: 45deg; z-index: -1; }
+@keyframes pop { from { scale: 0.6; } }
+
 /* ---- the strip along the bottom: the hour, the stops, the sound */
 .over { position: sticky; top: 0; height: 100svh; align-self: start; z-index: 2; pointer-events: none; overflow: hidden; }
 .hold::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(0deg, rgb(8 8 10 / 0.86), transparent); }

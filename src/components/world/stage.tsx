@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { byId, RATIO } from "@/components/factory/pieces";
 import { clamp } from "@/lib/motion";
-import { NUMBERS, SET, STOPS } from "./copy";
+import { LINES, NUMBERS, SET, STOPS } from "./copy";
 import type { World } from "./engine/world";
 import type { Tier } from "./engine/pipeline";
 import { Sound } from "./sound";
@@ -48,6 +48,9 @@ export function Stage() {
   const [loud, setLoud] = useState(false);
   const [dial, setDial] = useState(34);
   const [open, setOpen] = useState<string | null>(null);
+  const [say, setSay] = useState<{ who: string; line: string; n: number } | null>(null);
+  const bubble = useRef<HTMLParagraphElement>(null);
+  const said = useRef<Record<string, number>>({});
 
   // ---- the hall itself
   useEffect(() => {
@@ -167,6 +170,31 @@ export function Stage() {
     if (world.current) world.current.dialValue = dial / 100;
   }, [dial, ready]);
 
+  // ---- what the workers say: hung over their heads for as long as it takes to read
+  const poke = useCallback((who: string) => {
+    const n = said.current[who] ?? 0;
+    said.current[who] = n + 1;
+    world.current?.poke(who);
+    setSay({ who, line: LINES[who][n % LINES[who].length], n });
+  }, []);
+  useEffect(() => {
+    if (!say) return;
+    let raf = 0;
+    const until = performance.now() + 2200 + say.line.length * 35;
+    const hang = () => {
+      const at = world.current?.bubble(say.who), el = bubble.current;
+      if (!at?.on || performance.now() > until) return setSay(null);
+      if (el) {
+        const room = el.offsetWidth / 2 + 12, W = el.offsetParent?.clientWidth ?? 0, H = hold.current?.clientHeight ?? 0, x = clamp(at.x * W, room, W - room);
+        el.style.transform = `translate(${x - el.offsetWidth / 2}px, ${Math.max(76, at.y * H - el.offsetHeight - 14)}px)`;
+        el.style.setProperty("--tail", `${at.x * W - x}px`);
+      }
+      raf = requestAnimationFrame(hang);
+    };
+    hang();
+    return () => cancelAnimationFrame(raf);
+  }, [say]);
+
   // ---- hands on
   const spot = (e: { clientX: number; clientY: number }) => {
     const b = hold.current!.getBoundingClientRect();
@@ -181,14 +209,17 @@ export function Stage() {
     w.setPointer(x, y);
     if (e.timeStamp - lastMove.current < 40) return;
     lastMove.current = e.timeStamp;
-    const hit = onControl(e.target) ? null : w.pick(x, y);
+    const off = onControl(e.target), who = off ? null : w.who(x, y), hit = off || who ? null : w.pick(x, y);
     w.hover(hit?.key ?? null);
-    root.current!.style.cursor = hit ? "pointer" : "";
+    root.current!.style.cursor = who || hit ? "pointer" : "";
   };
   const onClick = (e: React.MouseEvent) => {
     const w = world.current;
     if (!w || onControl(e.target) || window.getSelection()?.toString()) return;
-    const hit = w.pick(...spot(e));
+    const [x, y] = spot(e), who = w.who(x, y);
+    w.setPointer(x, y);
+    if (who) return poke(who);
+    const hit = w.pick(x, y);
     if (hit) setOpen(hit.post.id);
   };
 
@@ -312,6 +343,11 @@ export function Stage() {
 
       <div className={s.over}>
         <div ref={knob} data-knob hidden aria-hidden="true" className={s.knob} onPointerDown={onTurn} onPointerMove={onTurn} onPointerUp={onTurn} onPointerCancel={onTurn} />
+        {say && (
+          <p ref={bubble} key={say.who + say.n} className={s.say} aria-hidden="true">
+            {say.line}
+          </p>
+        )}
         <nav className={s.rail} aria-label="Stops on the line">
           <time ref={clock} className={s.clock}>
             06:10

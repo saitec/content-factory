@@ -1,5 +1,5 @@
 // Takes the page's first picture and its stills from the real renderer.
-//   pnpm dev -p 3100, then: node blender/world/stills.js [poster gate intake ...]
+//   pnpm dev -p 3100, then: node blender/world/stills.js [wide|tall] [poster gate intake ...]
 // Needs Playwright and a browser with WebGL2 (a software one will do; it takes a few minutes).
 const { chromium } = require("playwright");
 const { execFileSync } = require("child_process");
@@ -10,9 +10,10 @@ const SHOTS = { poster: [0, 3.2], gate: [0, 3.2], intake: [1.4, 21.55], press: [
 const SIZES = { wide: [1600, 900], tall: [720, 1280] };
 
 (async () => {
-  const only = process.argv.slice(2);
+  const args = process.argv.slice(2), only = args.filter((a) => SHOTS[a]), shapes = args.filter((a) => SIZES[a]);
   const b = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   for (const [shape, [width, height]] of Object.entries(SIZES)) {
+    if (shapes.length && !shapes.includes(shape)) continue;
     const p = await b.newPage({ viewport: { width, height } });
     await p.goto("http://localhost:3100/?render=ultra");
     await p.waitForFunction(() => window.__world?.ready, null, { timeout: 240000 });

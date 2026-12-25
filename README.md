@@ -54,7 +54,8 @@ upscaling, lens and motion blur, bloom, film. No 3D scene file and no photograph
 | `blender/world/bake.py`, `export.py` | light maps and reflection probes for day and night, packed into `public/world/` |
 | `blender/world/media.py`, `stills.js` | the posts on the belt; the first picture and the stills |
 | `src/components/world/engine/` | `shaders.ts`, `pipeline.ts` (quality steps in `TIERS`), `line.ts` (belt timing), `path.ts` (camera), `world.ts` |
-| `src/components/world/copy.ts` | every word of the walk |
+| `src/components/world/engine/crew.ts` | the seven robots, the copier's eyes, neon, sparks and confetti, the mirror ball |
+| `src/components/world/copy.ts` | every word of the walk, and what the robots say when you poke them |
 
 ```bash
 pip install bpy pillow scipy
@@ -63,7 +64,8 @@ python3 blender/world/textures.py                           # materials and labe
 node blender/world/stills.js                                # with `pnpm dev -p 3100` running
 ```
 
-Changing the shape of anything in `scene.py` means baking again; changing materials or labels does not
+Changing the shape of anything the hall is built of (`build` in `scene.py`) means baking again; changing
+what moves (`movers`, `crew`), materials or labels does not
 (`bake.py export` is enough). `/?render=still|low|medium|high|ultra` forces a quality. Phones get smaller
 textures; reduced motion, data saver, 2G and machines without a graphics card get the stills. The renderer
 steps its quality down by itself when frames take too long.

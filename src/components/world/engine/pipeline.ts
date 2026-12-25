@@ -35,7 +35,7 @@ const HALTON = Array.from({ length: 16 }, (_, i) => {
   return [h(2), h(3)] as const;
 });
 
-export type Look = { focus: number; aperture: number; exposure: number; warm: THREE.Vector3; haze: THREE.Vector3; blur: number; dim: number; steam: number };
+export type Look = { focus: number; aperture: number; exposure: number; warm: THREE.Vector3; haze: THREE.Vector3; blur: number; dim: number; steam: number; glow: number; amb: THREE.Vector3 };
 
 /**
  * The frame, start to finish:
@@ -63,10 +63,11 @@ export class Pipeline {
   private dof: THREE.WebGLRenderTarget | null = null;
   private lens: THREE.WebGLRenderTarget | null = null;
   private bloom: THREE.WebGLRenderTarget[] = [];
+  private streaks: THREE.WebGLRenderTarget[] = [];
   private readonly tri: THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial>;
   private readonly flat = new THREE.Scene();
   private readonly dummy = new THREE.Camera();
-  private passes!: Record<"air" | "airBlur" | "combine" | "taa" | "dof" | "lens" | "down" | "up" | "film", THREE.RawShaderMaterial>;
+  private passes!: Record<"air" | "airBlur" | "combine" | "taa" | "dof" | "lens" | "down" | "up" | "streak" | "film", THREE.RawShaderMaterial>;
   private readonly prevVP = new THREE.Matrix4();
   private readonly jit = new THREE.Vector2();
 
@@ -145,10 +146,12 @@ export class Pipeline {
     sh.tSun.value = this.sun.depthTexture;
     sh.tMirror.value = this.mirror?.texture ?? null;
     (sh.uRes.value as THREE.Vector2).set(w, h);
+    const st = this.bloom[Math.min(1, this.bloom.length - 1)];
+    this.streaks = [0, 1].map(() => target(st.width, st.height));
     const v2 = (x = 0, y = 0) => ({ value: new THREE.Vector2(x, y) });
     const d = { value: depth };
     this.passes = {
-      air: this.pass(S.AIR, { ...sh, tDepth: d, uInvVP: { value: new THREE.Matrix4() }, uProj: { value: 1 }, uSteam: { value: 1 }, uRes: v2(aw, ah) }, { AO_DIRS: q.ao, AIR_STEPS: q.air }),
+      air: this.pass(S.AIR, { ...sh, tDepth: d, uInvVP: { value: new THREE.Matrix4() }, uProj: { value: 1 }, uSteam: { value: 1 }, uAmb: { value: new THREE.Vector3() }, uRes: v2(aw, ah) }, { AO_DIRS: q.ao, AIR_STEPS: q.air }),
       airBlur: this.pass(S.AIR_BLUR, { tMap: { value: null }, tDepth: d, uDir: v2(), uNF: sh.uNF }),
       combine: this.pass(S.COMBINE, { tCol: { value: this.scene.textures[0] }, tAir: { value: this.air.texture }, tDepth: d, uNF: sh.uNF, uHaze: { value: new THREE.Vector3() } }),
       taa: this.pass(S.TAA, { tNow: { value: this.comb.texture }, tWas: { value: null }, tVel: { value: this.scene.textures[1] }, tDepth: d, uIn: v2(w, h), uOut: v2(W, H), uJit: { value: this.jit }, uReset: { value: 1 } }),
@@ -156,8 +159,9 @@ export class Pipeline {
       lens: this.pass(S.LENS, { tMap: { value: null }, tDof: { value: this.dof?.texture ?? null }, tVel: { value: this.scene.textures[1] }, uBlur: { value: 0 }, uDofOn: { value: 0 }, uFrame: sh.uFrame, uRes: v2(W, H) }),
       down: this.pass(S.DOWN, { tMap: { value: null }, uPx: v2(), uFirst: { value: 0 } }),
       up: this.pass(S.UP, { tMap: { value: null }, uPx: v2(), uGain: { value: 0.62 } }, {}, { transparent: true, blending: THREE.NormalBlending }),
+      streak: this.pass(S.STREAK, { tMap: { value: null }, uPx: v2(), uStep: { value: 1 }, uFirst: { value: 0 } }),
       film: this.pass(S.FILM, {
-        tMap: { value: null }, tBloom: { value: this.bloom[0].texture }, uExposure: { value: 1 }, uTime: sh.uTime, uSharp: { value: s < 0.95 ? 0.9 : 0.5 }, uFadeIn: { value: 1 }, uDim: { value: 1 }, uRes: v2(W, H), uWarm: { value: new THREE.Vector3(1, 1, 1) },
+        tStreak: { value: this.streaks[0].texture }, tGrunge: sh.tGrunge, uGlowUp: { value: 0.12 }, tMap: { value: null }, tBloom: { value: this.bloom[0].texture }, uExposure: { value: 1 }, uTime: sh.uTime, uSharp: { value: s < 0.95 ? 0.9 : 0.5 }, uFadeIn: { value: 1 }, uDim: { value: 1 }, uRes: v2(W, H), uWarm: { value: new THREE.Vector3(1, 1, 1) },
       }),
     };
     this.reset = 1;
@@ -221,6 +225,7 @@ export class Pipeline {
     (u(p.air, "uInvVP").value as THREE.Matrix4).copy(JVP).invert();
     u(p.air, "uProj").value = cam.projectionMatrix.elements[5] * 0.5;
     u(p.air, "uSteam").value = look.steam;
+    (u(p.air, "uAmb").value as THREE.Vector3).copy(look.amb);
     this.blit(p.air, this.air);
     for (const [from, to, x, y] of [[this.air, this.air2, 1, 0], [this.air2, this.air, 0, 1]] as const) {
       u(p.airBlur, "tMap").value = from.texture;
@@ -261,6 +266,15 @@ export class Pipeline {
       this.blit(p.down, b);
       src = b.texture; sw = b.width; shh = b.height;
     });
+    // sideways streaks, from the second bloom level before the rest is folded back in
+    [2, 7, 24].forEach((step, i) => {
+      const from = i ? this.streaks[(i + 1) % 2] : this.bloom[Math.min(1, this.bloom.length - 1)], to = this.streaks[i % 2];
+      u(p.streak, "tMap").value = from.texture;
+      u(p.streak, "uStep").value = step / 4;
+      u(p.streak, "uFirst").value = i ? 0 : 1;
+      (u(p.streak, "uPx").value as THREE.Vector2).set(1 / to.width, 1 / to.height);
+      this.blit(p.streak, to);
+    });
     const auto = gl.autoClear;
     gl.autoClear = false;
     for (let i = this.bloom.length - 1; i > 0; i--) {
@@ -273,6 +287,7 @@ export class Pipeline {
 
     u(p.film, "tMap").value = out;
     u(p.film, "uExposure").value = look.exposure;
+    u(p.film, "uGlowUp").value = look.glow;
     u(p.film, "uFadeIn").value = fade;
     u(p.film, "uDim").value = look.dim;
     (u(p.film, "uWarm").value as THREE.Vector3).copy(look.warm);
@@ -287,9 +302,10 @@ export class Pipeline {
   dispose(all = true) {
     if (this.passes) for (const m of Object.values(this.passes)) m.dispose();
     this.scene?.depthTexture?.dispose();
-    for (const t of [this.scene, this.mirror, this.air, this.air2, this.comb, ...(this.hist ?? []), this.dof, this.lens, ...this.bloom]) t?.dispose();
+    for (const t of [this.scene, this.mirror, this.air, this.air2, this.comb, ...(this.hist ?? []), this.dof, this.lens, ...this.bloom, ...this.streaks]) t?.dispose();
     this.mirror = this.dof = this.lens = null;
     this.bloom = [];
+    this.streaks = [];
     if (all) this.sun?.dispose();
   }
 }

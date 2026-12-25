@@ -41,10 +41,24 @@ export const STOPS: Stop[] = [
   {
     id: "dial", name: "Dial", hour: 27.2,
     title: ["Start your", "factory."],
-    body: ["Turn it up and see. Then take a 20-minute call: you see a week of output before you sign anything."],
+    body: ["Turn it all the way up and see. Then take a 20-minute call: you see a week of output before you sign anything."],
     alt: "A desk with one large lime dial in front of the wall of screens.",
   },
 ];
+
+/** What they say when you poke them. Each one goes round their own list. */
+export const LINES: Record<string, string[]> = {
+  pip: ["Morning! Mind the puddles.", "I’m not on the clock. There isn’t one.", "Are you a brand? Hop on."],
+  dot: ["This one’s fragile.", "Careful. That’s a whole brand.", "I lift with my wheel."],
+  bam: ["Can’t hear you. Pressing.", "Stand back. It goes bang.", "One bottle, four posts. Watch."],
+  nerd: ["First second’s weak. Next.", "They watched it twice!", "I’ve seen every post. Every. Post."],
+  mop: ["Somebody has to bin the flops.", "I liked that one, actually.", "Wet floor. Still. Again."],
+  ziggy: ["Turn it all the way up. Go on.", "It’s 3am and we’re live!", "Best shift there is."],
+  boss: ["That’s your dial.", "I just approve things.", "Nice hat? I know."],
+  eye0: ["Ow."],
+  eye1: ["Hey! That’s my good eye."],
+  eye2: ["Rude."],
+};
 
 /** The studio's own numbers, as already published on the site. */
 export const NUMBERS = [
