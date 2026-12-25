@@ -7,7 +7,7 @@ team that runs 24/7, with a Content Factory for channels and a CRO Factory for c
 
 - Next.js (App Router) + React + TypeScript
 - Tailwind CSS v4 (colour tokens in `src/app/globals.css`, `cf-*`)
-- Unbounded (headlines) + Outfit (body) via `next/font`
+- Orbitron Black (headlines, a stand-in for Comesa until its web licence is bought: `src/components/factory/title-font.ts`) + Outfit (body) via `next/font`
 - pnpm
 
 ## Getting started
@@ -45,7 +45,8 @@ Open http://localhost:3000.
 
 The hall is modelled in Python, its light is baked in Blender Cycles, and a small custom WebGL2 renderer
 draws it live: sun shadows, floor reflections, light in the air, contact shade, temporal anti-aliasing with
-upscaling, lens and motion blur, bloom, film. No 3D scene file and no photographs of surfaces.
+upscaling, lens and motion blur, bloom, film. How it works, what each quality costs and its limits:
+[`docs/world-renderer.md`](docs/world-renderer.md). `/?look` opens the panel to switch effects and see buffers. No 3D scene file and no photographs of surfaces.
 
 | Where | What |
 | --- | --- |
@@ -69,7 +70,8 @@ Changing the shape of anything the hall is built of (`build` in `scene.py`) mean
 what moves (`movers`, `crew`), materials or labels does not
 (`bake.py export` is enough). `/?render=still|low|medium|high|ultra` forces a quality. Phones get smaller
 textures; reduced motion, data saver, 2G and machines without a graphics card get the stills. The renderer
-steps its quality down by itself when frames take too long. A roller shutter with the logo stays down
+measures itself behind the loader and steps its quality down when frames take too long. Visitors can turn off
+motion blur, shake, background blur, grain and fringing under "Picture". A roller shutter with the logo stays down
 until the hall is loaded and has been drawn once at every stop (at most 15 seconds).
 
 ### Getting back to people

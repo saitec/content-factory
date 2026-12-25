@@ -326,12 +326,13 @@ def rounded_rect(w, h, r, seg=5):
     return np.array(pts)
 
 
-def text_mesh(text, size, font_path):
+def text_mesh(text, size, font_path, fat=0.0):
     """Triangles of a line of text, centred, in the xy plane."""
     import bpy
     font = bpy.data.fonts.load(font_path, check_existing=True)
     cu = bpy.data.curves.new("t", "FONT")
     cu.body, cu.font, cu.size, cu.align_x, cu.align_y, cu.resolution_u = text, font, size, "CENTER", "CENTER", 3
+    cu.offset = fat * size  # heavier than the font comes
     return _curve_mesh(cu)
 
 

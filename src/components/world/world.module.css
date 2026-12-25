@@ -17,12 +17,14 @@
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---- header */
-/* stays with the hall and leaves with it, so it never sits on the lime footer */
-.header { --bar: 84px; position: sticky; top: 0; height: var(--bar); margin-bottom: calc(var(--bar) * -1); z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 18px clamp(18px, 3vw, 40px); pointer-events: none; }
+/* a track as long as the hall, a header as tall as the screen: it lets go at the same moment as the words do */
+.top { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.header { --bar: 84px; position: sticky; top: 0; height: 100svh; display: flex; justify-content: space-between; align-items: flex-start; padding: 18px clamp(18px, 3vw, 40px); pointer-events: none; }
+.header > * { height: calc(var(--bar) - 36px); display: flex; align-items: center; }
 .header a { pointer-events: auto; }
 .mark { display: block; color: var(--cream); filter: drop-shadow(0 1px 10px rgb(0 0 0 / 0.55)); }
 .mark svg { display: block; width: auto; height: 46px; }
-.call { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 12px; background: var(--lime); color: #0a0a0b; font-weight: 700; font-size: 1.05rem; transition: background-color 0.2s, transform 0.2s; }
+.call { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 12px; background: var(--lime); color: #0a0a0b; font-weight: 700; font-size: 1.05rem; white-space: nowrap; transition: background-color 0.2s, transform 0.2s; }
 .call:hover { background: #fff; }
 .call:active { transform: scale(0.98); }
 
@@ -56,11 +58,11 @@
 .gate { align-items: flex-end; }
 .words { max-width: min(52rem, 46vw); }
 .gate .words { max-width: none; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 48px; }
-.gate .title { grid-column: 1; grid-row: 1 / 4; font-size: clamp(2.4rem, 5.5vw, 7rem); }
+.gate .title { grid-column: 1; grid-row: 1 / 4; font-size: clamp(2.1rem, 4.6vw, 5.9rem); }
 .gate .body, .gate .row { grid-column: 2; max-width: 23rem; margin: 0; }
 .gate .row { margin-top: 22px; }
 
-.title { font-family: var(--title); font-weight: 900; font-size: clamp(2.5rem, 4.7vw, 5.2rem); line-height: 0.94; letter-spacing: -0.03em; text-wrap: balance; }
+.title { font-family: var(--title); font-weight: 900; font-size: clamp(2.2rem, 4vw, 4.5rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; -webkit-text-stroke: 0.028em currentColor; paint-order: stroke fill; }
 .title:focus { outline: none; }
 .title span { display: block; }
 .body { margin-top: 22px; max-width: 30rem; font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 500; line-height: 1.4; color: var(--cream); text-wrap: pretty; }
@@ -75,7 +77,7 @@
 
 .numbers { display: flex; flex-wrap: wrap; gap: 18px 34px; margin-top: 32px; }
 .numbers div { display: flex; flex-direction: column-reverse; }
-.numbers dd { font-family: var(--title); font-size: clamp(1.7rem, 2.7vw, 2.9rem); letter-spacing: -0.03em; line-height: 1; color: var(--lime); }
+.numbers dd { font-family: var(--title); font-size: clamp(1.5rem, 2.3vw, 2.5rem); letter-spacing: -0.03em; -webkit-text-stroke: 0.028em currentColor; line-height: 1; color: var(--lime); }
 .numbers dt { margin-top: 7px; color: var(--soft); }
 
 .dial { display: block; margin-top: 30px; max-width: 24rem; font-weight: 600; }
@@ -110,7 +112,7 @@
 .hold::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(0deg, rgb(8 8 10 / 0.86), transparent); }
 .rail { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); padding: 0 clamp(18px, 3vw, 40px) 20px; text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); }
 .rail a, .rail button { pointer-events: auto; }
-.clock { font-family: var(--title); font-size: 1.35rem; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+.clock { font-family: var(--title); font-size: 1.25rem; font-variant-numeric: tabular-nums; min-width: 4.6ch; }
 .rail ol { display: flex; flex: 1; gap: 4px; }
 .rail li { flex: 1; }
 .rail a { display: block; padding: 14px 0 12px; font-size: 0.95rem; font-weight: 500; color: var(--soft); }
@@ -180,7 +182,7 @@
   .form { margin-top: 16px; }
   .gate .words { display: block; }
   .title { font-size: clamp(2rem, 9.3vw, 4rem); }
-  .gate .title { font-size: clamp(2.3rem, 10.8vw, 4.4rem); }
+  .gate .title { font-size: clamp(1.7rem, 8.7vw, 3.8rem); }
   .body, .gate .body { margin-top: 14px; font-size: 1.06rem; }
   .row, .gate .row { margin-top: 18px; }
   .set, .numbers, .dial { margin-top: 18px; }
@@ -217,7 +219,7 @@
   .header { --bar: 60px; padding-block: 8px; }
   .copy, .gate { align-items: center; padding: 58px 18px 56px; }
   .words, .gate .words { display: block; max-width: 56vw; }
-  .title, .gate .title { font-size: min(10.5vh, 5.6vw); }
+  .title, .gate .title { font-size: min(9vh, 4.7vw); }
   .body, .gate .body { margin-top: 8px; font-size: 0.95rem; line-height: 1.35; }
   .row, .gate .row, .dial, .set, .numbers { margin-top: 10px; }
   .dial > span { margin-bottom: 0; }

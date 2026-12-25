@@ -81,7 +81,7 @@ const options: { name: string; note: string; node: ReactNode }[] = [
   },
   {
     name: "E · Headline",
-    note: "In the site's own voice and type: one line in Unbounded, the wordmark under it. Closest to what's there now.",
+    note: "In the site's own voice and type: one line in Orbitron, the wordmark under it. Closest to what's there now.",
     node: (
       <div className="flex flex-col items-end gap-2.5">
         <span className="font-head text-base font-semibold tracking-[-0.03em] sm:text-lg">So good, it&apos;s a</span>

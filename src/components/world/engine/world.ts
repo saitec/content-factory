@@ -338,7 +338,7 @@ export class World {
       const m = this.mover(geo[n]), mat = m.mesh.material;
       mat.defines.SIGN = 1;
       mat.uniforms.uTube = { value: new Float32Array(7) };
-      mat.uniforms.uGap = { value: n === "sign_a" ? [-1.678, -0.965, -0.286, 0.395, 1.023, 1.703] : [-1.802, -1.048, -0.368, 0.287, 0.996, 1.667] }; // the gaps between the letters
+      mat.uniforms.uGap = { value: n === "sign_a" ? [-1.679, -0.983, -0.298, 0.373, 1.008, 1.689] : [-1.748, -1.075, -0.4, 0.26, 0.938, 1.591] }; // the gaps between the letters
       m.mesh.position.copy(P(1.2, 0, y));
       this.signs.push(m);
     }

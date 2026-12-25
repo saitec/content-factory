@@ -15,7 +15,7 @@ const SIZES = { wide: [1600, 900], tall: [720, 1280] };
   for (const [shape, [width, height]] of Object.entries(SIZES)) {
     if (shapes.length && !shapes.includes(shape)) continue;
     const p = await b.newPage({ viewport: { width, height } });
-    await p.goto("http://localhost:3100/?render=ultra");
+    await p.goto(`http://localhost:3100/?render=${process.env.QUALITY || "ultra"}`);
     await p.waitForFunction(() => window.__world?.ready, null, { timeout: 240000 });
     await p.evaluate(() => {
       const w = window.__world;
@@ -40,7 +40,10 @@ const SIZES = { wide: [1600, 900], tall: [720, 1280] };
         w.goTo(s);
         w.dialValue = 0.6;
         w.beats = beats;
-        for (let i = 0; i < 20; i++) w.step(0.1); // let the wall's flashes die down
+        const draw = w.pipe.render;
+        w.pipe.render = () => {};
+        for (let i = 0; i < 20; i++) w.step(0.1); // let the wall's flashes die down, unseen
+        w.pipe.render = draw;
         w.pipe.cut();
         for (let i = 0; i < 22; i++) { w.step(1 / 60); await new Promise((r) => setTimeout(r)); }
       }, [name, s, beats]);

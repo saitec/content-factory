@@ -57,7 +57,7 @@
   --font-sans: var(--font-outfit), var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-anton);
-  --font-head: var(--font-unbounded), var(--font-outfit), sans-serif;
+  --font-head: var(--font-title), var(--font-outfit), sans-serif;
 
   --color-cf-blue: var(--cf-blue);
   --color-cf-blue-deep: var(--cf-blue-deep);

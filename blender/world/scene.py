@@ -8,6 +8,7 @@
   60..65  copier    winners come out three at a time
   72..84  the wall  every channel, and the dial
 """
+import os
 import math
 import random
 
@@ -675,6 +676,7 @@ def _ring(r0, r1, k, z):
 def movers(font):
     out = {"decals": labels()}
     T = lambda s, size: text_mesh(s, size, font)
+    W = lambda s, size, fat=0.022: text_mesh(s, size, f"{os.path.dirname(os.path.abspath(__file__))}/orbitron-black.ttf", fat)    # the factory's own lettering; T is what the brands use
 
     def new(name):
         out[name] = Geo()
@@ -765,7 +767,7 @@ def movers(font):
     # the name over the gate: letters of light in dark trays, facing back up the line (-x)
     for name, word in (("sign_a", "CONTENT"), ("sign_b", "FACTORY")):
         g = new(name)
-        V, F = fit(T(word, 1), 4.7)
+        V, F = fit(W(word, 1), 4.7)
         g.push(np.array([[0, 0, -1.0], [-1, 0, 0], [0, 1, 0]]))
         g.mesh2d(V, F, 0.12, black)
         g.push(None, (0, 0, 0.122)), g.mesh2d(V, F, 0, Mat("#fff3df", 0.3, 0, LAMP)), g.pop()
@@ -783,7 +785,7 @@ def movers(font):
     g.box((0.21, 0, 0.153), (0.14, 0.026, 0.012), black, b=0.004)
     out["dial"] = g
     crew(out, T)
-    hotline(out, T)
+    hotline(out, W)
     return out
 
 
@@ -871,7 +873,7 @@ def crew(out, T):
             g.cyl((s * w * 0.36, 0.05, hh / 2 + 0.1), (s * w * 0.36, 0.05, 4.5), 0.014, dark, 8, b=0)
 
 
-def hotline(out, T):
+def hotline(out, W):
     """The telephone that comes down from the roof at the last stop. Every key is its own piece, so it can go in and light up.
     Inside `face`: x to the right, y up, z towards the viewer; 0 is the middle of the front."""
     face = rot(ax=math.pi / 2)
@@ -901,7 +903,7 @@ def hotline(out, T):
         g.rbox((s * 0.56, 1.14, -0.53), (0.3, 0.24, 0.1), 0.04, red, axis=2, b=0.03)
         g.rbox((s * 0.56, 1.14, -0.07), (0.3, 0.24, 0.1), 0.04, red, axis=2, b=0.03)
         g.cyl((s * 0.8, 0.86, -0.5), (s * 0.8, 12.0, -0.5), 0.016, steel_d, 8, b=0)  # what it hangs from
-    V, F = T("HOTLINE", 0.17)
+    V, F = W("HOTLINE", 0.17)
     g.push(None, (0, 0.79, 0.0)), g.mesh2d(V, F, 0.014, cream), g.pop()
     g = new("phone_bell")  # one of two gongs; its hanging point is at 0
     a = np.linspace(0, math.pi / 2, 9)
@@ -937,7 +939,7 @@ def hotline(out, T):
         if k == "<":
             g.prism([(-0.12, 0), (-0.03, 0.075), (-0.03, 0.028), (0.12, 0.028), (0.12, -0.028), (-0.03, -0.028), (-0.03, -0.075)], 0, 0.004, dark, smooth=False)
         else:
-            V, F = T(k, 0.2)
+            V, F = W(k, 0.2, 0)
             g.mesh2d(V, F, 0.004, dark)
         g.pop()
 

@@ -9,7 +9,7 @@ export const rules: { title: string; body: string }[] = [
   },
   {
     title: "Two typefaces",
-    body: "Unbounded (600) for headlines, numbers and the payoff line, tracked tight (-0.03em to -0.045em). Outfit for everything you read and every button. No monospace, no handwriting, no third face.",
+    body: "Orbitron (900, a stand-in for Comesa) for headlines, numbers and the payoff line, tracked tight (-0.03em to -0.045em). Outfit for everything you read and every button. No monospace, no handwriting, no third face.",
   },
   {
     title: "One heading, one line",
@@ -86,7 +86,7 @@ export function rulesMarkdown() {
   return [
     `# Content Factory design rules`,
     ``,
-    `Settled ${settled}. Night pages, cream type, one lime accent. Unbounded + Outfit.`,
+    `Settled ${settled}. Night pages, cream type, one lime accent. Orbitron + Outfit.`,
     ``,
     ...rules.flatMap((r, i) => [`## ${String(i + 1).padStart(2, "0")}. ${r.title}`, ``, r.body, ``]),
     `## Never`,
