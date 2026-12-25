@@ -213,14 +213,14 @@ bool inside(vec2 uv){ return uv.x > .002 && uv.y > .002 && uv.x < .998 && uv.y <
 /** Follows a reflection across the picture. rgb: what it met, a: how sure we are. */
 vec4 reflectOnScreen(vec3 p, vec3 r, float rough, float j){
   float toward = dot(r, normalize(p - uEye));           // a ray that comes back at the lens leaves the picture
-  float sure = smoothstep(-.35, .1, toward) * smoothstep(.62, .30, rough);
+  float sure = smoothstep(-.35, .1, toward) * smoothstep(.42, .22, rough);
   if (sure < .01) return vec4(0);
   float st = .07, t = st * (.4 + j), was = 0.0;
   for (int i = 0; i < SSR_STEPS; i++){
     vec3 s = seen(p + r * t);
     if (s.z < .1 || !inside(s.xy)) return vec4(0);
     float d = s.z - depthAt(s.xy);
-    if (d > .004 * s.z && d < st * 1.4 + .06){
+    if (d > .004 * s.z && d < min(st * 1.4 + .06, .4)){
       float a = was, b = t;
       for (int k = 0; k < 4; k++){ float m = (a + b) * .5; vec3 h = seen(p + r * m); if (h.z > depthAt(h.xy)) b = m; else a = m; }
       vec2 h = seen(p + r * b).xy; vec2 e = min(h, 1.0 - h);
@@ -536,6 +536,7 @@ void main(){
     vec3 rn = vec3(jit, fract(jit * 7.31), fract(jit * 13.7)) - .5;
     float rr = skin ? .07 : rough;
     near = reflectOnScreen(vP + normalize(vN) * .012, normalize((skin ? reflect(-V, normalize(mix(normalize(vN) * sign(dot(vN, V)), N, .35))) : R) + rn * rr * rr * 1.6), rr, fract(jit * 3.77));
+    near.rgb = min(near.rgb, env * 5.0 + .6);        // one bright window must not pepper a dark beam
     if (!skin) env = mix(env, near.rgb, near.a);
     else if (rough < .3) env = mix(env, near.rgb, near.a * .6);
   }
