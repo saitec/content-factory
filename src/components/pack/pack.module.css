@@ -140,5 +140,6 @@
 @media (prefers-reduced-motion: reduce) { .line > span, .words, .words > * { transition: none !important; } }
 /* the smallest phones: the two buttons stack, so they sit closer */
 @media (max-width: 340px) {
-  .row { margin-top: 10px; gap: 2px 18px; }
+  .row { margin-top: 10px; gap: 0 18px; }
+  .main { padding-block: 11px; }
 }
