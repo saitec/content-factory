@@ -45,7 +45,7 @@ const SIZES = { wide: [1600, 900], tall: [720, 1280] };
         for (let i = 0; i < 20; i++) w.step(0.1); // let the wall's flashes die down, unseen
         w.pipe.render = draw;
         w.pipe.cut();
-        for (let i = 0; i < 22; i++) { w.step(1 / 60); await new Promise((r) => setTimeout(r)); }
+        for (let i = 0; i < 17; i++) { w.step(1 / 60); await new Promise((r) => setTimeout(r)); }
       }, [name, s, beats]);
       const png = `/tmp/still-${name}-${shape}.png`;
       await p.screenshot({ path: png, timeout: 120000 });

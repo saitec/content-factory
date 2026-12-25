@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { siteConfig } from "@/config/site";
 import { WhatsAppMark, whatsapp } from "./whatsapp";
 
@@ -26,10 +26,10 @@ export function BookForm({ onReach, onState }: Props = {}) {
   };
   const [text, setText] = useState(HELLO);
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const box = e.currentTarget.elements.namedItem("reach") as HTMLInputElement;
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+  async function send(form: HTMLFormElement) {
+    if (state === "sending" || !form.reportValidity()) return;
+    const box = form.elements.namedItem("reach") as HTMLInputElement;
+    const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
     const reach = f.reach.trim(), brand = f.brand.trim();
     const ok = /^\S+@\S+\.\S+$/.test(reach) || (/^[+\d\s().-]+$/.test(reach) && reach.replace(/\D/g, "").length >= 8);
     if (!ok) {
@@ -72,7 +72,7 @@ export function BookForm({ onReach, onState }: Props = {}) {
 
   return (
     <div>
-      <form onSubmit={onSubmit} className="space-y-3">
+      <form onSubmit={(e) => e.preventDefault()} className="space-y-3">
         <label className="block">
           <span className="mb-1.5 block font-semibold">Phone or email</span>
           <input name="reach" required maxLength={120} autoComplete="email" className={field} placeholder="+91 98765 43210" onInput={(e) => {
@@ -88,7 +88,11 @@ export function BookForm({ onReach, onState }: Props = {}) {
         </label>
         {/* people never see this one; form-filling robots do */}
         <input name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-        <button type="submit" disabled={state === "sending"} className="h-13 w-full cursor-pointer rounded-xl bg-cf-lime px-6 text-lg font-bold text-black transition-colors hover:bg-white">
+        {/* Sent from the click (Enter clicks it too), not the submit event: embedded previews often block that one */}
+        <button type="submit" disabled={state === "sending"} onClick={(e) => {
+          e.preventDefault();
+          if (e.currentTarget.form) void send(e.currentTarget.form);
+        }} className="h-13 w-full cursor-pointer rounded-xl bg-cf-lime px-6 text-lg font-bold text-black transition-colors hover:bg-white">
           {state === "sending" ? (onState ? "Ringing…" : "Sending…") : "Get a call back"}
         </button>
       </form>
