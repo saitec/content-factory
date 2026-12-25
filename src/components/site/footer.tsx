@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 import { Logo } from "@/components/brand/logo";
 import { FootSnap } from "./foot-snap";
 import { ShopOSLabel } from "./shopos-label";
@@ -55,10 +56,10 @@ const socials = [
  * Lime footer that waits under the page (sticky to the bottom, beneath the page sheet) and is
  * uncovered at the end of the scroll; FootSnap settles that last stretch open or closed.
  */
-export function Footer({ links: nav = links }: { links?: { label: string; href: string }[] } = {}) {
+export function Footer({ links: nav = links, snap = true }: { links?: { label: string; href: string }[]; /** Settle the last stretch open or closed. */ snap?: boolean } = {}) {
   return (
     <footer data-foot className="sticky bottom-0 z-0 bg-cf-lime text-black">
-      <FootSnap />
+      {snap && <FootSnap />}
       <div className="mx-auto grid min-h-[clamp(480px,72svh,660px)] max-w-7xl grid-rows-[auto_1fr] overflow-hidden px-5 pt-12 sm:px-8 sm:pt-14">
         {/* Top: who we are on the left, every page on the right */}
         <div className="flex flex-col gap-10 md:flex-row-reverse md:items-start md:justify-between">
@@ -78,8 +79,8 @@ export function Footer({ links: nav = links }: { links?: { label: string; href: 
             <p className="text-lg font-medium leading-snug">
               Content and product pages, made round the clock.
             </p>
-            <a href="mailto:hello@contentfactory.example" className="mt-3 inline-block font-semibold underline decoration-2 underline-offset-4">
-              hello@contentfactory.example
+            <a href={`mailto:${siteConfig.contact.email}`} className="mt-3 inline-block font-semibold underline decoration-2 underline-offset-4">
+              {siteConfig.contact.email}
             </a>
             <ul className="mt-6 flex gap-2" aria-label="Social links">
               {socials.map(({ label, Icon }) => (

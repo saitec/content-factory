@@ -57,3 +57,4 @@ ffmpeg2pass-*.log*
 
 # compiled helper tools
 /scripts/tools/bin/
+__pycache__/

@@ -47,10 +47,10 @@ const colours = [
 ];
 
 const typeScale = [
-  { name: "Page headline", cls: "font-head text-5xl font-semibold tracking-[-0.045em] sm:text-7xl", spec: "Unbounded 600 · clamp(2.4rem, 6vw, 6rem) · -0.045em", sample: "Content so good" },
-  { name: "Section headline", cls: "font-head text-3xl font-semibold tracking-[-0.04em] sm:text-5xl", spec: "Unbounded 600 · 1.875rem → 3rem · -0.04em", sample: "Two factories. One studio." },
-  { name: "Card title", cls: "font-head text-xl font-semibold tracking-[-0.03em] sm:text-2xl", spec: "Unbounded 600 · 1.25rem → 1.5rem · -0.03em", sample: "CRO Factory" },
-  { name: "Number", cls: "font-head text-5xl font-semibold tracking-[-0.03em] text-cf-lime", spec: "Unbounded 600 · lime", sample: "1,200+" },
+  { name: "Page headline", cls: "font-head text-5xl font-semibold tracking-[-0.045em] sm:text-7xl", spec: "Orbitron 900 · clamp(2.4rem, 6vw, 6rem) · -0.045em", sample: "Content so good" },
+  { name: "Section headline", cls: "font-head text-3xl font-semibold tracking-[-0.04em] sm:text-5xl", spec: "Orbitron 900 · 1.875rem → 3rem · -0.04em", sample: "Two factories. One studio." },
+  { name: "Card title", cls: "font-head text-xl font-semibold tracking-[-0.03em] sm:text-2xl", spec: "Orbitron 900 · 1.25rem → 1.5rem · -0.03em", sample: "CRO Factory" },
+  { name: "Number", cls: "font-head text-5xl font-semibold tracking-[-0.03em] text-cf-lime", spec: "Orbitron 900 · lime", sample: "1,200+" },
   { name: "Lead line", cls: "text-lg text-cf-cream-3", spec: "Outfit 400 · 1.125rem · cream 3", sample: "An autonomous production studio and a creative team, running around the clock." },
   { name: "Body", cls: "text-base text-cf-cream-2", spec: "Outfit 400 · 1rem · cream 2", sample: "Product shots, listings and page copy, tested and improved until the numbers move." },
   { name: "Label", cls: "text-xs font-semibold uppercase tracking-[0.18em] text-cf-cream-3", spec: "Outfit 600 · 0.75rem · 0.18em caps", sample: "Why we exist" },
@@ -173,7 +173,7 @@ export default function DesignSystem() {
 
           {/* 04 Type */}
           <section id="type" className="scroll-mt-40 pt-28">
-            <SectionHead n={4} title="Typography." intro="Unbounded for headlines and numbers, Outfit for everything you read. Sentence case, a full stop, two lines at most." />
+            <SectionHead n={4} title="Typography." intro="Orbitron for headlines and numbers, Outfit for everything you read. Sentence case, a full stop, two lines at most." />
             <div className="mt-12 divide-y divide-cf-line rounded-3xl border border-cf-line">
               {typeScale.map((t) => (
                 <div key={t.name} className="grid gap-3 p-6 sm:grid-cols-[220px_1fr] sm:p-8">
