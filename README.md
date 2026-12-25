@@ -22,6 +22,7 @@ Open http://localhost:3000.
 ## Pages
 
 - `/`: the homepage, a walk through a real-time 3D factory (`src/components/world/`, built by `blender/world/`)
+- `/b`: version B of the homepage, for testing against `/`: one phone, a factory, a hundred, a box, your brand (`src/components/pack/`)
 - `/attention`: the homepage before that ("Attention is all you need.")
 - `/book`: Book a call
 - `/design-system`: the design rules, tokens, type, motion and components (start here before changing anything)
@@ -73,6 +74,15 @@ textures; reduced motion, data saver, 2G and machines without a graphics card ge
 measures itself behind the loader and steps its quality down when frames take too long. Visitors can turn off
 motion blur, shake, background blur, grain and fringing under "Picture". A roller shutter with the logo stays down
 until the hall is loaded and has been drawn once at every stop (at most 15 seconds).
+
+### Version B
+
+`/b` is a second homepage to compare with `/`. One long scroll drives one number, `s` (0 to 5), and
+`src/components/pack/engine/pack.ts` draws the whole story from it, so it plays both ways.
+
+- `parts.ts` builds every model in code, `skins.ts` the screens, prints and light. `public/pack/` holds the eight posts and six stills for browsers without WebGL (`blender/pack-stills.js` makes them again)
+- the words are in `pack.tsx`; `/b?shot=2.5,3` holds one exact moment (stop, seconds)
+- the A/B switch in both headers is `site.compare` in `src/config/site.ts`: set it to `false` once one has won. Leads say which version they came from
 
 ### Getting back to people
 

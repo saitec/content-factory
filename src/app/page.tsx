@@ -4,6 +4,7 @@ import { titleFont } from "@/components/factory/title-font";
 import { WhatsAppMark, whatsapp } from "@/components/site/whatsapp";
 import { Footer } from "@/components/site/footer";
 import { Stage } from "@/components/world/stage";
+import { VersionSwitch } from "@/components/site/version-switch";
 import s from "@/components/world/world.module.css";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function Home() {
               <Logo title="" />
             </a>
             <div className={s.tools}>
+              <VersionSwitch on="a" />
               <a href={whatsapp("Hi! I’d like to know more about Content Factory.")} target="_blank" rel="noopener" className={s.wa} aria-label="Chat on WhatsApp">
                 <WhatsAppMark />
               </a>

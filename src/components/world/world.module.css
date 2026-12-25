@@ -170,6 +170,11 @@
 @keyframes roll { to { background-position: 28px 0; } }
 .belt i { position: absolute; bottom: 100%; left: calc(var(--p) * (100% - 38px)); width: 38px; height: 30px; border-radius: 4px; background: linear-gradient(90deg, transparent 42%, #e7ff07 42% 58%, transparent 58%), #c98a4b; }
 
+@media (max-width: 360px) {
+  .header .tools { gap: 6px; }
+  .header .call { padding: 0 11px !important; }
+  .mark svg { width: auto; height: 32px !important; }
+}
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   .header { --bar: 68px; padding-block: 12px; }
   .mark svg { height: 38px; }

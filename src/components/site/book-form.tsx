@@ -1,15 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { siteConfig } from "@/config/site";
+import { HELLO, type CallState, useCallBack } from "./use-call-back";
 import { WhatsAppMark, whatsapp } from "./whatsapp";
 
 const field =
   "h-13 w-full rounded-xl border border-cf-line-3 bg-cf-night-2 px-4 text-lg text-cf-cream placeholder:text-cf-cream-3 outline-none transition-colors focus:border-cf-lime";
 const chat = "flex h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-[#25d366] px-6 text-lg font-bold text-[#06210f] transition-colors hover:bg-white";
-const HELLO = "Hi! I’d like to talk about Content Factory.";
-
-export type CallState = "ask" | "sending" | "sent" | "chat";
 type Props = {
   /** On the homepage a telephone follows along: it hears what is typed and how the call goes. */
   onReach?: (v: string) => void;
@@ -18,32 +15,14 @@ type Props = {
 
 /** One thing to fill in, one more if they like. It goes to /api/lead; where that isn't set up, the same details go by WhatsApp. */
 export function BookForm({ onReach, onState }: Props = {}) {
-  const [state, put] = useState<CallState>("ask");
-  const setState = (s: CallState) => {
-    put(s);
-    onState?.(s);
-    if (s === "ask") onReach?.("");
-  };
-  const [text, setText] = useState(HELLO);
-
-  async function send(form: HTMLFormElement) {
-    if (state === "sending" || !form.reportValidity()) return;
-    const box = form.elements.namedItem("reach") as HTMLInputElement;
-    const f = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const reach = f.reach.trim(), brand = f.brand.trim();
-    const ok = /^\S+@\S+\.\S+$/.test(reach) || (/^[+\d\s().-]+$/.test(reach) && reach.replace(/\D/g, "").length >= 8);
-    if (!ok) {
-      box.setCustomValidity("That doesn’t look like a phone number or an email.");
-      box.reportValidity();
-      return;
-    }
-    setText(`${HELLO}\nReach me at: ${reach}${brand ? `\nBrand: ${brand}` : ""}`);
-    setState("sending");
-    const ring = onState && new Promise((r) => setTimeout(r, 1900)); // long enough to hear it ring
-    const got = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reach, brand, site: f.site }) }).then((r) => r.ok, () => false);
-    await ring;
-    setState(got ? "sent" : "chat");
-  }
+  const { state, setState, text, send } = useCallBack({
+    version: onState ? "a" : undefined,
+    wait: onState ? 1900 : 0,
+    onState: (s) => {
+      onState?.(s);
+      if (s === "ask") onReach?.("");
+    },
+  });
 
   if (state === "sent" || state === "chat")
     return (
