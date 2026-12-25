@@ -210,6 +210,7 @@ export function Pack() {
           if (ask.has("look")) {
             Object.assign(pack.look, VIEWS.medium);
             setPanel(pack);
+            if (scrollY < 10) scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) / 5, behavior: "instant" });
           }
           pack.jump(read());
           pack.start();
@@ -250,7 +251,7 @@ export function Pack() {
     document.getElementById("menu")?.hidePopover?.();
     go(i, i === 5);
   };
-  const on = (i: number) => ({ "data-on": shown && at === i, inert: !(shown && at === i) });
+  const on = (i: number) => ({ "data-on": shown && !panel && at === i, inert: !(shown && !panel && at === i) });
 
   return (
     <div className={s.page}>
@@ -262,7 +263,7 @@ export function Pack() {
           <i key={id} id={id} className={s.anchor} style={{ top: `calc((100% - 100svh) * ${i / (STOPS.length - 1)})` }} />
         ))}
         <main className={s.room}>
-          <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
+          <canvas ref={canvas} className={s.canvas} aria-hidden="true" onMouseDown={(e) => e.preventDefault()} />
           {flat && (
             <picture>
               <source media="(max-width: 900px) and (max-aspect-ratio: 6/5)" srcSet={`/pack/stop-${at}-tall.webp`} />

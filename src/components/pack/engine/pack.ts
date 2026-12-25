@@ -768,7 +768,8 @@ export class Pack {
     for (const k in this.forms) this.inst[k].geometry = this.forms[k][many];
     for (const k in this.inst) {
       if (k === "blocks") continue;
-      this.inst[k].visible = !boxed || (last && ENDS.includes(k));
+      // before anything falls there is only the phone
+      this.inst[k].visible = s < 0.24 ? k === "phone" || k === "glass" : !boxed || (last && ENDS.includes(k));
       this.inst[k].count = ["arm", "mitt", "pupil"].includes(k) ? count * 2 : count;
     }
     if (boxed && !last) return;
