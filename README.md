@@ -21,7 +21,8 @@ Open http://localhost:3000.
 
 ## Pages
 
-- `/`: the homepage
+- `/`: the homepage, a walk through a real-time 3D factory (`src/components/world/`, built by `blender/world/`)
+- `/attention`: the homepage before that ("Attention is all you need.")
 - `/book`: Book a call
 - `/design-system`: the design rules, tokens, type, motion and components (start here before changing anything)
 - `/storyboard`, `/fonts`, `/brand`: internal review pages from the design process
@@ -30,7 +31,7 @@ Open http://localhost:3000.
 
 ## Structure
 
-- `src/app/page.tsx`: homepage sections (to-do, factories, work, results, closer)
+- `src/app/page.tsx`: the homepage: the hall (`components/world/stage.tsx`), then the booking form and footer
 - `src/app/design-system/`: the design system page; `rules.ts` is the single source for the rules and the Markdown export
 - `src/components/site/`: hero (`scroll-hero`), to-do (`todo-scroll`), work grid, progressive blur, footer and its snap, nav
 - `src/components/brand/logo.tsx`: the wordmark
@@ -39,6 +40,33 @@ Open http://localhost:3000.
 - `blender/`: hero source: the Blender scene (`hero-loop.blend`), set plates, stills, the Seedance clips (`sd-clips/`) and their 4K upscales (`sd-clips-up/`)
 - `scripts/stitch_hero.py`: builds the hero loop from the clips (eased line wipe, grade, seamless loop)
 - `scripts/render_stills.py`: renders one held still per set from the Blender scene
+
+### The 3D hall on the homepage
+
+The hall is modelled in Python, its light is baked in Blender Cycles, and a small custom WebGL2 renderer
+draws it live: sun shadows, floor reflections, light in the air, contact shade, temporal anti-aliasing with
+upscaling, lens and motion blur, bloom, film. No 3D scene file and no photographs of surfaces.
+
+| Where | What |
+| --- | --- |
+| `blender/world/scene.py`, `geo.py` | the hall, the machines, everything that moves, the printed labels |
+| `blender/world/textures.py` | the eight materials (height, roughness, tone) and the label sheet |
+| `blender/world/bake.py`, `export.py` | light maps and reflection probes for day and night, packed into `public/world/` |
+| `blender/world/media.py`, `stills.js` | the posts on the belt; the first picture and the stills |
+| `src/components/world/engine/` | `shaders.ts`, `pipeline.ts` (quality steps in `TIERS`), `line.ts` (belt timing), `path.ts` (camera), `world.ts` |
+| `src/components/world/copy.ts` | every word of the walk |
+
+```bash
+pip install bpy pillow scipy
+WORLD_CACHE=/tmp/world python3 blender/world/bake.py        # about an hour on 4 cores; `quick` for a rough one
+python3 blender/world/textures.py                           # materials and labels only, no baking
+node blender/world/stills.js                                # with `pnpm dev -p 3100` running
+```
+
+Changing the shape of anything in `scene.py` means baking again; changing materials or labels does not
+(`bake.py export` is enough). `/?render=still|low|medium|high|ultra` forces a quality. Phones get smaller
+textures; reduced motion, data saver, 2G and machines without a graphics card get the stills. The renderer
+steps its quality down by itself when frames take too long.
 
 ### Hero loop, current pipeline (no video generation)
 
