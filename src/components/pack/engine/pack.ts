@@ -138,7 +138,7 @@ export class Pack {
   constructor(private o: Options) {
     const r = (this.r = new T.WebGLRenderer({ canvas: o.canvas, antialias: false, powerPreference: "high-performance" }));
     const small = matchMedia("(pointer: coarse)").matches;
-    this.ratio = Math.min(devicePixelRatio, small ? 1.25 : 1.5);
+    this.ratio = Math.min(devicePixelRatio, 1.5);
     this.takes = small ? 3 : 6;
     r.toneMapping = T.NoToneMapping;
     r.outputColorSpace = T.LinearSRGBColorSpace;
@@ -633,6 +633,7 @@ export class Pack {
       s.updateProjectionMatrix();
       l.shadow.normalBias = R * 0.0016;
       l.shadow.bias = -0.0003;
+      l.shadow.radius = (l.shadow.mapSize.x / 1024) * 6 + i * 0.0013;
     };
     const lamp = (dir: T.Vector3, r: number, p: [number, number]) => {
       const [x, y] = disc(p);
@@ -642,7 +643,7 @@ export class Pack {
     };
     // somebody swings the softbox round to the front for the name
     const front = soft(seg(this.s, 3.4, 3.7)) * (1 - soft(seg(this.s, 4.3, 4.7)));
-    aim(key, lamp(this.v[12].copy(KEY).setZ(KEY.z + front * 0.95).normalize(), 0.3, r2(i, 0.62, 0.18)));
+    aim(key, lamp(this.v[12].copy(KEY).setZ(KEY.z + front * 0.95).normalize(), 0.22, r2(i, 0.62, 0.18)));
     key.color.setRGB(0.86, 0.95, 1.08);
     key.intensity = 5;
     // ---- the other light is the rim for one take in four, and the whole room for the rest

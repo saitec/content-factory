@@ -45,7 +45,9 @@ export function marks() {
 
 /** Room light is sampled, with shadows, picture by picture. The environment is only for reflections. */
 export const mirrorsOnly = (s: { fragmentShader: string }) => {
-  s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_maps>", T.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/, ""));
+  s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_maps>", T.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\([^;]*;/, ""))
+    // each take turns the shadow's sampling a little, so a few takes melt into one soft edge instead of a stack of hard ones
+    .replace("#include <shadowmap_pars_fragment>", T.ShaderChunk.shadowmap_pars_fragment.replace("interleavedGradientNoise( gl_FragCoord.xy ) * PI2;", "interleavedGradientNoise( gl_FragCoord.xy ) * PI2 + shadowRadius * 1000.;"));
 };
 
 const KIND = {

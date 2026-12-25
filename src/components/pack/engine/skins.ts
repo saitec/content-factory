@@ -125,7 +125,7 @@ export function boxPrint(side: "mark" | "up") {
     g.fill(new Path2D(FACTORY_D), "evenodd");
     g.restore();
     g.font = "400 36px ui-monospace, Menlo, Consolas, monospace";
-    g.fillText("100 PHONES. 100 FACTORIES.", 72, 470);
+    g.fillText("A NETWORK OF PAGES. RUN FOR YOU.", 72, 470);
   } else {
     for (const x of [300, 560]) {
       g.beginPath();
@@ -163,13 +163,16 @@ vec3 post(float n, vec2 p) {
   vec2 g = clamp(p, .003, .997);
   return textureGrad(uPosts, (o + g) * k, dFdx(vP) * k, dFdy(vP) * k).rgb;
 }`)
-      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness;\n#ifdef PHONE\nvec4 sm = texture2D(uMarks, vP * vec2(.7, 1.4)); roughnessFactor += smoothstep(.45, .7, sm.a) * .16;\n#endif")
+      // the lamps are points, and glass would show each one with holes where something stands in front: it mirrors the room only
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n#ifdef PHONE\nreflectedLight.directSpecular = reflectedLight.directDiffuse = vec3(0.);\n#endif")
       .replace("#include <emissivemap_fragment>", `
 float y = vP.y - vScr.z; vec3 pic = y >= 0. ? post(vScr.x, vec2(vP.x, y)) : post(vScr.y, vec2(vP.x, y + 1.));
 #ifdef PHONE
 vec4 ui = texture2D(uFeed, vP); pic = mix(pic, ui.rgb, ui.a);
 pic = mix(pic, texture2D(uCall, vP).rgb, uRing);
 totalEmissiveRadiance += pic * vScr.w;
+// one soft sheen from the window side, nothing with an edge in it
+float sheen = smoothstep(.35, 1.25, vP.x * .75 + vP.y * .55); totalEmissiveRadiance += vec3(.2, .225, .25) * sheen * sheen * (1. - uRing * .6);
 #else
 vec2 b = min(vP, 1. - vP) * vec2(.2, .355); diffuseColor.rgb = mix(vec3(.8, .78, .73), pic * .92, step(.007, min(b.x, b.y)) * step(.5, vF));
 #endif`);

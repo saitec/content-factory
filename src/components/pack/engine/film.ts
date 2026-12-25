@@ -40,7 +40,7 @@ export class Film {
   private glow: T.WebGLRenderTarget[];
   private quad = new T.Mesh(new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)));
   private cam = new T.Camera();
-  private add = pass("uniform sampler2D a, b; uniform float k; void main(){ vec3 x = texture2D(b, v).rgb; x = min(max(x, 0.), vec3(14.)); if (!(x.r + x.g + x.b < 1e4)) x = vec3(0.); gl_FragColor = vec4(k >= 1. ? x : mix(texture2D(a, v).rgb, x, k), 1.); }", { a: { value: null }, b: { value: null }, k: { value: 1 } });
+  private add = pass("uniform sampler2D a, b; uniform float k; void main(){ vec3 x = texture2D(b, v).rgb; x = max(x, 0.); x *= min(1., 3.5 / max(max(x.r, x.g), max(x.b, 1e-4))); if (!(x.r + x.g + x.b < 1e4)) x = vec3(0.); gl_FragColor = vec4(k >= 1. ? x : mix(texture2D(a, v).rgb, x, k), 1.); }", { a: { value: null }, b: { value: null }, k: { value: 1 } });
   private down = pass("uniform sampler2D a; uniform vec2 px; uniform float cut; void main(){ vec3 s = vec3(0.); float w = 0.; for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { float g = exp(-float(x * x + y * y) * .35); vec3 c = min(texture2D(a, v + vec2(x, y) * px).rgb, vec3(9.)); if (cut > 0.) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(cut, cut * 2.5, l); } s += c * g; w += g; } gl_FragColor = vec4(s / w, 1.); }", { a: { value: null }, px: { value: new T.Vector2() }, cut: { value: 0 } });
   private grade = pass(GRADE, { a: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, exposure: { value: 1 }, time: { value: 0 }, bloom: { value: 0.045 }, px: { value: new T.Vector2() } });
   /** How many pictures are in the average now. */
@@ -67,7 +67,7 @@ export class Film {
     this.r.setRenderTarget(to);
     this.r.render(this.quad, this.cam);
   }
-  /** One more picture into the average. */
+  /** One more picture into the average. No single picture may be far brighter than white, or its glints stay behind as sparkles along the edges. */
   expose(scene: T.Scene, cam: T.Camera) {
     this.r.setRenderTarget(this.one);
     this.r.render(scene, cam);

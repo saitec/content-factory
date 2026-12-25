@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Pack } from "@/components/pack/pack";
 
 export const metadata: Metadata = {
-  title: { absolute: "Content Factory: a factory for every phone" },
-  description: "You made one post. We make the next hundred: posts made, put out and watched for your brand.",
+  title: { absolute: "Content Factory: content is a compute problem" },
+  description: "We pick your niche, build a network of pages around your brand and run it like an RL lab, so more people get curious about you.",
   robots: { index: false },
 };
 

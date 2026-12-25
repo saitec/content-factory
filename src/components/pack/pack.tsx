@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 import type { Pack as Engine } from "./engine/pack";
 import s from "./pack.module.css";
 
-const STOPS = ["Phone", "Factory", "Hundred", "Box", "Brand", "Call"];
+const STOPS = ["Phone", "Niche", "Network", "Box", "Brand", "Call"];
 const IDS = ["phone", "factory", "hundred", "box", "brand", "call"];
 /** Real soft light needs a real graphics card. Without one the pictures tell it, unless the address asks otherwise. */
 const insist = () => /[?&](shot|look|render|bake)\b/.test(location.search);
@@ -21,7 +21,7 @@ const canDraw = () => {
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   return !/swiftshader|llvmpipe|software|basic render/i.test(gpu);
 };
-const HI = "Hi! I’d like to know more about Content Factory.";
+const HI = "Hi! I’d like to talk about a network of pages for my brand.";
 /** The part of each stretch of scroll where the picture rests, so there is time to read. */
 const REST = 0.2;
 
@@ -277,7 +277,7 @@ export function Pack() {
             <a href="#phone" onClick={jump(0)} className={s.mark} aria-label="Content Factory, back to the start">
               <Logo title="" />
             </a>
-            <span className={s.note}>A FACTORY FOR EVERY PHONE</span>
+            <span className={s.note}>WE BUILD AND RUN YOUR PAGES</span>
             <div className={s.tools}>
               <VersionSwitch on="b" />
               <button type="button" popoverTarget="menu" className={s.toggle}>
@@ -287,7 +287,7 @@ export function Pack() {
             <div id="menu" popover="auto" className={s.menu}>
               {STOPS.slice(1, 5).map((l, i) => (
                 <a key={l} href={`#${IDS[i + 1]}`} onClick={jump(i + 1)}>
-                  {["The factory", "The next hundred", "The box", "Your brand"][i]}
+                  {["Your niche", "The network", "Run for you", "Your brand"][i]}
                 </a>
               ))}
               <a href="#call" onClick={jump(5)}>
@@ -301,9 +301,9 @@ export function Pack() {
 
           <div className={s.words} {...on(0)}>
             <h1>
-              <Lines of={["You made one post.", "We make the next hundred."]} />
+              <Lines of={["Content is a", "compute problem."]} />
             </h1>
-            <p className={s.lede}>Bring us your brand. We make the posts, put them out and watch how they do.</p>
+            <p className={s.lede}>So we treat it like one. We build a network of pages around your brand, and more people get curious than one page could ever reach.</p>
             <div className={s.row}>
               <a href="#call" onClick={jump(5)} className={s.main}>
                 Get a call back <span aria-hidden="true">↗</span>
@@ -315,25 +315,25 @@ export function Pack() {
           </div>
           <div className={s.words} {...on(1)}>
             <h2>
-              <Lines of={["Your phone gets", "its own factory."]} />
+              <Lines of={["We find your niche", "and build the page."]} />
             </h2>
-            <p className={s.lede}>It lands on the glass. New posts roll off the belt, and someone always keeps an eye on them.</p>
+            <p className={s.lede}>What you sell, what you show, the brand you’re building: the page gives people reasons to trust it. We make the posts and run it for you.</p>
           </div>
           <div className={s.words} {...on(2)}>
             <h2>
-              <Lines of={["Then the", "next hundred."]} />
+              <Lines of={["Then a whole", "network of them."]} />
             </h2>
-            <p className={s.lede}>More phones, more factories. As your brand grows, we add more.</p>
+            <p className={s.lede}>It runs like an RL lab. Every post is a test. What people stop for, we make more of. What they skip, we drop. Each round teaches the next.</p>
           </div>
           <div className={s.words} {...on(3)}>
             <h2>
-              <Lines of={["All of it,", "in one box."]} />
+              <Lines of={["All of it,", "run for you."]} />
             </h2>
-            <p className={s.lede}>Nothing for you to hire, run or keep an eye on.</p>
+            <p className={s.lede}>The niche, the pages, the posts, the testing. It comes as one box, with nothing for you to hire or look after.</p>
           </div>
           <div className={s.words} {...on(4)}>
             <h2>
-              <Lines of={["The box becomes", "your brand."]} />
+              <Lines of={["People get curious", "about your brand."]} />
             </h2>
             <label className={s.type}>
               <span>Try it. Type your brand.</span>
@@ -344,14 +344,14 @@ export function Pack() {
             <h2>
               <Lines of={["Pick up.", "It’s for you."]} />
             </h2>
-            <p className={s.lede}>Leave a number or an email. We’ll get back to you within a working day.</p>
+            <p className={s.lede}>Leave a number or an email. We’ll get back to you within a working day to talk about your niche.</p>
             <Call brand={brand} onBrand={name} onState={(st) => engine.current?.setMode(st === "ask" ? "ringing" : st)} />
           </div>
 
           <footer className={s.foot}>
             <Logo className={s.big} title="" />
             <p>
-              Building a factory for your brand.
+              A network of pages for your brand.
               <span>Starting with one phone.</span>
             </p>
             <div className={s.end}>
