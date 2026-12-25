@@ -80,8 +80,14 @@ until the hall is loaded and has been drawn once at every stop (at most 15 secon
 `/b` is a second homepage to compare with `/`. One long scroll drives one number, `s` (0 to 5), and
 `src/components/pack/engine/pack.ts` draws the whole story from it, so it plays both ways.
 
-- `parts.ts` builds every model in code, `skins.ts` the screens, prints and light. `public/pack/` holds the eight posts and six stills for browsers without WebGL (`blender/pack-stills.js` makes them again)
-- the words are in `pack.tsx`; `/b?shot=2.5,3` holds one exact moment (stop, seconds)
+- the set is a miniature on a workbench: a phone lying flat is the floor, a timber factory stands on it, a knitted worker runs it. All of it is built in code (`parts.ts`), no downloaded models
+- `film.ts` is the camera: every frame is the average of several takes. Each take moves the lens, the big softbox, the room light and the pixel grid a little, which is where the soft shadows and the blur come from. Moving, a frame is 3 to 12 takes, whatever the machine manages; standing still it refines to 256 and then stops drawing
+- `stuff.ts` holds the materials (knit, felt, wood, card, brick, metal, plastic) and the loose fibres; `skins.ts` the screens, prints and blocks
+- `wall.ts` draws the blurred workshop behind, once: open `/b?bake` and save the canvas as `public/pack/wall.webp`
+- `/b?look` opens the workbench: turn the set, stop it, change samples, aperture, light size, fuzz and exposure
+- `/b?shot=2.5,3,256` holds one exact moment (stop, seconds, takes); add `&view=wide`, `medium` or `close` for the stills
+- without a graphics card the page shows pictures instead (`blender/pack-stills.js` makes them again); `/b?render` insists on 3D
+- the words are in `pack.tsx`
 - the A/B switch in both headers is `site.compare` in `src/config/site.ts`: set it to `false` once one has won. Leads say which version they came from
 
 ### Getting back to people

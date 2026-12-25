@@ -1,7 +1,8 @@
 import * as T from "three";
 import { CONTENT_D, FACTORY_D } from "@/components/brand/logo";
+import { type Uniforms, mirrorsOnly, stuff } from "./stuff";
 
-export const INK = "#12161a", LIME = "#e4ff00", PAPER = "#fafbfc";
+const INK = "#171310", LIME = "#e4ff00";
 const FACE = "Arial, Helvetica, sans-serif";
 
 const canvas = (w: number, h: number) => {
@@ -114,7 +115,7 @@ export function callSkin() {
 /** Print on the box: the mark on one side, which way is up on the other. */
 export function boxPrint(side: "mark" | "up") {
   const [c, g] = canvas(1024, 512);
-  g.fillStyle = side === "mark" ? LIME : "#e8edf0";
+  g.fillStyle = INK;
   if (side === "mark") {
     g.save();
     g.translate(60, 60);
@@ -142,18 +143,18 @@ export function boxPrint(side: "mark" | "up") {
   return asTexture(c);
 }
 
-type Uniforms = Record<string, T.IUniform>;
-/** Glass with a post behind it. `aScr` holds: post now, post next, how far it has swiped, brightness. */
+/** Glass with a post behind it, or a post printed on card. `aScr` holds: post now, post next, how far it has swiped, brightness. */
 export function screenMaterial(u: Uniforms, phone: boolean) {
-  const m = new T.MeshStandardMaterial({ color: phone ? 0x050607 : 0x000000, roughness: phone ? 0.16 : 0.6, metalness: 0, side: phone ? T.FrontSide : T.DoubleSide });
+  const m = new T.MeshPhysicalMaterial(phone ? { color: 0x050607, roughness: 0.09, specularIntensity: 0.42, envMapIntensity: 0.4 } : { color: 0xffffff, roughness: 0.55, envMapIntensity: 0.1 });
   m.defines = { ...m.defines, ...(phone ? { PHONE: "" } : {}) };
   m.customProgramCacheKey = () => `screen${phone}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aScr; varying vec4 vScr; varying vec2 vP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvScr = aScr; vP = uv;");
+    mirrorsOnly(s);
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aScr; varying vec4 vScr; varying vec2 vP; varying float vF;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvScr = aScr; vP = uv; vF = normal.z;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-varying vec4 vScr; varying vec2 vP; uniform sampler2D uPosts, uFeed, uCall; uniform float uRing;
+varying vec4 vScr; varying vec2 vP; varying float vF; uniform sampler2D uPosts, uFeed, uCall, uMarks; uniform float uRing;
 vec3 post(float n, vec2 p) {
   #ifdef PHONE
   p.x = .5 + (p.x - .5) * .821;
@@ -162,53 +163,60 @@ vec3 post(float n, vec2 p) {
   vec2 g = clamp(p, .003, .997);
   return textureGrad(uPosts, (o + g) * k, dFdx(vP) * k, dFdy(vP) * k).rgb;
 }`)
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness;\n#ifdef PHONE\nvec4 sm = texture2D(uMarks, vP * vec2(.7, 1.4)); roughnessFactor += smoothstep(.45, .7, sm.a) * .16;\n#endif")
       .replace("#include <emissivemap_fragment>", `
 float y = vP.y - vScr.z; vec3 pic = y >= 0. ? post(vScr.x, vec2(vP.x, y)) : post(vScr.y, vec2(vP.x, y + 1.));
 #ifdef PHONE
 vec4 ui = texture2D(uFeed, vP); pic = mix(pic, ui.rgb, ui.a);
 pic = mix(pic, texture2D(uCall, vP).rgb, uRing);
-#endif
-totalEmissiveRadiance += pic * vScr.w;`);
+totalEmissiveRadiance += pic * vScr.w;
+#else
+vec2 b = min(vP, 1. - vP) * vec2(.2, .355); diffuseColor.rgb = mix(vec3(.8, .78, .73), pic * .92, step(.007, min(b.x, b.y)) * step(.5, vF));
+#endif`);
   };
   return m;
 }
 
-/** Small blocks. Each front may carry one piece of a post: `aPic` is which post (or -1), left, bottom, size; `aLit` how far it shows. */
+/** Painted wooden blocks. Each front may carry one piece of a printed post: `aPic` is which post (or -1), left, bottom, size; `aLit` how far it shows. */
 export function blockMaterial(u: Uniforms) {
-  const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0.15 });
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aPic; attribute float aLit; varying vec4 vPic; varying float vLit; varying vec3 vL; varying float vF;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPic = aPic; vLit = aLit; vL = position; vF = normal.z;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vPic; varying float vLit; varying vec3 vL; varying float vF; uniform sampler2D uPosts;").replace("#include <emissivemap_fragment>", `
+  const m = stuff(u, "paint", 0xffffff, { lit: 0, scale: 0.6, worn: 0.45 }), base = m.onBeforeCompile;
+  m.customProgramCacheKey = () => "blocks";
+  m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aPic; attribute float aLit; varying vec4 vPic; varying float vLit;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPic = aPic; vLit = aLit;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec4 vPic; varying float vLit; uniform sampler2D uPosts;").replace("surface(diffuseColor.rgb);", `surface(diffuseColor.rgb);
 if (vPic.x > -.5) {
-  float n = floor(vPic.x + .5); vec2 k = vec2(.25, .5) * vec2(1., .5625) * vPic.w, q = vPic.yz + (vL.xy + .5) * vPic.w;
+  float n = floor(vPic.x + .5); vec2 k = vec2(.25, .5) * vec2(1., .5625) * vPic.w, q = vPic.yz + (vO.xy + .5) * vPic.w;
   q.y = .5 + (q.y - .5) * .5625;
-  vec3 c = textureGrad(uPosts, (vec2(mod(n, 4.), 1. - floor(n / 4.)) + clamp(q, .004, .996)) * vec2(.25, .5), dFdx(vL.xy) * k, dFdy(vL.xy) * k).rgb;
-  float on = smoothstep(.55, .95, vF) * vLit; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), vLit); totalEmissiveRadiance += c * on * .95;
+  vec3 c = textureGrad(uPosts, (vec2(mod(n, 4.), 1. - floor(n / 4.)) + clamp(q, .004, .996)) * vec2(.25, .5), dFdx(vO.xy) * k, dFdy(vO.xy) * k).rgb;
+  vec2 e = .5 - abs(vO.xy); float torn = texture2D(uMarks, vO.xy * .4 + vId * .31).r;
+  float on = smoothstep(.55, .95, vON.z) * vLit * smoothstep(.0, .03, min(e.x, e.y) - max(0., torn - .62) * .5);
+  // printed thin on cream paint, so the letters read before the pictures do
+  c = mix(c, vec3(.97, .92, .8), .42) * (.92 + torn * .2); diffuseColor.rgb = mix(diffuseColor.rgb, c, on); sR = mix(sR, .62, on);
 }`);
   };
   return m;
 }
 
-/** A photo studio for the black metal to reflect: soft white walls, a few long lamps. */
+/** What shiny things see: a dark workshop, one big cool softbox, a strip behind, a warm wall. */
 export function studio(renderer: T.WebGLRenderer) {
-  const s = new T.Scene(), room = new T.Mesh(new T.BoxGeometry(20, 12, 20), new T.MeshBasicMaterial({ color: new T.Color(0.62, 0.65, 0.68), side: T.BackSide }));
-  s.add(room);
-  const lamp = (w: number, h: number, x: number, y: number, z: number, k: number) => {
-    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k * 1.03), side: T.DoubleSide }));
+  const s = new T.Scene(), flat = (r: number, g: number, b: number, side: T.Side = T.DoubleSide) => new T.MeshBasicMaterial({ color: new T.Color(r, g, b), side });
+  s.add(new T.Mesh(new T.BoxGeometry(20, 12, 20), flat(0.05, 0.055, 0.065, T.BackSide)));
+  const lamp = (w: number, h: number, x: number, y: number, z: number, c: [number, number, number]) => {
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), flat(...c));
     m.position.set(x, y, z);
     m.lookAt(0, 0, 0);
     s.add(m);
   };
-  lamp(9, 5, -3, 5.8, 2, 7);
-  lamp(2, 9, -9, 1, 5, 9);
-  lamp(1.2, 9, 9, 1, 4, 7);
-  lamp(8, 1, 0, 2, 9.5, 4);
-  const floor = new T.Mesh(new T.PlaneGeometry(20, 20), new T.MeshBasicMaterial({ color: new T.Color(0.8, 0.82, 0.84) }));
+  lamp(5, 4, -5.2, 5.4, 5, [9, 10.4, 12]);
+  lamp(1.2, 7, 7, 4, -7, [6, 5.6, 5.2]);
+  lamp(16, 4, 0, 1.5, -9.6, [0.9, 0.34, 0.09]);
+  lamp(3, 1, 8, 3, 6, [0.5, 0.6, 0.75]);
+  const floor = new T.Mesh(new T.PlaneGeometry(20, 20), flat(0.07, 0.045, 0.03));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -4;
+  floor.position.y = -3;
   s.add(floor);
-  const pm = new T.PMREMGenerator(renderer), rt = pm.fromScene(s, 0.03);
+  const pm = new T.PMREMGenerator(renderer), rt = pm.fromScene(s, 0.012);
   pm.dispose();
   return rt.texture;
 }

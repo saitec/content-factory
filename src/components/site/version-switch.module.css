@@ -1,6 +1,4 @@
 .switch { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.28); background: rgb(10 10 11 / 0.6); color: #f4efe4; pointer-events: auto; }
 .switch a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; font: 400 14px/1 Arial, Helvetica, sans-serif; }
 .switch a[aria-current] { background: #f4efe4; color: #0a0a0b; }
-.switch[data-on="b"] { border-color: #dce2e6; background: #fff; color: #5d6b74; }
-.switch[data-on="b"] a[aria-current] { background: #161b20; color: #fafbfc; }
 .switch a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
