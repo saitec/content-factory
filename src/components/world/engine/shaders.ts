@@ -39,6 +39,8 @@ uniform vec4 uPointPos[POINTS];        // xyz, radius
 uniform vec3 uPointCol[POINTS];
 uniform highp sampler2DShadow tSun, tSunFar;
 uniform sampler2D tEnvDay, tEnvNight, tGrunge;
+uniform vec4 uFxA;       // switches: soft sun, reflections on screen, bounced light on screen, contact shadows
+uniform float uSunStep;  // one metre along the sun, in its map
 `;
 
 const LIGHT = /* glsl */ `
@@ -122,6 +124,17 @@ float sunShadow(vec3 p, vec3 n, float jitter){
   }
   float a = jitter * 6.2831, r = 1.5 / float(textureSize(tSun, 0).x), sum = 0.0;
   mat2 m = mat2(cos(a), sin(a), -sin(a), cos(a));
+#if SHADOW_TAPS > 3
+  // how far off is whatever stands in the way? ask again a metre and three metres nearer the sun: the farther, the softer the edge
+  if (uFxA.x > .5){
+    float far = 0.0;
+    for (int i = 0; i < 4; i++){
+      vec2 o = m * vec2(cos(float(i) * 1.5708 + .6), sin(float(i) * 1.5708 + .6)) * r * 3.2;
+      far += 2.0 - texture(tSun, vec3(q.xy + o, q.z - uSunStep)) - texture(tSun, vec3(q.xy + o, q.z - uSunStep * 3.0));
+    }
+    r *= mix(.7, 3.4, far * .125);
+  }
+#endif
   for (int i = 0; i < SHADOW_TAPS; i++){
     float t = (float(i) + .5) / float(SHADOW_TAPS);
     vec2 o = m * vec2(cos(float(i) * 2.39996), sin(float(i) * 2.39996)) * sqrt(t) * r * 1.6;
@@ -184,6 +197,7 @@ uniform highp sampler2DArray tMat;
 uniform vec2 uLightRange, uRes;
 uniform float uFrame, uGlow, uSun;
 uniform mat3 uTurn; uniform vec3 uPaint;
+uniform mat4 uPrevVP; uniform sampler2D tPrev, tBounce; uniform vec2 uPrevRes; uniform float uFlat;   // last frame: colour and distance; the light that bounced in it
 #ifdef SIGN
 uniform float uTube[7], uGap[6];
 #endif
@@ -191,6 +205,43 @@ layout(location=0) out vec4 oCol;
 layout(location=1) out vec4 oVel;
 ${LIGHT}
 ${VELOCITY}
+
+// ---- last frame as a map of what is near. Everything here falls back to the probes and the baked light where it finds nothing.
+vec3 seen(vec3 p){ vec4 c = uPrevVP * vec4(p, 1.0); return vec3(c.xy / c.w * .5 + .5, c.w); }
+float depthAt(vec2 uv){ return texelFetch(tPrev, ivec2(uv * uPrevRes), 0).a; }
+bool inside(vec2 uv){ return uv.x > .002 && uv.y > .002 && uv.x < .998 && uv.y < .998; }
+/** Follows a reflection across the picture. rgb: what it met, a: how sure we are. */
+vec4 reflectOnScreen(vec3 p, vec3 r, float rough, float j){
+  float toward = dot(r, normalize(p - uEye));           // a ray that comes back at the lens leaves the picture
+  float sure = smoothstep(-.35, .1, toward) * smoothstep(.62, .30, rough);
+  if (sure < .01) return vec4(0);
+  float st = .07, t = st * (.4 + j), was = 0.0;
+  for (int i = 0; i < SSR_STEPS; i++){
+    vec3 s = seen(p + r * t);
+    if (s.z < .1 || !inside(s.xy)) return vec4(0);
+    float d = s.z - depthAt(s.xy);
+    if (d > .004 * s.z && d < st * 1.4 + .06){
+      float a = was, b = t;
+      for (int k = 0; k < 4; k++){ float m = (a + b) * .5; vec3 h = seen(p + r * m); if (h.z > depthAt(h.xy)) b = m; else a = m; }
+      vec2 h = seen(p + r * b).xy; vec2 e = min(h, 1.0 - h);
+      float edge = smoothstep(0.0, .09, e.x) * smoothstep(0.0, .09, e.y);
+      return vec4(min(textureLod(tPrev, h, 0.0).rgb, vec3(9.0)), sure * edge * smoothstep(14.0, 7.0, b));
+    }
+    was = t; st *= SSR_GROW; t += st;
+  }
+  return vec4(0);
+}
+/** Does something close stand between here and the light? Only for the last hand's breadth, which maps are too coarse for. */
+float touching(vec3 p, vec3 l, float reach, float thick, bool moving, float j){
+  float sum = 0.0;
+  for (int i = 0; i < 6; i++){
+    float t = (float(i) + .3 + j) / 6.3; vec3 s = seen(p + l * t * reach);
+    if (!inside(s.xy)) break;
+    float d = s.z - depthAt(s.xy);
+    if (d > .012 && d < thick && (!moving || textureLod(tBounce, s.xy, 0.0).a > .5)) sum = max(sum, 1.0 - t * .75);
+  }
+  return sum;
+}
 
 // ---- materials: slope x, slope y, roughness, tone, one layer each (blender/world/textures.py)
 const float LACQUER = 1.0, BARE = 7.0;
@@ -214,7 +265,7 @@ void main(){
   if (dot(N, V) < 0.0) N = -N;
   vec3 col = vC.rgb;
   if (kind == 7) col *= mix(vec3(1), uPaint, step(.9, min(col.r, min(col.g, col.b))));
-  oVel = vec4(velocity(), 0.0, 1.0);
+  oVel = vec4(velocity(), STATIC == 1 ? 0.0 : .5, 1.0);
 
   if (kind == 3){ oCol = vec4(skyCol(normalize(vP - uEye)), 0.0); return; }
   if (kind == 4 || kind == 10){
@@ -435,7 +486,26 @@ void main(){
 #endif
 #endif
 
+  float jit = ign(gl_FragCoord.xy + uFrame * 5.588);
+#if SSR_STEPS > 0 && DECAL == 0
+  if (uFlat < .5){
+    vec3 here = vec3(vWas.xy / vWas.w * .5 + .5, vWas.w);
+    bool known = inside(here.xy);
+    if (known && uFxA.z > .5){
+      vec4 g = textureLod(tBounce, here.xy, 0.0);
+      irr += g.rgb * (STATIC == 1 ? .8 : 1.15) * smoothstep(.12, .04, abs(depthAt(here.xy) - here.z) / here.z);
+    }
+#if STATIC == 1
+    // the high-bays shine down: whatever rolls or rides here keeps their light off the ground under it
+    if (known && uFxA.w > .5 && N.y > .7 && dist < 16.0 && vP.y < 1.6){
+      vec3 up = normalize(vec3((jit - .5) * .5, 1.0, (fract(jit * 7.31) - .5) * .5));
+      irr *= 1.0 - .72 * touching(vP + vec3(0, .015, 0), up, .85, .7, true, fract(jit * 3.77)) * (1.0 - .6 * uDay);
+    }
+#endif
+  }
+#endif
   float nv = clamp(dot(N, V), .02, 1.0);
+  col = clamp(col, vec3(.007), vec3(.86));      // nothing real is blacker than coal or whiter than snow
   vec3 f0 = mix(vec3(.04), col, metal), dif = col * (1.0 - metal);
   float a = max(rough * rough, .004);
   vec3 ambient = irr * dif;
@@ -459,13 +529,27 @@ void main(){
     f0 = mix(vec3(.07), vec3(.045), wet); if (wet > .0) env *= 1.0 + .5 * wet;
   }
 #endif
+  vec4 near = vec4(0);
+#if SSR_STEPS > 0 && DECAL == 0
+  if (uFlat < .5 && uFxA.y > .5 && dist < 24.0 && !(MIRROR == 1 && mirror > .5)){
+    bool skin = coat > .3;      // lacquer reflects from its own smooth surface, bare metal and wet floors from theirs
+    vec3 rn = vec3(jit, fract(jit * 7.31), fract(jit * 13.7)) - .5;
+    float rr = skin ? .07 : rough;
+    near = reflectOnScreen(vP + normalize(vN) * .012, normalize((skin ? reflect(-V, normalize(mix(normalize(vN) * sign(dot(vN, V)), N, .35))) : R) + rn * rr * rr * 1.6), rr, fract(jit * 3.77));
+    if (!skin) env = mix(env, near.rgb, near.a);
+    else if (rough < .3) env = mix(env, near.rgb, near.a * .6);
+  }
+#endif
   spec = env * (f0 * ab.x + ab.y);
   vec3 lit = vec3(0);
 
   // the sun, live
   float nl = dot(N, uSunDir);
   if (uDay > .01 && nl > 0.0){
-    float sh = sunShadow(vP, normalize(vN) * sign(dot(normalize(vN), uSunDir)), ign(gl_FragCoord.xy + uFrame * 5.588));
+    float sh = sunShadow(vP, normalize(vN) * sign(dot(normalize(vN), uSunDir)), jit);
+#if SSR_STEPS > 0 && STATIC == 1 && DECAL == 0
+    if (sh > 0.0 && uFlat < .5 && uFxA.w > .5 && dist < 14.0) sh *= 1.0 - .85 * touching(vP + normalize(vN) * .01, uSunDir, .22, .16, false, fract(jit * 3.77));
+#endif
     if (sh > 0.0){
       vec3 H = normalize(V + uSunDir);
       float nh = clamp(dot(N, H), 0.0, 1.0), vh = clamp(dot(V, H), 0.0, 1.0);
@@ -491,6 +575,7 @@ void main(){
   if (coat > 0.0){
     float fc = (.04 + .96 * pow(1.0 - nv, 5.0)) * coat;
     vec3 c = envSpec(vP, reflect(-V, normalize(vN) * sign(dot(vN, V))), .07, dn) * mix(so, 1.0, .3);
+    c = mix(c, near.rgb, near.a);
     ambient *= 1.0 - fc; spec = spec * (1.0 - fc) + c * fc;
   }
   // the mirror ball goes round
@@ -502,6 +587,10 @@ void main(){
       vec3 c = k == 0 ? vec3(1.0, .75, .5) : k == 1 ? vec3(1.0, .12, .45) : k == 2 ? vec3(.8, 1.0, .1) : k == 3 ? vec3(.3, .28, 1.0) : vec3(1.0, .45, .08);
       lit += c * (pow(max(dot(r, d), 0.0), 70.0) * 26.0 + pow(max(dot(r, d), 0.0), 6.0) * .35) * uBall.w; }
   }
+#if STATIC == 0
+  // an edge of light from the lamps behind, so the ones who work here stand clear of the dark
+  lit += pow(1.0 - nv, 3.5) * max(N.y * .6 + .5, 0.0) * (dif * .7 + .035) * (uDay * uSkyTint * .9 + lampSoft(vP.x) * vec3(1.0, .80, .56) * 1.5);
+#endif
   lit += flake * mix(col, vec3(1.0), .4) * (lum(irr) * 5.0 + 2.2 * uDay);
   if (kind == 7 && extra > 0.0 && STATIC == 0 && abs(extra - .77) > .02) em = vC.rgb * extra * (.35 + 1.9 * uGlow) * (.5 + .8 * nv);
 #if DECAL == 1
@@ -517,7 +606,7 @@ void main(){
 
 /** Turns one material's three tiles (height, roughness, tone) into a layer of the array: slopes, roughness, tone. */
 export const MATERIAL = /* glsl */ `precision highp float;
-in vec2 vUv; out vec4 o;
+in vec2 vUv; layout(location=0) out vec4 o;
 uniform sampler2D tMap; uniform float uDeep; uniform vec2 uPx;
 float at(vec2 p, float tile){ return texture(tMap, vec2((fract(p.x) * (1.0 - uPx.x) + .5 * uPx.x + tile) / 3.0, fract(p.y))).r; }
 void main(){
@@ -661,7 +750,7 @@ void main(){
   #ifdef PHONE
   oVel = vec4(velocity(), uLit, 1.0);   // new words: nothing of the last picture is kept
 #else
-  oVel = vec4(velocity(), 0.0, 1.0);
+  oVel = vec4(velocity(), .5, 1.0);
 #endif
 }`;
 
@@ -766,6 +855,8 @@ uniform sampler2D tGrunge; uniform float uTime; uniform vec3 uAmb;
 uniform highp sampler2D tDepth; uniform highp sampler2DShadow tSun, tSunFar;
 uniform mat4 uInvVP, uSunMat, uSunFar; uniform vec3 uEye, uSunCol, uSunDir, uFwd; uniform float uFrame, uDay, uLamp, uLampFront, uSun, uProj, uSteam;
 uniform vec4 uPointPos[POINTS]; uniform vec3 uPointCol[POINTS]; uniform vec2 uRes;
+uniform sampler2D tCol, tVel, tWas; uniform float uGi, uBegin;
+layout(location=1) out vec4 oGi;
 vec3 world(vec2 uv, float d){ vec4 p = uInvVP * vec4(vec3(uv, d) * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
 void main(){
   float d = textureLod(tDepth, vUv, 0.0).r;
@@ -801,6 +892,37 @@ void main(){
     ao = clamp(1.0 - sum / float(AO_DIRS) * .72, 0.0, 1.0);
   }
 
+  // light that comes off the bright things in the picture: posts, neon, screens, the sunlit floor
+  vec4 mv = textureLod(tVel, vUv, 0.0);
+  oGi = vec4(0, 0, 0, step(.25, mv.z));
+#if GI_TAPS > 0
+  if (uGi > .5 && d < .9999 && L < 30.0){
+    vec2 px = 1.0 / uRes;
+    float dr = textureLod(tDepth, vUv + vec2(px.x, 0), 0.0).r, dl = textureLod(tDepth, vUv - vec2(px.x, 0), 0.0).r;
+    float du = textureLod(tDepth, vUv + vec2(0, px.y), 0.0).r, dd = textureLod(tDepth, vUv - vec2(0, px.y), 0.0).r;
+    vec3 X = abs(dr - d) < abs(dl - d) ? world(vUv + vec2(px.x, 0), dr) - p : p - world(vUv - vec2(px.x, 0), dl);
+    vec3 Y = abs(du - d) < abs(dd - d) ? world(vUv + vec2(0, px.y), du) - p : p - world(vUv - vec2(0, px.y), dd);
+    vec3 n = normalize(cross(X, Y)), sum = vec3(0);
+    float rad = clamp(uProj * 2.4 / L, 12.0 * px.y, .55);
+    for (int i = 0; i < GI_TAPS; i++){
+      float an = (float(i) + fract(j * 5.17)) * 2.39996, t = (float(i) + fract(j * 11.3 + .37)) / float(GI_TAPS);
+      vec2 u = vUv + vec2(cos(an) * uRes.y / uRes.x, sin(an)) * (t * rad + 2.0 * px.y);
+      if (u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0) continue;
+      vec3 h = world(u, textureLod(tDepth, u, 0.0).r) - p; float l2 = dot(h, h), c = dot(h, n) / sqrt(l2 + 1e-5);
+      if (c < .04) continue;
+      vec4 s = textureLod(tCol, u, 0.0);
+      // the hall's own bounce is baked already; what moves or glows is not
+      float fresh = mix(.10, 1.0, step(.25, textureLod(tVel, u, 0.0).z)) * (1.0 - s.a * .7);
+      sum += min(s.rgb, vec3(5.0)) * fresh * c * t * 9.0 / (1.0 + l2 * 1.6);
+    }
+    vec3 gi = sum / float(GI_TAPS) * 1.15;
+    // keep most of what was gathered before, if it is still the same place
+    vec2 w = vUv - mv.xy;
+    if (uBegin < .5 && w.x > 0.0 && w.y > 0.0 && w.x < 1.0 && w.y < 1.0) gi = mix(gi, min(textureLod(tWas, w, 0.0).rgb, gi * 6.0 + .06), .86);
+    oGi.rgb = gi;
+  }
+#endif
+
   // march towards the surface, asking the sun's map at each step
   vec3 fog = vec3(0);
   float end = min(L, 34.0), st = end / float(AIR_STEPS), t = st * j;
@@ -811,7 +933,7 @@ void main(){
     // thin everywhere, and a slow blanket of it along the floor
     float roll = texture(tGrunge, q.xz * .052 + vec2(uTime * .009, uTime * .004)).r * .6 + texture(tGrunge, q.xz * .13 - vec2(uTime * .013, 0) + q.y * .1).r * .4;
     float mist = smoothstep(.34, .72, roll) * exp(-max(q.y, 0.0) * 2.1) * smoothstep(1.0, 5.0, t);
-    float dens = .0125 * exp(-max(q.y - 1.0, 0.0) * .06) * (.75 + .5 * roll) + .05 * mist;
+    float dens = .0098 * exp(-max(q.y - 1.0, 0.0) * .06) * (.75 + .5 * roll) + .05 * mist;
     fog += uAmb * (mist * .10 + .0012) * st;
     if (uDay > .01){
       vec4 s = uSunMat * vec4(q, 1.0); vec3 c = s.xyz * .5 + .5;
@@ -843,26 +965,27 @@ void main(){
 
 /** Smooths the half-size pass without crossing edges. */
 export const AIR_BLUR = POST + /* glsl */ `
-uniform sampler2D tMap; uniform highp sampler2D tDepth; uniform vec2 uDir; uniform vec2 uNF;
+uniform sampler2D tMap, tGi; uniform highp sampler2D tDepth; uniform vec2 uDir; uniform vec2 uNF;
+layout(location=1) out vec4 oGi;
 float lin(float d){ return uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)); }
 void main(){
-  float z = lin(textureLod(tDepth, vUv, 0.0).r); vec4 s = textureLod(tMap, vUv, 0.0); float w = 1.0;
+  float z = lin(textureLod(tDepth, vUv, 0.0).r); vec4 s = textureLod(tMap, vUv, 0.0), g = textureLod(tGi, vUv, 0.0); float w = 1.0, flag = g.a;
   for (int i = -3; i <= 3; i++){ if (i == 0) continue;
     vec2 u = vUv + uDir * float(i); float z2 = lin(textureLod(tDepth, u, 0.0).r);
-    float k = exp(-float(i * i) * .16) * exp(-abs(z2 - z) / (z * .02 + .02)); s += textureLod(tMap, u, 0.0) * k; w += k; }
-  o = s / w;
+    float k = exp(-float(i * i) * .16) * exp(-abs(z2 - z) / (z * .02 + .02)); s += textureLod(tMap, u, 0.0) * k; g += textureLod(tGi, u, 0.0) * k; w += k; }
+  o = s / w; oGi = vec4(g.rgb / w, flag);
 }`;
 
 /** Lit scene + shade + air. */
 export const COMBINE = POST + /* glsl */ `
-uniform sampler2D tCol, tAir; uniform highp sampler2D tDepth; uniform vec2 uNF; uniform vec3 uHaze; uniform float uDebug;
+uniform sampler2D tCol, tAir; uniform highp sampler2D tDepth; uniform vec2 uNF; uniform vec3 uHaze; uniform vec2 uOn;
 float lin(float d){ return uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)); }
 void main(){
   vec4 c = textureLod(tCol, vUv, 0.0), a = textureLod(tAir, vUv, 0.0);
   float z = lin(textureLod(tDepth, vUv, 0.0).r);
-  vec3 r = c.rgb * mix(1.0, a.a, c.a * .92);
-  float f = 1.0 - exp(-max(z - 8.0, 0.0) * .0055);
-  r = mix(r, uHaze, f) + a.rgb;
+  vec3 r = c.rgb * mix(1.0, a.a, c.a * .92 * uOn.x);
+  float f = (1.0 - exp(-max(z - 8.0, 0.0) * .0040)) * uOn.y;
+  r = mix(r, uHaze, f) + a.rgb * uOn.y;
   o = vec4(r, z);
 }`;
 
@@ -904,7 +1027,7 @@ void main(){
     vec3 a = max(m1 - sd * 1.25, lo), b = min(m1 + sd * 1.25, hi);
     vec3 c = (a + b) * .5, e = (b - a) * .5 + 1e-4, k = (h - c) / e;
     float o_ = max(abs(k.x), max(abs(k.y), abs(k.z)));
-    n = held(was) * (1.0 - v3.z);
+    n = held(was) * (1.0 - step(.75, v3.z));
     if (o_ > 1.0){ h = c + (h - c) / o_; n = min(n, mix(14.0, 3.0, clamp(o_ - 1.0, 0.0, 1.0))); }
     float speed = length(v * uOut);
     n = min(n, mix(28.0, 7.0, clamp(speed / 24.0, 0.0, 1.0)));
@@ -977,9 +1100,32 @@ void main(){
   o = vec4(c / w, 1.0);
 }`;
 
+/** The eye: one number for how bright the picture is, following it slowly. */
+export const METER = POST + /* glsl */ `
+uniform sampler2D tMap, tWas; uniform float uK;
+void main(){
+  float s = 0.0, w = 0.0;
+  for (int y = 0; y < 5; y++) for (int x = 0; x < 7; x++){
+    vec2 u = (vec2(x, y) + .5) / vec2(7.0, 5.0); float k = exp(-dot(u - .5, u - .5) * 3.0);     // the middle counts most
+    s += log2(lum(textureLod(tMap, u, 0.0).rgb) + .004) * k; w += k; }
+  o = vec4(mix(texelFetch(tWas, ivec2(0), 0).r, s / w, uK), 0.0, 0.0, 1.0);
+}`;
+
+/** For the look panel: one buffer on its own. */
+export const VIEW = POST + /* glsl */ `
+uniform sampler2D tMap; uniform float uMode;
+void main(){
+  vec4 c = textureLod(tMap, vUv, 0.0); vec3 r = c.rgb;
+  if (uMode < 1.5) r = r / (1.0 + r);                                   // light, squeezed into range
+  else if (uMode < 2.5) r = vec3(c.a);                                 // shade
+  else if (uMode < 3.5) r = vec3(1.0 - exp(-c.a * .06));               // distance
+  else if (uMode < 4.5) r = vec3(.5 + c.xy * 12.0, c.z);               // motion
+  o = vec4(pow(max(r, 0.0), vec3(uMode < 1.5 ? .4545 : 1.0)), 1.0);
+}`;
+
 /** Film: bloom, exposure, AgX, grade, vignette, grain. */
 export const FILM = POST + /* glsl */ `
-uniform sampler2D tMap, tBloom, tStreak, tGrunge; uniform float uGlowUp, uExposure, uTime, uSharp, uFadeIn, uDim; uniform vec2 uRes; uniform vec3 uWarm;
+uniform sampler2D tMap, tBloom, tStreak, tGrunge, tMeter; uniform vec4 uFxB, uFxC; uniform float uGlowUp, uExposure, uTime, uSharp, uFadeIn, uDim; uniform vec2 uRes; uniform vec3 uWarm;
 vec3 agx(vec3 c){
   const mat3 A = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104);
   c = A * c; c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
@@ -993,25 +1139,27 @@ vec3 agxOut(vec3 c){
 vec3 tap(vec2 u){ return textureLod(tMap, u, 0.0).rgb; }
 void main(){
   vec2 e = vUv - .5; float r2 = dot(e, e);
-  vec2 px = 1.0 / uRes, ca = e * r2 * .0045;
+  vec2 px = 1.0 / uRes, ca = e * r2 * .0045 * uFxB.x;
   vec3 c = vec3(tap(vUv + ca).r, tap(vUv).g, tap(vUv - ca).b);
   if (uSharp > 0.0){
     vec3 n = (tap(vUv + vec2(px.x, 0)) + tap(vUv - vec2(px.x, 0)) + tap(vUv + vec2(0, px.y)) + tap(vUv - vec2(0, px.y))) * .25;
-    float l = lum(c), k = lum(n); float sh = clamp((l - k) / (l + k + .02), -.25, .25); c *= 1.0 + sh * uSharp * 2.0;
+    float l = lum(c), k = lum(n); float sh = clamp((l - k) / (l + k + .02), -.25, .25); c *= 1.0 + sh * uSharp * 2.0 * uFxB.y;
   }
   vec3 bl = textureLod(tBloom, vUv, 0.0).rgb, st = textureLod(tStreak, vUv, 0.0).rgb;
   float smear = texture(tGrunge, vUv * vec2(uRes.x / uRes.y, 1.0) * .7).g + smoothstep(.55, .95, texture(tGrunge, vUv * vec2(uRes.x / uRes.y, 1.0) * .5 + .3).b);   // fingerprints on the glass
-  c = mix(c, bl, uGlowUp) + bl * smear * .05 + st * mix(vec3(1.0), vec3(.72, .9, 1.25), .5) * .20;
-  c *= uExposure * uWarm;
-  c *= 1.0 - r2 * .55;
+  c = mix(c, bl, uGlowUp * uFxB.z) + bl * smear * .05 * uFxB.z + st * mix(vec3(1.0), vec3(.72, .9, 1.25), .5) * .17 * uFxB.w;
+  // the shot sets the exposure; the eye only leans on it, a third of a stop at most
+  float eye = clamp((log2(.135) - texelFetch(tMeter, ivec2(0), 0).r - log2(uExposure)) * .30, -.33, .33) * uFxC.x;
+  c *= uExposure * exp2(eye) * uWarm;
+  c *= 1.0 - r2 * .55 * uFxC.y;
   vec3 x = agx(c);
   float l = lum(x);
-  x = pow(max(x, 0.0), vec3(1.16)) * 1.06;                 // a touch more punch than plain AgX
+  x = pow(max(x, 0.0), vec3(1.24)) * 1.075;                // a touch more punch than plain AgX
   l = lum(x); x = l + (x - l) * 1.28;
   x = mix(x, x * vec3(.93, 1.0, 1.05) + vec3(.0, .003, .007), smoothstep(.35, .0, l));
   c = agxOut(x);
   c = clamp(c, 0.0, 1.0);
   float g = fract(sin(dot(gl_FragCoord.xy + fract(uTime) * 61.7, vec2(12.9898, 78.233))) * 43758.5453) - .5;
-  c += g * mix(.034, .012, sqrt(l));
+  c += g * mix(mix(.008, .034, uFxC.z), mix(.008, .012, uFxC.z), sqrt(l));     // with the grain off this is only the dither that keeps gradients from banding
   o = vec4(c * uFadeIn * uDim, 1.0);
 }`;

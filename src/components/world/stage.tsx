@@ -9,6 +9,7 @@ import { BookForm } from "@/components/site/book-form";
 import { LINES, NUMBERS, SET, STOPS } from "./copy";
 import type { World } from "./engine/world";
 import type { Tier } from "./engine/pipeline";
+import { LookPanel, Picture } from "./picture";
 import { Sound } from "./sound";
 import s from "./world.module.css";
 
@@ -18,7 +19,7 @@ const TIER_NAMES = ["low", "medium", "high", "ultra"];
 const LEVELS = ["A trickle", "Steady", "Busy", "Flat out"];
 
 /** What this device should get. `?render=still|low|medium|high|ultra` overrides it. */
-function choose(): { mode: Mode; tier: Tier; small: boolean } {
+function choose(): { mode: Mode; tier: Tier; small: boolean; auto?: boolean } {
   const small = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
   const ask = new URLSearchParams(location.search).get("render");
   const asked = TIER_NAMES.indexOf(ask ?? "");
@@ -33,7 +34,7 @@ function choose(): { mode: Mode; tier: Tier; small: boolean } {
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return still;
   const tier: Tier = small ? 1 : /RTX|RX \d{4}|M\d+ (Pro|Max|Ultra)/i.test(gpu) ? 3 : /Intel|UHD|Iris|Mali|Adreno/i.test(gpu) ? 1 : 2;
-  return { mode: "live", tier, small };
+  return { mode: "live", tier, small, auto: true };
 }
 
 export function Stage() {
@@ -49,6 +50,7 @@ export function Stage() {
   const [ready, setReady] = useState(false);
   const [open3d, setOpen3d] = useState(false);
   const [at, setAt] = useState(0);
+  const [panel, setPanel] = useState(false);
   const [loud, setLoud] = useState(false);
   const [dial, setDial] = useState(34);
   const [open, setOpen] = useState<string | null>(null);
@@ -105,6 +107,7 @@ export function Stage() {
         if (!ac.signal.aborted) await lift();
         if (ac.signal.aborted) return;
         world.current = w;
+        setPanel(new URLSearchParams(location.search).has("look"));
         if (process.env.NODE_ENV !== "production") (window as unknown as { __world: World }).__world = w;
         let t = 0;
         sized = new ResizeObserver(() => {
@@ -221,7 +224,7 @@ export function Stage() {
     const b = hold.current!.getBoundingClientRect();
     return [((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2] as const;
   };
-  const onControl = (t: EventTarget) => t instanceof Element && t.closest("a,button,input,dialog,[data-knob]");
+  const onControl = (t: EventTarget) => t instanceof Element && t.closest("a,button,input,label,details,aside,dialog,[data-knob]");
   const lastMove = useRef(0);
   const onMove = (e: RPointerEvent) => {
     const w = world.current;
@@ -416,6 +419,7 @@ export function Stage() {
               </li>
             ))}
           </ol>
+          {mode === "live" && ready && <Picture world={world} />}
           {mode === "live" && ready && (
             <button type="button" className={s.sound} aria-pressed={loud} onClick={toggleSound}>
               Sound {loud ? "on" : "off"}
@@ -429,6 +433,7 @@ export function Stage() {
             </a>
           )}
         </nav>
+        {mode === "live" && ready && panel && <LookPanel world={world} />}
       </div>
 
       <div ref={load} className={s.loader} data-open={open3d} role="progressbar" aria-label="Loading Content Factory" aria-valuemin={0} aria-valuemax={100} aria-hidden={open3d}>

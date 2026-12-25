@@ -4,7 +4,7 @@ import { HALL, loadGeometry, loadTexture } from "./load";
 import { BELT_TOP, brandOf, COPIER, hold, LEAVE, NAMES, placeOf, postOf, PRESS, PRODUCT, READER, SORTER, STEP, travel, type Post } from "./line";
 import { shotAt } from "./path";
 import { Phone, type Call } from "./phone";
-import { Pipeline, sunTarget, TIERS, type Look, type Tier } from "./pipeline";
+import { Pipeline, sunTarget, TIERS, type Look, type Tier, type FX } from "./pipeline";
 import * as S from "./shaders";
 
 type U = Record<string, { value: unknown }>;
@@ -13,6 +13,8 @@ export type WorldOptions = {
   tier: Tier;
   /** Phones get the light maps at half size. */
   small: boolean;
+  /** Nobody asked for a quality: measure, and step down if it is too much. */
+  auto?: boolean;
   signal: AbortSignal;
   onEvent?: (e: WorldEvent, gain: number) => void;
   onLost?: () => void;
@@ -25,6 +27,7 @@ const ss = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const FLIP = new THREE.Matrix4().makeScale(1, -1, 1);
 const SUN = new THREE.Vector3(-0.38, -0.8, 0.46).normalize(); // the way it travels
 const ROBOT = 1.3, ARM1 = 1.15 * ROBOT, ARM2 = 1.05 * ROBOT;
 const COLS = 15, ROWS = 4, TILE_W = 0.98, TILE_H = 1.7;
@@ -130,6 +133,8 @@ export class World {
   private beatSeen = 0;
   private readTold = -1e9;
   private time = 0;
+  private dt = 1 / 60;
+  private trauma = 0;
   private born = 0;
   private s = 0;
   private sv = 0;
@@ -168,6 +173,7 @@ export class World {
       uRange: { value: new THREE.Vector2(HALL.env.day, HALL.env.night) }, uProbeAt: { value: HALL.probes.map((p) => new THREE.Vector3(...(p as [number, number, number]))) },
       uPointPos: { value: Array.from({ length: S.POINT_COUNT }, () => new THREE.Vector4(0, -50, 0, 1)) }, uPointCol: { value: Array.from({ length: S.POINT_COUNT }, () => new THREE.Vector3()) },
       tSun: { value: null }, tSunFar: { value: null }, tEnvDay: { value: null }, tEnvNight: { value: null }, tMat: { value: null }, tDecal: { value: null }, tGrunge: { value: null }, tMirror: { value: null },
+      tPrev: { value: null }, tBounce: { value: null }, uPrevRes: { value: new THREE.Vector2(1, 1) }, uFlat: { value: 1 }, uFxA: { value: new THREE.Vector4(1, 0, 0, 0) }, uSunStep: { value: 0.03 },
       uRes: { value: new THREE.Vector2() }, uNF: { value: new THREE.Vector2() },
       uVP: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() }, uJitterVP: { value: new THREE.Matrix4() },
       tFilm: { value: null }, tPic: { value: null },
@@ -190,7 +196,7 @@ export class World {
   private lit(stat: boolean, extra: U = {}, mirror = false) {
     return new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: S.SURFACE_VERT, fragmentShader: S.SURFACE_FRAG, side: THREE.DoubleSide, toneMapped: false,
-      defines: { DECAL: 0, STATIC: stat ? 1 : 0, MIRROR: mirror && this.pipe.q.mirror ? 1 : 0, SHADOW_TAPS: this.pipe.q.shadowTaps },
+      defines: { DECAL: 0, STATIC: stat ? 1 : 0, MIRROR: mirror && this.pipe.q.mirror ? 1 : 0, SHADOW_TAPS: this.pipe.q.shadowTaps, SSR_STEPS: this.pipe.q.ssr, SSR_GROW: this.pipe.q.ssr ? `${this.pipe.q.ssr > 12 ? 1.3 : this.pipe.q.ssr > 9 ? 1.42 : 1.62}` : "1.0" },
       uniforms: { ...this.shared, tDay: { value: null }, tNight: { value: null }, uLightRange: { value: new THREE.Vector2(1, 1) }, uPrevModel: { value: new THREE.Matrix4() }, uStretch: { value: new THREE.Vector4() }, uGlow: { value: 1 }, uTurn: { value: new THREE.Matrix3() }, uPaint: { value: new THREE.Vector3(1, 1, 1) }, ...extra },
     });
   }
@@ -472,10 +478,10 @@ export class World {
     this.ptr.set(x, y);
   }
 
-  private sunBox(x0: number, x1: number, tw: number, th: number) {
+  private sunBox(x0: number, x1: number, tw: number, th: number, m = new THREE.Matrix4()) {
     const { right, up, dir } = this.sunCam;
     let r0 = 1e9, r1 = -1e9, u0 = 1e9, u1 = -1e9, d0 = 1e9, d1 = -1e9;
-    const c = new THREE.Vector3();
+    const c = this.tmpV;
     for (const x of [x0, x1]) for (const y of [-0.2, 10.5]) for (const z of [-11.5, 9.5]) {
       c.set(x, y, z);
       const r = c.dot(right), u = c.dot(up), d = c.dot(dir);
@@ -484,7 +490,6 @@ export class World {
     // move in whole texels, so edges don't crawl
     const tr = (r1 - r0) / tw, tu = (u1 - u0) / th;
     const cr = Math.round((r0 + r1) / 2 / tr) * tr, cu = Math.round((u0 + u1) / 2 / tu) * tu, hr = (r1 - r0) / 2, hu = (u1 - u0) / 2;
-    const m = new THREE.Matrix4();
     m.set(
       right.x / hr, right.y / hr, right.z / hr, -cr / hr,
       up.x / hu, up.y / hu, up.z / hu, -cu / hu,
@@ -541,6 +546,7 @@ export class World {
     if (h >= 0.24 && this.beatSeen !== N) {
       this.beatSeen = N;
       this.tell("stamp", PRESS);
+      this.trauma = Math.max(this.trauma, 0.75 * clamp(1.25 - Math.abs(PRESS - camX) / 9)); // you feel it through the floor
       if (this.near(PRESS)) for (const side of [-1, 1]) this.crew.throwAt(0, PRESS + side * 1.3, 1.12, 0.95, side * 1.6, 1.5, 2.2);
       if (!postOf(N + 1 - 13).good) this.tell("push", SORTER);
       else this.tell("copy", COPIER);
@@ -707,6 +713,7 @@ export class World {
   }
   private readonly taken = new Set<Slab>();
   private readonly kept = new Set<number>();
+  private readonly tmpV = new THREE.Vector3();
   private readonly tmpG = new THREE.Object3D();
   private readonly tmpM = new THREE.Matrix4();
   /** The beat at which thing n comes to rest `k` places past the press. */
@@ -754,8 +761,8 @@ export class World {
     const closed = ss(-2.42, -2.3, t) * (1 - ss(-0.1, -0.02, t)), g = (half + 0.045 + (1 - closed) * 0.09) / ROBOT;
     f1.position.x = g; f2.position.x = -g;
     // what it carries, and what waits in the crate
-    if (t > -2.32) put(n, new THREE.Vector3(10.6 + Math.cos(yaw) * r, y - grab, -2.35 - Math.sin(yaw) * r), yaw - p0);
-    else put(n, crate.clone().add(new THREE.Vector3(0, -(1 - ss(-3.9, -3.1, t)) * 0.75, 0)), c0 - p0);
+    if (t > -2.32) put(n, this.tmpV.set(10.6 + Math.cos(yaw) * r, y - grab, -2.35 - Math.sin(yaw) * r), yaw - p0);
+    else put(n, this.tmpV.set(crate.x, crate.y - (1 - ss(-3.9, -3.1, t)) * 0.75, crate.z), c0 - p0);
   }
 
   // ---------------------------------------------------------------- a frame
@@ -775,13 +782,39 @@ export class World {
     if (p.n < 50) return;
     const avg = p.t / p.n;
     p.n = p.t = 0;
-    if (avg > 23) {
+    this.fps = Math.round(1000 / avg);
+    if (!this.opt.auto) return;
+    // room to spare for a good while: try the next size up, once
+    this.calm = avg < 17.4 ? this.calm + 1 : 0;
+    if (this.calm > 6 && this.pipe.scaleMul < 1 && !this.tried) {
+      this.tried = true;
+      this.pipe.scaleMul = Math.min(1, this.pipe.scaleMul / 0.84);
+      this.pipe.resize(this.css.w, this.css.h, this.css.dpr);
+    } else if (avg > 23) {
       if (this.pipe.scaleMul > 0.72) this.pipe.scaleMul *= 0.84;
       else if (this.pipe.tier > 0) this.setTier((this.pipe.tier - 1) as Tier, 0.9);
       else return;
       this.pipe.resize(this.css.w, this.css.h, this.css.dpr);
     }
   }
+  private fps = 0;
+  private calm = 0;
+  private tried = false;
+  setFx(k: keyof typeof FX, on: boolean) {
+    this.pipe.fx[k] = on;
+  }
+  setTiming(on: boolean) {
+    this.pipe.timing = on;
+  }
+  setView(n: number) {
+    this.pipe.view = n;
+  }
+  /** For the look panel. */
+  stats() {
+    const r = this.counted, p = this.pipe;
+    return { fps: this.fps, tier: p.tier, view: p.view, fx: { ...p.fx }, inside: `${p.inW}x${p.inH}`, outside: `${p.outW}x${p.outH}`, calls: r.calls, triangles: r.triangles, textures: this.gl.info.memory.textures, cost: [...p.cost] };
+  }
+  private readonly counted = { calls: 0, triangles: 0 };
   private setTier(t: Tier, mul: number) {
     this.pipe.tier = t;
     this.pipe.scaleMul = mul;
@@ -797,6 +830,7 @@ export class World {
     if (!this.ready) return;
     const sh = this.shared, look = this.look;
     this.time += dt;
+    this.dt = dt;
     const age = this.time - this.born;
     sh.uTime.value = this.time;
 
@@ -824,7 +858,14 @@ export class World {
     cam.position.y = Math.max(0.5, cam.position.y);
     cam.position.z = Math.min(8.6, cam.position.z);
     cam.lookAt(target);
-    cam.fov = v[6];
+    this.trauma = Math.max(0, this.trauma - dt * 1.9);
+    if (this.trauma > 0 && this.pipe.fx.shake && !this.manual) {
+      const k = this.trauma * this.trauma, n = (a: number) => Math.sin(t * 71 + a) * 0.6 + Math.sin(t * 113 + a * 2.7) * 0.4;
+      cam.translateY(n(1) * k * 0.022);
+      cam.rotateX(n(3) * k * 0.0042);
+      cam.rotateZ(n(5) * k * 0.0052);
+    }
+    cam.fov = v[6] + (this.manual || !this.pipe.fx.shake ? 0 : 2.6 * ss(0.15, 1.8, Math.abs(this.sv))); // the lens opens a little as you run
     cam.updateProjectionMatrix();
     cam.projectionMatrix.elements[8] -= (v[15] ?? 0) * (1 - tall);
     cam.projectionMatrix.elements[9] -= 0.17 * tall * ss(0.4, 1, s);
@@ -904,6 +945,8 @@ export class World {
     this.draw(this.manual ? 1 : ss(0, 0.9, age));
   }
 
+  private readonly nearSun = new THREE.Matrix4();
+  private readonly tmpVP = new THREE.Matrix4();
   private readonly fr = new THREE.Frustum();
   private readonly fr2 = new THREE.Frustum();
   private draw(fade: number) {
@@ -914,9 +957,9 @@ export class World {
       (m.u("uTurn")?.value as THREE.Matrix3 | undefined)?.setFromMatrix4(m.mesh.matrixWorld);
     }
 
-    const vp = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const vp = this.tmpVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     this.fr.setFromProjectionMatrix(vp);
-    this.fr2.setFromProjectionMatrix(vp.multiply(new THREE.Matrix4().makeScale(1, -1, 1)));
+    this.fr2.setFromProjectionMatrix(vp.multiply(FLIP));
     for (const c of this.statics) c.mesh.visible = this.fr.intersectsBox(c.box) || (c.map !== "floor" && this.fr2.intersectsBox(c.box));
     if (this.dust) (this.dust.material as THREE.RawShaderMaterial).uniforms.uPix.value = this.pipe.inH;
 
@@ -929,18 +972,21 @@ export class World {
     }
     if ((sh.uDay.value as number) > 0.01 || !this.sunDone) { // drawn once even at night: the shaders need a map to look at
       this.sunDone = true;
-      const f = new THREE.Vector3();
+      const f = this.tmpV;
       cam.getWorldDirection(f);
       const mid = cam.position.x + f.x * 7, x0 = mid - 11, x1 = mid + 11;
-      const m = this.sunBox(x0, x1, this.pipe.sun.width, this.pipe.sun.height);
+      const m = this.sunBox(x0, x1, this.pipe.sun.width, this.pipe.sun.height, this.nearSun);
       for (const c of this.statics) c.twin.visible = c.map !== "floor" && c.box.max.x > x0 - 2 && c.box.min.x < x1 + 8;
       for (const c of this.movers) if (c.twin) c.twin.visible = c.mesh.visible;
       this.pipe.depthOnly(this.sunScene, this.pipe.sun, m);
       sh.uSunMat.value = m;
+      sh.uSunStep.value = 0.5 * Math.hypot(m.elements[2], m.elements[6], m.elements[10]); // a metre, in the map's own depth
       for (const c of this.statics) c.twin.visible = true;
     }
     this.gl.info.reset();
-    this.pipe.render(this.scene, cam, this.look, this.floor, fade);
+    this.pipe.render(this.scene, cam, this.look, this.floor, fade, this.dt);
+    this.counted.calls = this.gl.info.render.calls;
+    this.counted.triangles = this.gl.info.render.triangles;
     for (const m of this.movers) m.after();
   }
 
@@ -953,8 +999,26 @@ export class World {
       await new Promise((r) => setTimeout(r));
       if (this.opt.signal.aborted) return;
     }
+    // three frames against the clock, while the shutter is still down: better to start at the right size than to find out later
+    if (this.opt.auto) for (const [i, s] of [3.4, 5.5].entries()) {
+      this.want = s;
+      this.step(1 / 60);
+      this.pipe.finish();
+      const t0 = performance.now();
+      for (let k = 0; k < 3; k++) this.step(1 / 60);
+      this.pipe.finish();
+      const ms = (performance.now() - t0) / 3;
+      if (ms > 17 && this.pipe.tier > 0) {
+        this.setTier((this.pipe.tier - (ms > 34 && this.pipe.tier > 1 ? 2 : 1)) as Tier, 1);
+        this.pipe.resize(this.css.w, this.css.h, this.css.dpr);
+        if (!i) this.step(1 / 60);
+      }
+      await new Promise((r) => setTimeout(r));
+      if (this.opt.signal.aborted) return;
+    }
     this.manual = false;
     this.sv = 0;
+    this.pipe.cut();
   }
   start() {
     if (this.raf || !this.ready) return;
