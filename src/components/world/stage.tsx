@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
 import { byId, RATIO } from "@/components/factory/pieces";
 import { clamp } from "@/lib/motion";
+import { Logo } from "@/components/brand/logo";
+import { BookForm } from "@/components/site/book-form";
 import { LINES, NUMBERS, SET, STOPS } from "./copy";
 import type { World } from "./engine/world";
 import type { Tier } from "./engine/pipeline";
@@ -40,10 +42,12 @@ export function Stage() {
   const world = useRef<World | null>(null);
   const sound = useRef<Sound | null>(null);
   const clock = useRef<HTMLTimeElement>(null);
-  const load = useRef<HTMLSpanElement>(null);
+  const load = useRef<HTMLDivElement>(null);
+  const look = useRef<() => void>(() => {});
   const knob = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<Mode>(null);
   const [ready, setReady] = useState(false);
+  const [open3d, setOpen3d] = useState(false);
   const [at, setAt] = useState(0);
   const [loud, setLoud] = useState(false);
   const [dial, setDial] = useState(34);
@@ -58,11 +62,23 @@ export function Stage() {
     let live: World | null = null;
     let seen: IntersectionObserver | null = null;
     let sized: ResizeObserver | null = null;
+    const since = performance.now();
+    const told = (p: number) => {
+      load.current?.style.setProperty("--p", String(p));
+      load.current?.setAttribute("aria-valuenow", String(Math.round(p * 100)));
+    };
+    /** Rolls the shutter up, but never before the logo has had its moment. */
+    const lift = async () => {
+      told(1);
+      await new Promise((r) => setTimeout(r, Math.max(450, 1700 - (performance.now() - since))));
+      if (!ac.signal.aborted) setOpen3d(true);
+    };
+    const late = window.setTimeout(() => setOpen3d(true), 15000); // a very slow line gets the picture, and the hall when it comes
     const start = async () => {
       if (ac.signal.aborted) return;
       const pick = choose();
       setMode(pick.mode);
-      if (pick.mode !== "live" || !hold.current) return;
+      if (pick.mode !== "live" || !hold.current) return void lift();
       try {
         const { World } = await import("./engine/world");
         if (ac.signal.aborted) return;
@@ -75,6 +91,7 @@ export function Stage() {
           world.current = null;
           setReady(false);
           setMode("still");
+          setOpen3d(true);
         };
         live = new World(canvas, { ...pick, signal: ac.signal, onEvent: (e, v) => sound.current?.play(e, v), onLost: giveUp });
         const w = live;
@@ -83,7 +100,9 @@ export function Stage() {
           if (b.width && b.height) w.resize(b.width, b.height, window.devicePixelRatio || 1);
         };
         size();
-        await w.load((p) => load.current?.style.setProperty("--p", String(p)));
+        await w.load((p) => told(p * 0.92));
+        if (!ac.signal.aborted) await w.warm();
+        if (!ac.signal.aborted) await lift();
         if (ac.signal.aborted) return;
         world.current = w;
         if (process.env.NODE_ENV !== "production") (window as unknown as { __world: World }).__world = w;
@@ -93,6 +112,7 @@ export function Stage() {
           t = window.setTimeout(size, 120); // a phone's address bar comes and goes; wait for it to settle
         });
         sized.observe(hold.current);
+        look.current();
         w.start();
         // the picture stays up until the hall has drawn itself behind it
         requestAnimationFrame(() => requestAnimationFrame(() => !ac.signal.aborted && setReady(true)));
@@ -106,7 +126,7 @@ export function Stage() {
         document.addEventListener("visibilitychange", run, { signal: ac.signal });
         window.dispatchEvent(new Event("scroll"));
         // the films can wait until everything else is quiet
-        setTimeout(() => !ac.signal.aborted && w.startFilms(), 1500);
+        setTimeout(() => !ac.signal.aborted && w.startFilms(), 900);
       } catch (e) {
         if (ac.signal.aborted) return;
         console.warn("The 3D hall could not start; showing stills.", e);
@@ -114,13 +134,13 @@ export function Stage() {
         live?.dispose();
         live = null;
         setMode("still");
+        void lift();
       }
     };
-    // words first: the hall starts loading once the page has painted and is idle
-    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
-    const id = requestAnimationFrame(() => idle(() => void start(), { timeout: 800 }));
+    const id = requestAnimationFrame(() => void start()); // once the loader has painted
     return () => {
       cancelAnimationFrame(id);
+      clearTimeout(late);
       ac.abort();
       seen?.disconnect();
       sized?.disconnect();
@@ -143,16 +163,17 @@ export function Stage() {
       while (i < secs.length - 1 && secs[i + 1].offsetTop <= y) i++;
       const h = secs[i].offsetHeight || 1, v = i + clamp((y - secs[i].offsetTop) / h);
       world.current?.setScroll(v);
-      const near = Math.min(secs.length - 1, Math.floor(v + 0.35));
+      const near = Math.min(secs.length - 1, Math.floor(v + 0.14));
       setAt(near);
       const a = STOPS[i], b = STOPS[Math.min(i + 1, STOPS.length - 1)], hour = (a.hour + (b.hour - a.hour) * (v - i)) % 24;
       if (clock.current) clock.current.textContent = `${String(Math.floor(hour)).padStart(2, "0")}:${String(Math.floor((hour % 1) * 6) * 10).padStart(2, "0")}`;
-      const spot = v > 5.7 && world.current?.dialSpot();
+      const spot = v > 5.7 && v < 6.8 && world.current?.dialSpot();
       if (knob.current) {
         knob.current.hidden = !spot || !spot.on;
         if (spot) knob.current.style.cssText = `left:${(spot.x + 1) * 50}%;top:${(1 - spot.y) * 50}%;width:${spot.r * 200}vh;height:${spot.r * 130}vh`;
       }
     };
+    look.current = read;
     const onScroll = () => (raf ||= requestAnimationFrame(read));
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -209,15 +230,24 @@ export function Stage() {
     w.setPointer(x, y);
     if (e.timeStamp - lastMove.current < 40) return;
     lastMove.current = e.timeStamp;
-    const off = onControl(e.target), who = off ? null : w.who(x, y), hit = off || who ? null : w.pick(x, y);
+    const off = onControl(e.target), key = off ? null : w.key(x, y), who = off || key ? null : w.who(x, y), hit = off || key || who ? null : w.pick(x, y);
     w.hover(hit?.key ?? null);
-    root.current!.style.cursor = who || hit ? "pointer" : "";
+    root.current!.style.cursor = key || who || hit ? "pointer" : "";
+  };
+  /** A key pressed on the telephone in the hall types into the box on the page. */
+  const dialKey = (k: string) => {
+    const box = root.current?.querySelector<HTMLInputElement>("input[name=reach]");
+    if (!box || box.disabled) return;
+    box.value = k === "<" ? box.value.slice(0, -1) : (box.value + k).slice(0, box.maxLength);
+    box.dispatchEvent(new Event("input", { bubbles: true }));
   };
   const onClick = (e: React.MouseEvent) => {
     const w = world.current;
     if (!w || onControl(e.target) || window.getSelection()?.toString()) return;
-    const [x, y] = spot(e), who = w.who(x, y);
+    const [x, y] = spot(e), key = w.key(x, y);
     w.setPointer(x, y);
+    if (key) return dialKey(key);
+    const who = w.who(x, y);
     if (who) return poke(who);
     const hit = w.pick(x, y);
     if (hit) setOpen(hit.post.id);
@@ -249,6 +279,17 @@ export function Stage() {
     e.preventDefault();
     document.getElementById(id)?.scrollIntoView({ behavior: mode === "live" ? "smooth" : "auto" });
     history.replaceState(null, "", `#${id}`);
+    document.getElementById(`${id}-title`)?.focus({ preventScroll: true });
+  };
+  // the header and the footer jump by address: hand the keyboard over to the words they jump to
+  useEffect(() => {
+    const land = () => document.getElementById(`${location.hash.slice(1)}-title`)?.focus({ preventScroll: true });
+    window.addEventListener("hashchange", land);
+    return () => window.removeEventListener("hashchange", land);
+  }, []);
+  /** Tabbing into words that aren't up yet brings them up. */
+  const bring = (id: string, i: number) => () => {
+    if (i !== at) document.getElementById(id)?.scrollIntoView();
   };
 
   return (
@@ -263,20 +304,30 @@ export function Stage() {
         {mode === "still" &&
           STOPS.map((x, i) => (
             <picture key={x.id} className={s.stillPic} data-on={i === at}>
-              <source media="(max-aspect-ratio: 9/10)" srcSet={`/world/still-${x.id}-tall.webp`} />
-              <img src={`/world/still-${x.id}-wide.webp`} alt="" loading={i > 1 ? "lazy" : "eager"} />
+              <source media="(max-aspect-ratio: 9/10)" srcSet={`/world/still-${x.still ?? x.id}-tall.webp`} />
+              <img src={`/world/still-${x.still ?? x.id}-wide.webp`} alt="" loading={i > 1 ? "lazy" : "eager"} />
             </picture>
           ))}
+        <div className={s.shadeLow} data-on={at === 0} />
+        <div className={s.shade} data-on={at > 0} />
+        <div className={s.shadeForm} data-on={at === STOPS.length - 1} />
       </div>
 
+      {/* the length of the walk: one stretch for each stop, and nothing to see on them */}
       <div className={s.walk}>
+        {STOPS.map((x) => (
+          <div key={x.id} id={x.id} data-stop className={s.stretch} />
+        ))}
+      </div>
+
+      {/* the words stay put; only the hall moves */}
+      <div className={s.pin}>
         {STOPS.map((x, i) => {
           const H = i ? "h2" : "h1";
           return (
-            <section key={x.id} id={x.id} data-stop className={s.stop} aria-labelledby={`${x.id}-title`}>
-              <div className={s.copy}>
+            <section key={x.id} className={`${s.copy} ${x.id === "gate" ? s.gate : x.id === "book" ? s.book : ""}`} data-when={i === at ? "now" : i < at ? "past" : "next"} aria-labelledby={`${x.id}-title`} onFocus={bring(x.id, i)}>
                 <div className={s.words}>
-                  <H id={`${x.id}-title`} className={s.title}>
+                  <H id={`${x.id}-title`} className={s.title} tabIndex={-1}>
                     {x.title.map((l, k) => (
                       <span key={k}>{l} </span>
                     ))}
@@ -297,12 +348,17 @@ export function Stage() {
                       </a>
                     </p>
                   )}
+                  {x.id === "book" && (
+                    <div className={s.form}>
+                      <BookForm onReach={(v) => world.current?.typed(v)} onState={(c) => world.current?.call(({ ask: "idle", sending: "ring", sent: "up", chat: "tap" } as const)[c])} />
+                    </div>
+                  )}
                   {x.id === "press" && (
                     <ul className={s.set} aria-label="Four posts made from one serum">
                       {SET.map((id) => (
                         <li key={id}>
                           <button type="button" onClick={() => setOpen(id)} aria-label={`Open the ${byId[id].format.toLowerCase()}`}>
-                            <Image src={byId[id].src} alt="" width={96} height={Math.round(96 / RATIO[byId[id].ratio])} sizes="96px" />
+                            <Image src={byId[id].src} alt="" width={96} height={Math.round(96 / RATIO[byId[id].ratio])} sizes="96px" loading="eager" />
                             <span>{byId[id].format}</span>
                           </button>
                         </li>
@@ -335,7 +391,6 @@ export function Stage() {
                     </>
                   )}
                 </div>
-              </div>
             </section>
           );
         })}
@@ -361,17 +416,31 @@ export function Stage() {
               </li>
             ))}
           </ol>
-          {mode !== "still" && !ready && (
-            <span ref={load} className={s.loading} aria-hidden="true">
-              Warming up
-            </span>
-          )}
           {mode === "live" && ready && (
             <button type="button" className={s.sound} aria-pressed={loud} onClick={toggleSound}>
               Sound {loud ? "on" : "off"}
             </button>
           )}
+          {STOPS[at + 1] && (
+            <a href={`#${STOPS[at + 1].id}`} className={s.next} onClick={go(STOPS[at + 1].id)} aria-label={`Next stop: ${STOPS[at + 1].name}`}>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 4v16M5 13l7 7 7-7" />
+              </svg>
+            </a>
+          )}
         </nav>
+      </div>
+
+      <div ref={load} className={s.loader} data-open={open3d} role="progressbar" aria-label="Loading Content Factory" aria-valuemin={0} aria-valuemax={100} aria-hidden={open3d}>
+        <div className={s.loaderIn}>
+          <div className={s.name}>
+            <Logo title="" />
+            <Logo title="" />
+          </div>
+          <div className={s.belt}>
+            <i />
+          </div>
+        </div>
       </div>
 
       <Lightbox id={open} onClose={useCallback(() => setOpen(null), [])} />

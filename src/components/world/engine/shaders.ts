@@ -184,6 +184,9 @@ uniform highp sampler2DArray tMat;
 uniform vec2 uLightRange, uRes;
 uniform float uFrame, uGlow, uSun;
 uniform mat3 uTurn; uniform vec3 uPaint;
+#ifdef SIGN
+uniform float uTube[7], uGap[6];
+#endif
 layout(location=0) out vec4 oCol;
 layout(location=1) out vec4 oVel;
 ${LIGHT}
@@ -216,6 +219,10 @@ void main(){
   if (kind == 3){ oCol = vec4(skyCol(normalize(vP - uEye)), 0.0); return; }
   if (kind == 4 || kind == 10){
     float on = STATIC == 1 ? lampOn(vP.x) : uGlow;
+#ifdef SIGN
+    int letter = 0; for (int i = 0; i < 6; i++) if (vO.z > uGap[i]) letter++;
+    on = .34 * uTube[letter];
+#endif
     vec3 e = kind == 4 ? vec3(1.0, .80, .56) * 26.0 : vec3(.96, .98, 1.0) * 15.0;
     oCol = vec4(mix(vec3(.10), e, on), 0.0); return;
   }
@@ -269,6 +276,22 @@ void main(){
       metal *= mix(1.0, smoothstep(.2, .6, u.a), chip);
     }
     coat = (1.0 - chip) * mix(.25, .85, smoothstep(.4, .1, abs(extra - .6))) * (1.0 - lip) * (1.0 - .4 * gr.r);
+    // big sheets are never quite flat, and they are riveted together: a lapped seam every metre and a half, a row of heads beside it
+    slope += (texture(tGrunge, tuv * .19 + .11).rg - .5) * .10 * extra;
+#if STATIC == 1
+    if (extra > .3 && max(an.x, an.z) > .985 && dist < 26.0){
+      float near = smoothstep(26.0, 12.0, dist), px = max(length(mDx), length(mDy));
+      float u = (fract(mUv.x / 1.5 + .5) - .5) * 1.5, lap = smoothstep(.007 + px, .002, abs(u));
+      vec2 rv = vec2(abs(u) - .05, (fract(mUv.y / .16) - .5) * .16);
+      float r = length(rv) / .0135, head = smoothstep(1.0, .86 - px * 40.0, r);
+      col *= 1.0 - .55 * lap * near; coat *= 1.0 - lap * near;
+      slope.x -= smoothstep(.02, .0, abs(u)) * .25 * near;
+      slope += vec2(rv.x * (u < 0.0 ? -1.0 : 1.0), rv.y) / .0135 * head * -1.1 * near;
+      float run = smoothstep(.02, .0, abs(rv.x)) * smoothstep(.45, .8, gr.b + big * .3) * (1.0 - head);      // rust weeping from under them
+      col *= 1.0 - (.30 * smoothstep(1.7, 1.0, r) * (1.0 - head) + .22 * run) * near;
+      chip *= 1.0 - head;
+    }
+#endif
     // metal flake under the lacquer: each speck catches the light at its own angle
     if (dist < 14.0 && extra > .55 && extra < .65){
       vec2 fk = tuv * 210.0; vec2 id = floor(fk); vec3 rn = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9)))) * 43758.5453);
@@ -354,8 +377,21 @@ void main(){
     float sm = abs(mod(vP.x - uBelt, 12.0) - 6.0); col = mix(col, vec3(.10), smoothstep(.02, .012, sm) * .6);
   } else if (kind == 7){
     vec4 m = mat(LACQUER, 2.2, vec2(0));
-    slope = m.xy * .12;
+    slope = m.xy * .26;
     coat = 1.0; rough = clamp(rough + (gr.r - .5) * .05 + (m.b - .36) * .22, .04, 1.0);
+#if STATIC == 0
+    // a working life: moulded grain on the dark parts, rubbed corners, scuffs down low, dust on whatever faces up
+    if (extra < .01 && dist < 16.0){
+      float dark = smoothstep(.16, .05, lum(col));
+      vec4 g = mat(4.0, 3.4, vec2(.2));
+      slope += g.xy * .55 * dark; rough = mix(rough, .30 + g.b * .35, dark); coat *= 1.0 - .7 * dark;
+      vec3 w = texture(tGrunge, tuv * 1.7 + .4).rgb;
+      float scuff = smoothstep(.46, .70, w.g * .75 + w.b * .35) * (.35 + .65 * smoothstep(.9, .2, vP.y)) * (1.0 - dark);
+      col = mix(col, col * .55 + .05, scuff * .55); rough = mix(rough, .62, scuff); coat *= 1.0 - .8 * scuff;
+      float dust = smoothstep(.55, 1.0, N.y) * smoothstep(.3, .75, w.r);
+      col = mix(col, vec3(.34, .31, .27), dust * .22); rough = mix(rough, .7, dust * .5);
+    }
+#endif
   }
 #if DECAL == 1
   {
@@ -573,7 +609,14 @@ void main(){
   c = mix(c * smoothstep(-.02, .22, lidU - q.y + .06), vec3(.62, .78, .01) * (.10 + .24 * z + .2 * smoothstep(.05, .0, abs(q.y - lidU))), lid);
   c *= smoothstep(1.0, .93, r);
 #else
-#ifdef BOARD
+#ifdef PHONE
+  // a dot-matrix display: every dot is on or off
+  vec2 n = vec2(128.0, 24.0), at = (vUv - .5) * uSize / uSize.x * n.x + n * .5, cell = floor(at);   // square dots
+  float inside = step(0.0, cell.y) * step(cell.y, n.y - 1.0);
+  float on = smoothstep(.35, .6, texture(tText, (cell + .5) / n).r) * inside;
+  float dotty = mix(1.0, smoothstep(.56, .36, length(fract(at) - .5)), smoothstep(11.0, 5.0, length(uEye - vP)));
+  c = uInk * (on * dotty * 1.5 + .018 * dotty + .02);
+#elif defined(BOARD)
   vec4 t = texture(tText, vUv);
   c = vec3(.008) + t.r * vec3(.90, .89, .84) * 1.25;
   vec2 p = vUv;
@@ -615,7 +658,11 @@ void main(){
   if (nv <= 0.0) { glass = vec3(0); c = vec3(.01); }
   glass += beams(vP, uTime) * .5;
   oCol = vec4(c * power + glass, 0.0);
+  #ifdef PHONE
+  oVel = vec4(velocity(), uLit, 1.0);   // new words: nothing of the last picture is kept
+#else
   oVel = vec4(velocity(), 0.0, 1.0);
+#endif
 }`;
 
 /** Steam, dust and sparks: soft points. */
@@ -849,7 +896,7 @@ void main(){
     sum += c * w; ws += w; m1 += c; m2 += c * c; lo = min(lo, c); hi = max(hi, c);
   }
   vec3 now = sum / ws; m1 /= 9.0; vec3 sd = sqrt(max(m2 / 9.0 - m1 * m1, vec3(0)));
-  vec2 v = textureLod(tVel, bu, 0.0).xy;
+  vec3 v3 = textureLod(tVel, bu, 0.0).xyz; vec2 v = v3.xy;
   vec2 was = uv - v;
   vec3 r = now; float n = 0.0;
   if (uReset < .5 && was.x > 0.0 && was.y > 0.0 && was.x < 1.0 && was.y < 1.0){
@@ -857,7 +904,7 @@ void main(){
     vec3 a = max(m1 - sd * 1.25, lo), b = min(m1 + sd * 1.25, hi);
     vec3 c = (a + b) * .5, e = (b - a) * .5 + 1e-4, k = (h - c) / e;
     float o_ = max(abs(k.x), max(abs(k.y), abs(k.z)));
-    n = held(was);
+    n = held(was) * (1.0 - v3.z);
     if (o_ > 1.0){ h = c + (h - c) / o_; n = min(n, mix(14.0, 3.0, clamp(o_ - 1.0, 0.0, 1.0))); }
     float speed = length(v * uOut);
     n = min(n, mix(28.0, 7.0, clamp(speed / 24.0, 0.0, 1.0)));

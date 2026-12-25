@@ -55,6 +55,7 @@ upscaling, lens and motion blur, bloom, film. No 3D scene file and no photograph
 | `blender/world/media.py`, `stills.js` | the posts on the belt; the first picture and the stills |
 | `src/components/world/engine/` | `shaders.ts`, `pipeline.ts` (quality steps in `TIERS`), `line.ts` (belt timing), `path.ts` (camera), `world.ts` |
 | `src/components/world/engine/crew.ts` | the seven robots, the copier's eyes, neon, sparks and confetti, the mirror ball |
+| `src/components/world/engine/phone.ts` | the hotline at the last stop: types what you type, its keys fill the form, rings when you send it |
 | `src/components/world/copy.ts` | every word of the walk, and what the robots say when you poke them |
 
 ```bash
@@ -68,7 +69,16 @@ Changing the shape of anything the hall is built of (`build` in `scene.py`) mean
 what moves (`movers`, `crew`), materials or labels does not
 (`bake.py export` is enough). `/?render=still|low|medium|high|ultra` forces a quality. Phones get smaller
 textures; reduced motion, data saver, 2G and machines without a graphics card get the stills. The renderer
-steps its quality down by itself when frames take too long.
+steps its quality down by itself when frames take too long. A roller shutter with the logo stays down
+until the hall is loaded and has been drawn once at every stop (at most 15 seconds).
+
+### Getting back to people
+
+`src/config/site.ts` → `contact.whatsapp` (country code and number, digits only) and `contact.email` are
+where the WhatsApp buttons and the email links go. The form asks for a phone number or an email and posts
+it to `/api/lead`, which passes it on to `LEADS_WEBHOOK_URL`: a Slack incoming webhook, Zapier, Make, or
+anything else that takes JSON (`text`, `reach`, `brand`). Without that variable the form offers the same
+message on WhatsApp instead.
 
 ### Hero loop, current pipeline (no video generation)
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/brand/logo";
 import { titleFont } from "@/components/factory/title-font";
-import { BookForm } from "@/components/site/book-form";
+import { WhatsAppMark, whatsapp } from "@/components/site/whatsapp";
 import { Footer } from "@/components/site/footer";
 import { Stage } from "@/components/world/stage";
 import s from "@/components/world/world.module.css";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const FOOT = [
   { label: "Walk the floor", href: "/#gate" },
   { label: "How it learns", href: "/#reader" },
-  { label: "Book a call", href: "/book" },
+  { label: "Book a call", href: "/#book" },
 ];
 
 export default function Home() {
@@ -29,27 +29,20 @@ export default function Home() {
           <a href="/#gate" className={s.mark} aria-label="Content Factory, back to the gate">
             <Logo title="" />
           </a>
-          <a href="#book" className={s.call}>
-            Book a call
-          </a>
+          <div className={s.tools}>
+            <a href={whatsapp("Hi! I’d like to know more about Content Factory.")} target="_blank" rel="noopener" className={s.wa} aria-label="Chat on WhatsApp">
+              <WhatsAppMark />
+            </a>
+            <a href="#book" className={s.call}>
+              Book a call
+            </a>
+          </div>
         </header>
         <main>
           <Stage />
-          <section id="book" className={s.book} aria-labelledby="book-title">
-            <div className={s.bookIn}>
-              <div>
-                <h2 id="book-title" className={s.title}>
-                  <span>Bring the brand.</span>
-                  <span>We’ll start the belt.</span>
-                </h2>
-                <p className={s.body}>A 20-minute call. You see a week of output before you sign anything.</p>
-              </div>
-              <BookForm />
-            </div>
-          </section>
         </main>
       </div>
-      <Footer links={FOOT} />
+      <Footer links={FOOT} snap={false} />
     </div>
   );
 }

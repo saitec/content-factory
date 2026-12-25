@@ -6,7 +6,7 @@ const { execFileSync } = require("child_process");
 const path = require("path");
 const out = path.resolve(__dirname, "../../public/world");
 //           walk position, beat of the line, frames to settle
-const SHOTS = { poster: [0, 3.2], gate: [0, 3.2], intake: [1.4, 21.55], press: [2.35, 22.3], reader: [3.7, 22.3], sorter: [4.5, 22.3], wall: [5.75, 22.3], dial: [6.5, 22.3] };
+const SHOTS = { poster: [0, 3.2], gate: [0, 3.2], intake: [1.4, 21.55], press: [2.35, 22.3], reader: [3.7, 22.3], sorter: [4.5, 22.3], wall: [5.75, 22.3], dial: [6.5, 22.3], book: [7.5, 22.3] };
 const SIZES = { wide: [1600, 900], tall: [720, 1280] };
 
 (async () => {

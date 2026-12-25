@@ -35,7 +35,9 @@ export const PATH: Key[] = [
   { at: 5.15, pos: [66.6, -3.9, 2.0], look: [84, 0.7, 3.9], fov: 46, tall: { pos: [68, -2.6, 2], look: [84, 0.6, 4.4], fov: 70 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.063, focus: 16, shift: 0.16 },
   { at: 5.8, pos: [71.8, -2.6, 2.3], look: [84, 0.9, 4.2], fov: 50, tall: { pos: [72.6, -1, 2.2], look: [84, 0.6, 4.6], fov: 72 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.063, focus: 12, shift: 0.16 },
   { at: 6.1, pos: [73.45, -4.0, 2.02], look: [77, -2.75, 1.1], fov: 54, tall: { pos: [71.6, -4.5, 1.8], look: [76.4, -3.15, 0.0], fov: 62 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.072, focus: 2.1, shift: 0.3 },
-  { at: 7.0, pos: [73.45, -4.0, 2.02], look: [77, -2.75, 1.1], fov: 54, tall: { pos: [71.6, -4.5, 1.8], look: [76.4, -3.15, 0.0], fov: 62 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.072, focus: 2.1, shift: 0.3 },
+  { at: 6.7, pos: [73.45, -4.0, 2.02], look: [77, -2.75, 1.1], fov: 54, tall: { pos: [71.6, -4.5, 1.8], look: [76.4, -3.15, 0.0], fov: 62 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.072, focus: 2.1, shift: 0.3 },
+  { at: 7.02, pos: [71.5, -2.5, 2.35], look: [77, -1.35, 2.75], fov: 46, tall: { pos: [70.6, -1.2, 2.3], look: [77.4, -0.5, 3.4], fov: 60 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.07, focus: 5.6, shift: 0.36 },
+  { at: 8.0, pos: [71.8, -2.3, 2.45], look: [77, -1.3, 2.8], fov: 46, tall: { pos: [70.9, -1.1, 2.4], look: [77.4, -0.5, 3.4], fov: 60 }, day: 0, tint: dusk, sun: 0, exposure: 0.95, aperture: 0.07, focus: 5.3, shift: 0.36 },
 ];
 
 const mono = (a: number, b: number, c: number, d: number, h0: number, h1: number, h2: number, t: number) => {

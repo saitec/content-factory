@@ -11,5 +11,7 @@ export const siteConfig = {
     { label: "About", href: "#about" },
   ],
   cta: { label: "Book a call", href: "#contact" },
+  /** Where a visitor reaches us. `whatsapp` is the number with its country code, digits only. */
+  contact: { whatsapp: "", email: "hello@contentfactory.example" },
   parent: { name: "shopOS", href: "https://shopos.ai" },
 } as const;

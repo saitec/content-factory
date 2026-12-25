@@ -783,6 +783,7 @@ def movers(font):
     g.box((0.21, 0, 0.153), (0.14, 0.026, 0.012), black, b=0.004)
     out["dial"] = g
     crew(out, T)
+    hotline(out, T)
     return out
 
 
@@ -868,6 +869,93 @@ def crew(out, T):
         g.pop()
         for s in (-1, 1):
             g.cyl((s * w * 0.36, 0.05, hh / 2 + 0.1), (s * w * 0.36, 0.05, 4.5), 0.014, dark, 8, b=0)
+
+
+def hotline(out, T):
+    """The telephone that comes down from the roof at the last stop. Every key is its own piece, so it can go in and light up.
+    Inside `face`: x to the right, y up, z towards the viewer; 0 is the middle of the front."""
+    face = rot(ax=math.pi / 2)
+    red, dark = Mat("#d8170f", 0.16, 0, GLOSS), Mat("#141517", 0.3, 0, GLOSS)
+    cream, brass = Mat("#f3ead6", 0.25, 0, GLOSS), Mat("#e0a526", 0.16, 1, METAL)
+
+    def new(name):
+        out[name] = Geo()
+        return out[name].push(face)
+
+    g = new("phone")
+    # a foot that is wider than the top, the way they used to make them
+    body = [(-1.12, -1.32), (1.12, -1.32), (0.98, 0.94), (-0.98, 0.94)]
+    pts, r = [], 0.24
+    for i, p in enumerate(body):
+        p, a, c = np.array(p), np.array(body[i - 1]), np.array(body[(i + 1) % 4])
+        u, w = (a - p) / np.linalg.norm(a - p), (c - p) / np.linalg.norm(c - p)
+        for t in np.linspace(0, 1, 9):
+            q = (1 - t) ** 2 * (p + u * r) + 2 * t * (1 - t) * p + t * t * (p + w * r)
+            pts.append(tuple(q))
+    g.prism(pts, -0.62, 0.0, red, b=0.09)
+    g.rbox((0, -1.33, -0.31), (1.9, 0.1, 0.46), 0.05, dark, axis=1, b=0.02)
+    g.rbox((0, 0.46, 0.0), (1.66, 0.5, 0.1), 0.09, dark, axis=2, b=0.02, seg=6)  # round the display
+    g.rbox((0, -0.5, 0.0), (1.72, 1.26, 0.05), 0.12, dark, axis=2, b=0.015, seg=6)  # under the keys
+    for s in (-1, 1):  # the cradle
+        g.rbox((s * 0.56, 1.0, -0.3), (0.34, 0.26, 0.5), 0.06, red, axis=0, b=0.04)
+        g.rbox((s * 0.56, 1.14, -0.53), (0.3, 0.24, 0.1), 0.04, red, axis=2, b=0.03)
+        g.rbox((s * 0.56, 1.14, -0.07), (0.3, 0.24, 0.1), 0.04, red, axis=2, b=0.03)
+        g.cyl((s * 0.8, 0.86, -0.5), (s * 0.8, 12.0, -0.5), 0.016, steel_d, 8, b=0)  # what it hangs from
+    V, F = T("HOTLINE", 0.17)
+    g.push(None, (0, 0.79, 0.0)), g.mesh2d(V, F, 0.014, cream), g.pop()
+    g = new("phone_bell")  # one of two gongs; its hanging point is at 0
+    a = np.linspace(0, math.pi / 2, 9)
+    g.push(rot(ax=-math.pi / 2)), g.lathe([(0.24, -0.17), (0.235, -0.15)] + [(0.23 * math.cos(q), 0.2 * math.sin(q) - 0.15) for q in a], brass, 36, smooth=True)
+    g.cyl((0, 0, 0.0), (0, 0, 0.1), 0.035, dark, 14, b=0.008), g.pop()
+    g = new("phone_set")  # the handset lies across the cradle; its middle is at 0
+    arc = [(x, 0.13 - 0.16 * (x / 1.0) ** 2, 0) for x in np.linspace(-0.98, 0.98, 15)]
+    g.pipe(arc, 0.135, red, 22, bend=0.1)
+    for s in (-1, 1):
+        g.push(np.array([[math.cos(s * 0.22), math.sin(s * 0.22), 0], [-math.sin(s * 0.22), math.cos(s * 0.22), 0], [0, 0, 1.0]]), (s * 1.04, -0.05, 0))
+        g.push(rot(ax=-math.pi / 2))
+        g.lathe([(0.0, 0.2), (0.12, 0.195), (0.21, 0.15), (0.25, 0.06), (0.27, -0.1), (0.265, -0.17)], red, 40, smooth=True)
+        g.lathe([(0.27, -0.13), (0.285, -0.14), (0.285, -0.2), (0.24, -0.24), (0.0, -0.245)], dark, 40)
+        g.pop(), g.pop()
+    # the curly cord: out of the left cup, down beside the body and in behind it
+    path = lambda t: np.array([-1.04 - 0.46 * math.sin(math.pi * min(1, t * 1.02)) + 0.2 * t, -0.24 - 1.9 * t, -0.05 - 0.34 * t])
+    n, turns = 420, 30
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        p, d = path(t), path(min(1, t + 0.01)) - path(max(0, t - 0.01))
+        d /= np.linalg.norm(d)
+        e = np.cross(d, (0, 0, 1.0))
+        e /= np.linalg.norm(e)
+        q, rr = 2 * math.pi * turns * t, 0.075 * min(1, t * 14, (1 - t) * 14)
+        pts.append(tuple(p + rr * (math.cos(q) * e + math.sin(q) * np.cross(d, e))))
+    _tube(g, np.array(pts), 0.021, dark, 6)
+    # twelve keys: a plus for the country code and one that rubs out
+    for k in "1234567890+<":
+        g = new("key_" + {"+": "plus", "<": "back"}.get(k, k))
+        g.rbox((0, 0, 0.045), (0.47, 0.25, 0.13), 0.07, Mat("#ffffff", 0.22, 0, GLOSS, 0.3), axis=2, b=0.03, seg=6)
+        g.push(None, (0, 0, 0.111))
+        if k == "<":
+            g.prism([(-0.12, 0), (-0.03, 0.075), (-0.03, 0.028), (0.12, 0.028), (0.12, -0.028), (-0.03, -0.028), (-0.03, -0.075)], 0, 0.004, dark, smooth=False)
+        else:
+            V, F = T(k, 0.2)
+            g.mesh2d(V, F, 0.004, dark)
+        g.pop()
+
+
+def _tube(g, p, r, mat, k):
+    """A smooth tube along many points: `pipe` rounds corners, this just follows."""
+    d = np.gradient(p, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    e = np.cross(d, (0.3, 0.2, 0.93))
+    e /= np.linalg.norm(e, axis=1, keepdims=True)
+    f = np.cross(d, e)
+    a = np.arange(k) * 2 * math.pi / k
+    N = e[:, None] * np.cos(a)[None, :, None] + f[:, None] * np.sin(a)[None, :, None]
+    V = p[:, None] + N * r
+    i, j = np.meshgrid(np.arange(len(p) - 1), np.arange(k), indexing="ij")
+    q = lambda i, j: (i * k + j % k).ravel()
+    A, B, C, D = q(i, j), q(i, j + 1), q(i + 1, j + 1), q(i + 1, j)
+    g.add(V.reshape(-1, 3), N.reshape(-1, 3), np.r_[np.c_[A, B, C], np.c_[A, C, D]], mat)
 
 
 def _dot(r, k=8):

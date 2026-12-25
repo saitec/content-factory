@@ -3,11 +3,12 @@ import { Crew, TEMPO } from "./crew";
 import { HALL, loadGeometry, loadTexture } from "./load";
 import { BELT_TOP, brandOf, COPIER, hold, LEAVE, NAMES, placeOf, postOf, PRESS, PRODUCT, READER, SORTER, STEP, travel, type Post } from "./line";
 import { shotAt } from "./path";
+import { Phone, type Call } from "./phone";
 import { Pipeline, sunTarget, TIERS, type Look, type Tier } from "./pipeline";
 import * as S from "./shaders";
 
 type U = Record<string, { value: unknown }>;
-export type WorldEvent = "lamp" | "stamp" | "read" | "good" | "push" | "copy" | "land" | "beat" | "poke" | "ow" | "party";
+export type WorldEvent = "lamp" | "stamp" | "read" | "good" | "push" | "copy" | "land" | "beat" | "poke" | "ow" | "party" | "key" | "ring" | "pickup";
 export type WorldOptions = {
   tier: Tier;
   /** Phones get the light maps at half size. */
@@ -34,6 +35,18 @@ const GRIP = { lamp: [1.0, 0.36], speaker: [0.84, 0.22], sauce: [1.0, 0.12], ser
 
 /** Order of the layers, and how deep each relief is cut. */
 const MATERIALS = [["concrete", 0.5], ["lacquer", 0.3], ["brushed", 0.34], ["galvanised", 0.5], ["rubber", 0.55], ["card", 0.6], ["wood", 0.62], ["bare", 0.6]] as const;
+
+const rnd = (n: number) => (((Math.sin(n * 127.1) * 43758.5453) % 1) + 1) % 1;
+/** How bright one letter's tube is, `age` seconds after its switch was thrown: it stutters as it strikes, hums, and drops out now and then. */
+const tube = (n: number, age: number, t: number) => {
+  if (age < 0) return 0;
+  if (age < 0.7) return rnd(n + Math.floor(age * 24) * 3.7) > 0.72 - age * 0.6 ? 1.15 : 0.03;
+  const tired = n === 4 || n === 9; // two of the fourteen want changing
+  const len = tired ? 2.6 : 9, turn = Math.floor(t / len + rnd(n)), into = (t / len + rnd(n) - turn) * len;
+  const fit = rnd(turn * 5.3 + n) < (tired ? 0.8 : 0.45) && into < (tired ? 0.9 : 0.45);
+  if (fit) return rnd(n + Math.floor(t * 22) * 1.9) > 0.45 ? 1.1 : 0.05;
+  return 1 + 0.05 * Math.sin(t * 47 + n * 2);
+};
 
 /** One thing that moves: its mesh, its twin for the sun's depth pass, and where it stood last frame. */
 class Mover {
@@ -101,10 +114,12 @@ export class World {
   private readonly sunCam = { right: new THREE.Vector3(), up: new THREE.Vector3(), dir: SUN.clone() };
   private far!: THREE.WebGLRenderTarget;
   private farDone = false;
+  private sunDone = false;
   private readonly textures: THREE.Texture[] = [];
   private readonly videos: { el: HTMLVideoElement; tex: THREE.VideoTexture }[] = [];
   private readonly shot: number[] = [];
   private crew!: Crew;
+  private phone!: Phone;
   private party = 0;
   private beat = 0;
   private readonly bars = new Float32Array(6);
@@ -314,7 +329,10 @@ export class World {
     this.dial.mesh.position.y = 0.09;
     for (const [n, y] of [["sign_a", 6.42], ["sign_b", 5.34]] as const) {
       if (!geo[n]) continue;
-      const m = this.mover(geo[n]);
+      const m = this.mover(geo[n]), mat = m.mesh.material;
+      mat.defines.SIGN = 1;
+      mat.uniforms.uTube = { value: new Float32Array(7) };
+      mat.uniforms.uGap = { value: n === "sign_a" ? [-1.678, -0.965, -0.286, 0.395, 1.023, 1.703] : [-1.802, -1.048, -0.368, 0.287, 0.996, 1.667] }; // the gaps between the letters
       m.mesh.position.copy(P(1.2, 0, y));
       this.signs.push(m);
     }
@@ -348,6 +366,17 @@ export class World {
       scene: this.scene, shared: this.shared, geo,
       part: (g, parent, shadow = true) => this.mover(g, parent, shadow),
       screen: (d, u, parent) => this.screen(quad, d, u, parent),
+    });
+    this.phone = new Phone({
+      scene: this.scene, geo, font: getComputedStyle(this.canvas).getPropertyValue("--board-font").trim() || "sans-serif",
+      part: (g, parent, shadow = true) => this.mover(g, parent, shadow),
+      screen: (d, u, parent) => this.screen(quad, d, u, parent),
+    }, (e, v) => {
+      this.events?.(e, v);
+      if (e !== "pickup") return;
+      const p = this.phone.at;
+      for (const side of [-1, 1]) this.crew.throwAt(1, p.x - 0.4, p.y + 1.2, p.z + side * 0.9, -1.2, 4.6, side * 1.4);
+      for (const who of ["ziggy", "boss"]) this.crew.poke(who);
     });
     const bits = new THREE.Mesh(this.crew.bits, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: S.BURST_VERT, fragmentShader: S.BURST_FRAG, side: THREE.DoubleSide, defines: { SHADOW_TAPS: 1 }, uniforms: { ...this.shared, ...this.crew.burstUniforms() } }));
     bits.frustumCulled = false;
@@ -779,7 +808,7 @@ export class World {
       this.sv = (this.sv - w * c * dt) * e;
       this.ptrS.lerp(this.ptr, 1 - Math.exp(-3.5 * dt));
     }
-    const s = clamp(this.s, 0, 7), v = shotAt(s, ss(1.15, 0.72, this.cam.aspect), this.shot);
+    const s = clamp(this.s, 0, 8), v = shotAt(s, ss(1.15, 0.72, this.cam.aspect), this.shot);
     this.dialS += (this.dialValue - this.dialS) * (1 - Math.exp(-8 * dt));
 
     const cam = this.cam, tall = ss(1.15, 0.72, cam.aspect);
@@ -822,9 +851,12 @@ export class World {
       this.lampRow = row;
       this.events?.("lamp", 0.8 / (1 + Math.max(0, row) * 0.35));
     }
+    let signOn = 0;
     for (const [i, m] of this.signs.entries()) {
-      const a = this.manual ? (this.early ? -1 : 9) : age - 0.55 - i * 0.28;
-      m.u("uGlow").value = a < 0 ? 0 : a < 0.5 ? (Math.sin(a * 91) > 0.1 ? 0.35 : 0.04) : 0.32;
+      const tubes = m.u("uTube").value as Float32Array;
+      let sum = 0;
+      for (let k = 0; k < 7; k++) sum += tubes[k] = this.manual ? (this.early ? 0 : 1) : tube(i * 7 + k, age - 1.05 - i * 0.3 - rnd(i * 7 + k) * 0.5, t);
+      signOn += sum / 14;
     }
 
     // the line runs faster as the dial goes up
@@ -836,6 +868,7 @@ export class World {
       this.events?.("beat", wild);
       if (this.beat % 4 === 0) this.crew.throwAt(1, 78 + Math.random() * 4, 1.2, -2 + Math.random() * 5, 0, 5.5, 0);
     }
+    this.phone.step({ t, dt, s, tall, ptr: this.ptrS, still: this.manual });
     this.crew.lights((...a) => this.point(...a), cam.position.x);
     this.runLine(dt);
     this.dial.mesh.rotation.y = THREE.MathUtils.degToRad(135 - 270 * this.dialS);
@@ -857,7 +890,11 @@ export class World {
     this.wall.u("uFade").value = this.time;
     const w = lit / TILES;
     this.point(3, 80.5, 4.2, -0.5, 11, 26 * w, 23 * w, 24 * w);
-    this.point(4, 76.4, 2.9, 3.4, 3, 2.2 * at6, 2.4 * at6, 1.1 * at6);
+    if (s < 2) this.point(4, -0.4, 5.7, 0, 9, 15 * signOn, 12 * signOn, 8.4 * signOn); // what the name over the gate throws on the steel around it
+    else if (this.phone.glow > 0) {
+      const g = this.phone.glow, p = this.phone.at;
+      this.point(4, p.x - 2.3, p.y + 1.5, p.z + 1.1, 6, 24 * g, 20 * g, 16 * g); // a lamp of its own
+    } else this.point(4, 76.4, 2.9, 3.4, 3, 2.2 * at6, 2.4 * at6, 1.1 * at6);
     if (s > 2.6) this.wallMedia();
 
     look.exposure = v[12]; look.aperture = v[13] * (tall ? 0.7 : 1); look.focus = v[14];
@@ -890,7 +927,8 @@ export class World {
       this.movers.forEach((m, i) => m.twin && (m.twin.visible = vis[i]!));
       this.farDone = true;
     }
-    if ((sh.uDay.value as number) > 0.01) {
+    if ((sh.uDay.value as number) > 0.01 || !this.sunDone) { // drawn once even at night: the shaders need a map to look at
+      this.sunDone = true;
       const f = new THREE.Vector3();
       cam.getWorldDirection(f);
       const mid = cam.position.x + f.x * 7, x0 = mid - 11, x1 = mid + 11;
@@ -906,9 +944,25 @@ export class World {
     for (const m of this.movers) m.after();
   }
 
+  /** Walks the hall once behind the loader, so every picture is on the graphics card before anyone scrolls. */
+  async warm() {
+    this.manual = true;
+    for (const s of [7.6, 6.4, 5.5, 4.5, 3.4, 2.4, 1.3, 0]) {
+      this.want = s;
+      this.step(1 / 60);
+      await new Promise((r) => setTimeout(r));
+      if (this.opt.signal.aborted) return;
+    }
+    this.manual = false;
+    this.sv = 0;
+  }
   start() {
     if (this.raf || !this.ready) return;
-    if (!this.born) this.born = this.time || 1e-6;
+    if (!this.born) {
+      this.born = this.time || 1e-6;
+      this.s = this.want;
+      this.pipe.cut();
+    }
     this.last = performance.now();
     for (const v of this.videos) v.el.play().catch(() => {});
     this.raf = requestAnimationFrame(this.frame);
@@ -928,6 +982,18 @@ export class World {
   poke(who: string) {
     this.crew.poke(who);
     this.events?.(who.startsWith("eye") ? "ow" : "poke", 1);
+  }
+  /** The key of the telephone under a point: the character it types. */
+  key(nx: number, ny: number) {
+    const o = this.cam.position.clone(), k = this.phone.pick(new THREE.Ray(o, new THREE.Vector3(nx, ny, 0.5).unproject(this.cam).sub(o).normalize()));
+    this.phone.hover(k);
+    return k;
+  }
+  typed(v: string) {
+    this.phone?.type(v);
+  }
+  call(c: Call) {
+    this.phone?.state(c);
   }
   /** Where a speech bubble goes, in shares of the picture. */
   bubble(who: string) {
@@ -976,6 +1042,7 @@ export class World {
     for (const g of geos) g.dispose();
     for (const m of mats) m.dispose();
     this.far?.dispose();
+    this.phone?.dispose();
     this.pipe.dispose();
     this.gl.dispose();
   }

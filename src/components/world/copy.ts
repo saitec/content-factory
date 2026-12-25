@@ -1,5 +1,5 @@
 /** The walk through the hall, stop by stop. `id` is also the anchor. */
-export type Stop = { id: string; name: string; hour: number; title: string[]; body: string[]; alt: string };
+export type Stop = { id: string; name: string; hour: number; title: string[]; body: string[]; alt: string; /** Which picture stands in when there is no 3D, if not its own. */ still?: string };
 
 export const STOPS: Stop[] = [
   {
@@ -41,8 +41,14 @@ export const STOPS: Stop[] = [
   {
     id: "dial", name: "Dial", hour: 27.2,
     title: ["Start your", "factory."],
-    body: ["Turn it all the way up and see. Then take a 20-minute call: you see a week of output before you sign anything."],
+    body: ["Turn it all the way up and see. You get a week of output before you sign anything."],
     alt: "A desk with one large lime dial in front of the wall of screens.",
+  },
+  {
+    id: "book", name: "Call", hour: 30,
+    title: ["Bring the brand.", "We’ll start the belt."],
+    body: ["Leave a number or an email and our phone rings. We’ll get back to you within a working day."],
+    alt: "A huge red telephone hangs from the factory roof in front of the wall of screens. Its keys go down as you type.",
   },
 ];
 

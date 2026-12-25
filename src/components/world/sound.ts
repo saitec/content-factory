@@ -55,7 +55,13 @@ export class Sound {
 
   play(e: WorldEvent, v: number) {
     if (this.ctx?.state !== "running") return;
-    if (e === "stamp") {
+    if (e === "key") {
+      // the two tones every telephone makes for this key; v says which
+      this.tone("sine", [697, 770, 852, 941][Math.floor(v / 3)], [697, 770, 852, 941][Math.floor(v / 3)], 0.15, 0.11); this.tone("sine", [1209, 1336, 1477][v % 3], [1209, 1336, 1477][v % 3], 0.15, 0.09);
+      this.hiss(2600, 1, 0.03, 0.18);
+    } else if (e === "ring") for (let i = 0; i < 10; i++) { this.tone("sine", 1480, 1470, 0.16, 0.06, i * 0.042); this.tone("sine", 1860, 1850, 0.16, 0.045, i * 0.042 + 0.021); }
+    else if (e === "pickup") { this.hiss(1500, 1, 0.06, 0.4); this.tone("sine", 200, 90, 0.1, 0.3); for (let i = 0; i < 4; i++) this.tone("triangle", 523 * [1, 1.26, 1.5, 2][i], 523 * [1, 1.26, 1.5, 2][i], 0.24, 0.08, 0.12 + i * 0.09); }
+    else if (e === "stamp") {
       this.tone("sine", 95, 34, 0.32, 0.8 * v); this.hiss(900, 0.8, 0.09, 0.35 * v); this.tone("triangle", 410, 380, 0.22, 0.06 * v); this.hiss(4200, 0.6, 0.35, 0.08 * v, 0.12);
     } else if (e === "lamp") {
       this.tone("square", 140, 60, 0.07, 0.14 * v); this.hiss(1800, 1.2, 0.05, 0.3 * v);

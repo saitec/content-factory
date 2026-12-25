@@ -1,93 +1,100 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-
-const NEEDS = ["Content Factory", "CRO Factory", "Both"] as const;
-const EMAIL = "hello@contentfactory.example";
+import { siteConfig } from "@/config/site";
+import { WhatsAppMark, whatsapp } from "./whatsapp";
 
 const field =
-  "w-full rounded-2xl border border-cf-line-2 bg-cf-night-2 px-4 py-3.5 text-base text-cf-cream placeholder:text-cf-cream-4 outline-none transition-colors focus:border-cf-lime";
+  "h-13 w-full rounded-xl border border-cf-line-3 bg-cf-night-2 px-4 text-lg text-cf-cream placeholder:text-cf-cream-3 outline-none transition-colors focus:border-cf-lime";
+const chat = "flex h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-[#25d366] px-6 text-lg font-bold text-[#06210f] transition-colors hover:bg-white";
+const HELLO = "Hi! I’d like to talk about Content Factory.";
 
-/** No booking backend yet: the form opens an email to the team with everything filled in. */
-export function BookForm() {
-  const [need, setNeed] = useState<(typeof NEEDS)[number]>("Both");
-  const [sent, setSent] = useState(false);
+export type CallState = "ask" | "sending" | "sent" | "chat";
+type Props = {
+  /** On the homepage a telephone follows along: it hears what is typed and how the call goes. */
+  onReach?: (v: string) => void;
+  onState?: (s: CallState) => void;
+};
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+/** One thing to fill in, one more if they like. It goes to /api/lead; where that isn't set up, the same details go by WhatsApp. */
+export function BookForm({ onReach, onState }: Props = {}) {
+  const [state, put] = useState<CallState>("ask");
+  const setState = (s: CallState) => {
+    put(s);
+    onState?.(s);
+    if (s === "ask") onReach?.("");
+  };
+  const [text, setText] = useState(HELLO);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const body = [
-      `Name: ${f.get("name")}`,
-      `Email: ${f.get("email")}`,
-      `Brand / website: ${f.get("brand")}`,
-      `Looking for: ${need}`,
-      "",
-      `${f.get("note") || ""}`,
-    ].join("\n");
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Book a call: ${f.get("brand")}`)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    const box = e.currentTarget.elements.namedItem("reach") as HTMLInputElement;
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+    const reach = f.reach.trim(), brand = f.brand.trim();
+    const ok = /^\S+@\S+\.\S+$/.test(reach) || (/^[+\d\s().-]+$/.test(reach) && reach.replace(/\D/g, "").length >= 8);
+    if (!ok) {
+      box.setCustomValidity("That doesn’t look like a phone number or an email.");
+      box.reportValidity();
+      return;
+    }
+    setText(`${HELLO}\nReach me at: ${reach}${brand ? `\nBrand: ${brand}` : ""}`);
+    setState("sending");
+    const ring = onState && new Promise((r) => setTimeout(r, 1900)); // long enough to hear it ring
+    const got = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reach, brand, site: f.site }) }).then((r) => r.ok, () => false);
+    await ring;
+    setState(got ? "sent" : "chat");
   }
 
-  if (sent) {
+  if (state === "sent" || state === "chat")
     return (
-      <div className="rounded-3xl border border-cf-line bg-cf-night-2 p-8" role="status">
-        <p className="font-head text-2xl font-semibold tracking-[-0.03em] text-cf-lime">Your email is ready to send.</p>
-        <p className="mt-3 text-cf-cream-2">
-          Hit send in your mail app and we&apos;ll reply within a working day with a few times that suit you.
+      <div role="status" className="rounded-2xl border border-cf-line-3 bg-cf-night-2 p-6">
+        <p className="font-head text-2xl font-semibold tracking-[-0.03em] text-cf-lime">{state === "sent" ? "Got it." : "One tap left."}</p>
+        <p className="mt-2 text-lg text-cf-cream">
+          {state === "sent" ? "We’ll get back to you within a working day." : "Send your details to us on WhatsApp. The message is already written."}
         </p>
-        <button type="button" onClick={() => setSent(false)} className="mt-6 text-sm text-cf-cream-3 underline underline-offset-4 hover:text-cf-cream">
-          Edit details
-        </button>
+        {state === "chat" && (
+          <a href={whatsapp(text)} target="_blank" rel="noopener" className={`${chat} mt-5`}>
+            <WhatsAppMark /> Send on WhatsApp
+          </a>
+        )}
+        <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-cf-cream-2">
+          {state === "chat" && (
+            <a href={`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent("Book a call")}&body=${encodeURIComponent(text)}`} className="underline underline-offset-4 hover:text-cf-cream">
+              Email it instead
+            </a>
+          )}
+          <button type="button" onClick={() => setState("ask")} className="cursor-pointer underline underline-offset-4 hover:text-cf-cream">
+            Change details
+          </button>
+        </p>
       </div>
     );
-  }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 rounded-3xl border border-cf-line bg-cf-night p-6 sm:space-y-7 sm:p-10">
-      <div className="grid gap-6 sm:grid-cols-2 sm:gap-5">
+    <div>
+      <form onSubmit={onSubmit} className="space-y-3">
         <label className="block">
-          <span className="mb-2.5 block text-sm text-cf-cream-2">Your name</span>
-          <input name="name" required autoComplete="name" className={field} placeholder="Alex Rivera" />
+          <span className="mb-1.5 block font-semibold">Phone or email</span>
+          <input name="reach" required maxLength={120} autoComplete="email" className={field} placeholder="+91 98765 43210" onInput={(e) => {
+            e.currentTarget.setCustomValidity("");
+            onReach?.(e.currentTarget.value);
+          }} />
         </label>
         <label className="block">
-          <span className="mb-2.5 block text-sm text-cf-cream-2">Work email</span>
-          <input name="email" type="email" required autoComplete="email" className={field} placeholder="alex@brand.com" />
+          <span className="mb-1.5 block font-semibold">
+            Brand <span className="font-normal text-cf-cream-2">(optional)</span>
+          </span>
+          <input name="brand" maxLength={120} autoComplete="organization" className={field} placeholder="brand.com" />
         </label>
-      </div>
-      <label className="block">
-        <span className="mb-2.5 block text-sm text-cf-cream-2">Brand or website</span>
-        <input name="brand" required autoComplete="organization" className={field} placeholder="brand.com" />
-      </label>
-
-      <fieldset>
-        <legend className="mb-3 block text-sm text-cf-cream-2">What do you need?</legend>
-        <div className="flex flex-wrap gap-2">
-          {NEEDS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              aria-pressed={need === n}
-              onClick={() => setNeed(n)}
-              className={`rounded-full border px-4 py-2 text-sm transition-colors ${
-                need === n ? "border-cf-lime bg-cf-lime text-black" : "border-cf-line-2 text-cf-cream-2 hover:border-cf-line-3 hover:text-cf-cream"
-              }`}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <label className="block">
-        <span className="mb-2.5 block text-sm text-cf-cream-2">Anything we should know? (optional)</span>
-        <textarea name="note" rows={4} className={`${field} resize-none`} placeholder="Channels you run today, a launch coming up, the page that isn’t converting…" />
-      </label>
-
-      <div className="pt-2">
-        <button type="submit" className="w-full rounded-full bg-cf-lime px-7 py-4 font-semibold text-black transition-transform active:scale-[0.99]">
-          Book my call
+        {/* people never see this one; form-filling robots do */}
+        <input name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+        <button type="submit" disabled={state === "sending"} className="h-13 w-full cursor-pointer rounded-xl bg-cf-lime px-6 text-lg font-bold text-black transition-colors hover:bg-white">
+          {state === "sending" ? (onState ? "Ringing…" : "Sending…") : "Get a call back"}
         </button>
-      </div>
-    </form>
+      </form>
+      <a href={whatsapp(HELLO)} target="_blank" rel="noopener" className={`${chat} mt-3`}>
+        <WhatsAppMark /> Chat on WhatsApp
+      </a>
+    </div>
   );
 }
