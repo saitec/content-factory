@@ -77,3 +77,5 @@ Open http://localhost:3000.
 
 Render frames, master videos and archived renders are not committed (see `.gitignore`); they can be
 regenerated from `blender/` with the scripts.
+
+**Guides:** [How to change something](CONTRIBUTING.md) · [notes for agents](AGENTS.md) · [whose work we use](THIRD-PARTY.md)
