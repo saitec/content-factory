@@ -1,5 +1,7 @@
 # Content Factory
 
+**Hosted version:** https://saitec.github.io/content-factory/
+
 Marketing site for Content Factory, a shopOS studio: an autonomous production studio and creative
 team that runs 24/7, with a Content Factory for channels and a CRO Factory for catalogs.
 
