@@ -4,6 +4,18 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Dev only: lets a phone on the same iPhone hotspot open the dev server by this Mac's address.
   allowedDevOrigins: ["172.20.10.*"],
+  // ShopOS AI Labs is a plain, ready-made page in public/shopos-ai-labs (see its README).
+  async rewrites() {
+    return [{ source: "/shopos-ai-labs", destination: "/shopos-ai-labs/index.html" }];
+  },
+  async headers() {
+    return [
+      {
+        source: "/shopos-ai-labs/:dir(img|fonts|vendor)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
