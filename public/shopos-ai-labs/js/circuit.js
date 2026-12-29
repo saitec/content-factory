@@ -1,7 +1,6 @@
 // The black part of the site is the inside of a circuit. Original to ShopOS: the board is laid out below in code, and lit in the shader (no picture, no model).
 // uWalk 0: looking straight down on the board, with the logo where the chip would sit and every trace running out from it. 1: down between two boards, flying along the traces. 2: the light ahead opens, and the page turns white.
-// The middle is plain black. Towards the edge of the screen the traces come out of it, go softly out of focus, and take on a little colour.
-// Light runs along the traces by itself, slowly, and further as you scroll.
+// The middle is plain black. At the edges of the screen the traces only just show. Now and then a ring of light goes out through them.
 import * as THREE from 'three';
 const TILE = 4, N = 1024, REACH = .06, LONG = 2.6; // size of the board that repeats, its resolution, how far around a trace is measured, the longest trace
 
@@ -42,11 +41,11 @@ export function boardTexture() { // red: how near a trace. green: how far along 
   board = new THREE.DataTexture(px, N, N, THREE.RGBAFormat); Object.assign(board, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: 8, needsUpdate: true }); return board;
 }
 export const circuit = /* glsl */`uniform float uWalk; uniform sampler2D tBoard;
-  const float SHEEN=.3, PULSE=.3, TINT=.34, SOFTEST=.02;                          // brightness of the traces | of the light that runs along them | of the colour at the edge | how far out of focus they are there
+  const float SHEEN=.2, RING=.72, EVERY=9.;                                        // brightness of the traces at the edge | of the ring of light that now and then goes out through them | seconds from one ring to the next
   const float WIDE=.0082;
   float satin(vec2 uv){
     vec2 p=(uv-.5)*vec2(uAspect,1.); p-=texture2D(tFluid,uv).xy*uLook.z*.6; p*=mix(1.5,1.,smoothstep(.45,1.2,uAspect));
-    float edge=smoothstep(.42,1.12,length((uv-.5)*vec2(1.95,1.75))), sharp=1.-edge; // 0: the black middle, behind the words and the pictures. 1: the edge of the screen
+    float far=length((uv-.5)*vec2(1.95,1.75)), edge=smoothstep(.72,1.3,far); // far 0: the middle. edge 0: plain black, behind the words and the pictures. 1: the corners of the screen
     float up=smoothstep(0.,1.,uWalk), rise=clamp(uWalk-1.,0.,1.), go=uAt.y;
     float pitch=mix(-1.5,-.05,up), roll=sin(uTime*.05)*.03*up+rise*.35, yaw=(uAt.x-3.1)*1.2+sin(uTime*.07)*.04;
     p=mat2(cos(roll),-sin(roll),sin(roll),cos(roll))*p;
@@ -56,16 +55,12 @@ export const circuit = /* glsl */`uniform float uWalk; uniform sampler2D tBoard;
     float fade=exp(-max(t-1.6,0.)*.34); if(t>16.) fade=0.;
     vec2 st=b/4.+.5; vec4 m=texture2D(tBoard,st); const float e=.006; vec2 grad=vec2(texture2D(tBoard,st+vec2(e/4.,0.)).r-m.r,texture2D(tBoard,st+vec2(0.,e/4.)).r-m.r)*.06/e;
     vec2 body=vec2(texture2D(tBoard,st+vec2(e/4.,0.)).a-m.a,texture2D(tBoard,st+vec2(0.,e/4.)).a-m.a);
-    float foot=t*.0016/max(abs(d.y),.12), dist=m.r*.06, crisp=smoothstep(WIDE+.0016+foot,WIDE-.0016-foot*.4,dist), wide=WIDE*.55+SOFTEST*edge+foot, line=mix(crisp,exp(-dist*dist/(wide*wide)),smoothstep(0.,.25,edge)), thin=clamp(WIDE*2./(foot+WIDE),0.,1.)*mix(1.,.62,edge);
+    float foot=t*.0016/max(abs(d.y),.12), dist=m.r*.06, line=smoothstep(WIDE+.0016+foot,WIDE-.0016-foot*.4,dist), thin=clamp(WIDE*2./(foot+WIDE),0.,1.);
     vec2 sun=normalize(vec2(-.6,-.8)); float shoulder=smoothstep(.0025,WIDE,dist)*line, lit=max(dot(grad,sun),0.)*shoulder, shade=smoothstep(.03,WIDE,dist)*(1.-line)*max(-dot(grad,sun),0.);
     float pool=.55+.45*sin(b.x*.9+b.y*.6+uTime*.12)*sin(b.y*.7-b.x*.4-uTime*.09);     // a slow, wide light over the black, like satin
-    float s=.016+.018*pool; s-=shade*.018*sharp; s+=line*thin*(.05+.055*pool)+lit*.34*sharp; float chip=smoothstep(.5-.04,.5+.04,m.a); s=mix(s,.03+.02*pool,chip); s+=max(dot(body,-sun),0.)*1.1*thin*sharp;
-    float id=m.b, run=m.g*2.6, speed=.10+.10*fract(id*7.3), head=fract(uTime*speed+go*.22+id*13.7)*4.2-.2, back=head-run, tail=exp(-max(back,0.)*5.)*smoothstep(-.03,.0,back), on=step(.42,fract(id*31.7));
-    float ends=smoothstep(.0,.12,run)*smoothstep(4.,3.4,head+.6), halo=exp(-dist*dist*2600.)*.22; vec3 warm=vec3(1.,.74,.38), hue=fract(id*17.1)<.62?warm:fract(id*17.1)<.76?vec3(1.,.36,.12):fract(id*17.1)<.9?vec3(.32,.5,1.):vec3(.8,.88,1.);
-    float light=tail*ends*on*(1.-chip);
+    float s=.016+.018*pool; s-=shade*.018; s+=line*thin*(.05+.055*pool)+lit*.34; float chip=smoothstep(.5-.04,.5+.04,m.a); s=mix(s,.03+.02*pool,chip); s+=max(dot(body,-sun),0.)*1.1*thin;
     vec2 cc=uv-.5; float r=length(cc*vec2(uAspect,1.)), calm=mix(uLook.w,1.,smoothstep(.12,.62,length(cc*vec2(1.1,1.)))), open=smoothstep(.74,1.,rise);
-    gLight=(hue*light*(line*thin*.75+halo)+vec3(1.)*light*line*thin*.3*smoothstep(.1,0.,back))*fade*edge*PULSE*uLook.x*4.;
-    vec3 tint=mix(mix(vec3(1.,.42,.1),vec3(1.,.72,.3),uv.y),mix(vec3(.95,.3,.16),vec3(.26,.44,1.),uv.y),smoothstep(.15,.85,uv.x)); // the colours of the chip: amber, orange, red, blue
-    gLight+=tint*(line*thin*(.5+.5*pool)+.05)*edge*edge*fade*(1.-chip*.6)*TINT*uLook.x*2.*(1.-open);
+    float at=fract(uTime/EVERY)*4.-.1, off=far-at, ring=(exp(-off*off*(off<0.?28.:260.)))*smoothstep(0.,.35,at)*smoothstep(2.1,1.2,at); // a thin front with a soft trail behind it; then a long pause
+    gLight=mix(vec3(1.,.93,.82),vec3(.86,.92,1.),uv.x)*ring*(line*thin*.16+.006)*mix(.3,1.,smoothstep(.25,.8,far))*(1.-chip*.7)*fade*RING*uLook.x*4.*(1.-open);
     float ahead=(exp(-r*r*26.)*.035*up+exp(-r*r*mix(60.,7.,open))*.2*open)*(.9+.1*sin(uTime*.6));     // the light you are flying towards
     return s*fade*edge*uLook.x*5.*SHEEN+ahead; }`;

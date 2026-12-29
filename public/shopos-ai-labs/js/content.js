@@ -41,10 +41,10 @@ export const work = [
 export const workTitle = ['Some of the brands', 'we’ve helped.'];
 // More brands, shown as logos under the cards. All of them are in the logo strip on shopos.ai. Name, file in img/brands, width in rem (set so they look equally big).
 export const brands = [
-  ['Calvin Klein', 'calvin-klein', 11.5], ['GAP', 'gap', 5.9], ['Nothing', 'nothing', 11.5], ['Armani Exchange', 'armani-exchange', 8],
-  ['Tommy Hilfiger', 'tommy-hilfiger', 12.5], ['Hamleys', 'hamleys', 7.4], ['Amazon Basics', 'amazon-basics', 6.6], ['Nautica', 'nautica', 10.5],
-  ['French Connection', 'french-connection', 10.5], ['Lee Cooper', 'lee-cooper', 7.2], ['Mothercare', 'mothercare', 10.5], ['Gerber', 'gerber', 5.6],
-  ['Raid London', 'raid-london', 9.5], ['John Player Special', 'john-player-special', 4.8], ['Babyshop', 'babyshop', 9.5], ['Splash', 'splash', 7.8],
+  ['Hamleys', 'hamleys', 8], ['Calvin Klein', 'calvin-klein', 11.5], ['GAP', 'gap', 5.9], ['Mothercare', 'mothercare', 10.5],
+  ['Nothing', 'nothing', 11.5], ['Lee Cooper', 'lee-cooper', 7.6], ['Gerber', 'gerber', 5.8], ['Armani Exchange', 'armani-exchange', 8],
+  ['Tommy Hilfiger', 'tommy-hilfiger', 12.5], ['Amazon Basics', 'amazon-basics', 6.6], ['Splash', 'splash', 7.8], ['Nautica', 'nautica', 10.5],
+  ['Raid London', 'raid-london', 9.5], ['Babyshop', 'babyshop', 9.5], ['John Player Special', 'john-player-special', 4.8], ['French Connection', 'french-connection', 10.5],
 ];
 
 // Heading over the companies, and the menu behind the two dots: link, name, what you find there.
