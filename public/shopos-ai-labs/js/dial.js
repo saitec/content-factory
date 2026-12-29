@@ -1,7 +1,7 @@
 // The Memory dial. The names ride one big wheel; the chip beside them (recall.js) is built from the same number (`at`), so they always move together.
 // The scroll sets that number (main.js); dragging the dial or pressing a name moves the scroll. One name is sharp, its neighbours are soft.
 import { win, reduced, updaters } from './stage.js';
-import { story, goTo } from './story.js';
+import { story, goTo, catches } from './story.js';
 import { lab } from './content.js';
 import { recall } from './recall.js';
 const $ = (s) => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), items = lab.cards, N = items.length;
@@ -30,6 +30,7 @@ new IntersectionObserver(([e]) => { show.run(e.isIntersecting); }, { rootMargin:
 
 // Turn it by hand (mouse or pen; a finger already scrolls).
 let drag = null, moved = false; const centre = (i) => { const { top, room } = span(); return top + room / N * (i + .5); };
+catches.push(() => items.map((_, i) => centre(i))); // each name is a stop of the scroll
 btns.forEach((b, i) => { b.onclick = () => { if (!moved) goTo(centre(i)); }; b.addEventListener('focus', () => { if (b.matches(':focus-visible')) goTo(centre(i)); }); });
 pin.addEventListener('pointerdown', (e) => { moved = false; const { top, room } = span(), y = story.root.scrollTop; if (e.pointerType === 'touch' || e.button || y < top - 2 || y > top + room + 2) return; drag = { y: e.clientY, top: y }; });
 addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientY - drag.y; if (!moved && Math.abs(d) < 5) return; moved = true; pin.classList.add('held'); still = 0; story.root.scrollTop = clamp(drag.top - d * span().room / N / (win.h * .34), centre(0), centre(N - 1)); });
