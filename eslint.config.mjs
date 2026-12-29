@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // A ready-made static site, not part of the Next.js code.
+    "public/shopos-ai-labs/**",
   ]),
 ]);
 
