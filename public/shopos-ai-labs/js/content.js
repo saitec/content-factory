@@ -40,6 +40,7 @@ export const work = [
 ];
 export const workTitle = ['Some of the brands', 'we’ve helped.'];
 // More brands, shown as logos under the cards. All of them are in the logo strip on shopos.ai. Name, file in img/brands, width in rem (set so they look equally big).
+export const showLogos = false; // the logo wall is off: the user asked to remove it (2026-12-30)
 export const brands = [
   ['Hamleys', 'hamleys', 8], ['Calvin Klein', 'calvin-klein', 11.5], ['GAP', 'gap', 5.9], ['Mothercare', 'mothercare', 10.5],
   ['Nothing', 'nothing', 11.5], ['Lee Cooper', 'lee-cooper', 7.6], ['Gerber', 'gerber', 5.8], ['Armani Exchange', 'armani-exchange', 8],
