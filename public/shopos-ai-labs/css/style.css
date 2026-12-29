@@ -93,4 +93,4 @@ body:is([data-route=home],[data-route=projects],[data-route=lab],[data-route=wor
 @media(max-width:767px){.brand-wall{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4.5rem}.brand-wall li{height:5.6rem}.brand-wall img{width:calc(var(--w)*.86)}}
 /* plain version, for browsers without graphics support (js/stage.js) */
 .plain body{background:#070708}.plain :is(#gl,.loader canvas){display:none}.plain #story.light{background:#fff}.plain #case-wrap{background:#eef0ea}.plain canvas.mark{background:url(../img/mark.svg) center/11% no-repeat;opacity:1!important;filter:brightness(0) invert(.62)}
-.stops{position:absolute;inset:0 auto auto 0;width:1px;height:0;pointer-events:none}.stops i{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always}#story.touch{scroll-snap-type:y mandatory}
+@media(prefers-reduced-motion:no-preference){#story,.top{touch-action:pinch-zoom}}

@@ -42,7 +42,8 @@ async function navigate() {
   await run(to); if (now.name !== 'case') story.seen = true; now = to; chrome(to.name); settle(); if (to.name !== 'case') measure(); if (menuState.open) K.control = false; moving = false; navigate();
 }
 addEventListener('hashchange', navigate);
-document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; if (a.getAttribute('href') === (location.hash || '#home')) { e.preventDefault(); story.asked = true; navigate(); } }); // same address: go back to the top of that section
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; if (a.getAttribute('href') === (location.hash || '#home')) { e.preventDefault(); story.asked = true; navigate(); } // same address: go back to the top of that section
+  else if (!e.defaultPrevented) { e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); navigate(); } }); // by hand: the browser's own jump to #contact lands short of the end, before the glide can start
 menuState.onToggle = (v) => { if (!moving) K.control = !v && now.name === 'case'; };
 steps(() => (now?.name === 'case' && K.control && K.smooth < 2 ? 'case' : null), (dir) => { if (dir < 0) location.hash = HASH.projects; }); // up from the top of a company page returns to the list
 
