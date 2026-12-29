@@ -6,7 +6,8 @@ import { steps } from './scroll.js'; import { projects, brand } from './content.
 import { loader, setActive, menuState, toggleMenu } from './ui.js';
 const gsap = window.gsap, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], body = document.body;
 
-await Promise.all(['400 20px Sans', '600 20px Sans', 'italic 400 20px Display', '400 20px Display', '400 20px "EB Garamond"'].map((f) => document.fonts.load(f)));
+const fonts = Promise.allSettled(['400 20px Sans', '600 20px Sans', 'italic 400 20px Display', '400 20px Display', '400 20px "EB Garamond"'].map((f) => document.fonts.load(f)));
+await Promise.race([fonts, new Promise((r) => setTimeout(r, 1500))]); // a slow or missing font must not keep the page shut: the words change over when it arrives
 
 // ---- views
 const R = new PagesView(), K = new CaseView(); stage.views = [R, K]; resize(); measure();
