@@ -8,7 +8,7 @@ export const brand = {
 };
 // The end. city and zone: whose time and sky it shows. ways: who writes to us (one link each).
 export const close = {
-  pictures: { day: 'img/end/day.jpg' }, city: 'Bengaluru', zone: 'Asia/Kolkata', title: 'Already building something? Let’s accelerate it.',
+  picture: 'img/end/escalator.jpg', title: 'Already building something? Let’s accelerate it.',
   ways: [{ ask: 'Build with us', subject: 'Building with ShopOS' }, { ask: 'Join the lab', subject: 'Joining the lab' }],
 };
 
