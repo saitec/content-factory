@@ -4,6 +4,7 @@
  * every result comes from a published case study (this repo's Crafeed pages, or shopos.ai/casestudy). The pictures and
  * films are ones we already had (tools/things), and the brain is made in tools/brain. *Between asterisks* is highlighted.
  */
+import type { Tone } from "./marked";
 
 const IMG = "/images/shopos-squares";
 
@@ -45,6 +46,8 @@ export interface Words {
   phone: Place;
   tags?: readonly string[];
   text: string;
+  /** What the picked-out part of it is in. */
+  tone?: Tone;
   /** Lined up on the right, towards its picture. */
   right?: boolean;
 }
@@ -308,7 +311,7 @@ export const work = {
       title: "Cosmix",
       name: { at: [7.4, 29.45, 4, 1], phone: [0.1, 42.45, 4, 1] },
       pieces: [{ ...still("cases/cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", "50% 86%"), at: [9, 30, 6, 6], phone: [1, 43, 7, 7] }],
-      words: [{ at: [4, 31, 5, 1], phone: [1, 50, 6, 2], tags: ["Paid ads"], text: "*7× growth* in Shopify revenue.", right: true }],
+      words: [{ at: [4, 31, 5, 1], phone: [1, 50, 6, 2], tags: ["Paid ads"], text: "*7× growth* in Shopify revenue.", tone: "blue", right: true }],
     },
     {
       id: "coke-zero-zero",
@@ -328,6 +331,7 @@ export const work = {
           phone: [0, 64, 8, 2],
           tags: ["3D films", "AI video", "Stills"],
           text: "We made the launch for social. One film passed *7.2 million views*, another 4.7 million.",
+          tone: "yellow",
         },
       ],
     },
@@ -342,7 +346,7 @@ export const work = {
           spoken: "40 seconds",
         }),
       ],
-      words: [{ at: [6, 56, 7, 1], phone: [0, 74, 8, 2], tags: ["Launch films"], text: "Ten films to launch ARQ, their new brand, *delivered in 24 hours*." }],
+      words: [{ at: [6, 56, 7, 1], phone: [0, 74, 8, 2], tags: ["Launch films"], text: "Ten films to launch ARQ, their new brand, *delivered in 24 hours*.", tone: "green" }],
     },
   ] satisfies readonly Project[] as readonly Project[],
 };
@@ -432,16 +436,18 @@ export const agencies = {
       title: "If we acquire you",
       drawn: "join",
       picture: { print: print("leaping"), ground: ORANGE },
-      text: "You bring the business, the people, the relationships and the ambition. We bring *an AI lab dedicated to marketing*.",
-      points: ["You keep your name and your leaders", "You get our technology and AI expertise", "You work with the other companies in the group"],
+      text: "You bring the people and the ambition. We bring *an AI lab dedicated to marketing*.",
+      tone: "blue",
+      points: ["Keep your name and your leaders", "Get our technology and AI expertise", "Work with the rest of the group"],
       link: { label: "Start a founder conversation", href: "mailto:hi@shopos.ai?subject=Founder%20conversation" },
     },
     {
       title: "If we don’t",
       drawn: "beside",
       picture: { print: print("snap"), ground: PINK },
-      text: "Collaboration doesn’t have to mean acquisition. *Your agency. Your identity.* We help you grow on your own.",
-      points: ["Explore new formats together", "Bring our specialists into a client brief", "Find out where AI could improve how you work"],
+      text: "*Your agency. Your identity.* We help you grow on your own.",
+      tone: "yellow",
+      points: ["Explore new formats together", "Bring in our specialists", "Find out where AI could help"],
       link: { label: "Explore a collaboration", href: "mailto:hi@shopos.ai?subject=Agency%20collaboration" },
     },
   ],

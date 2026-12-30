@@ -166,7 +166,7 @@ export function Lively({ lines, at, moving }: { lines: readonly (readonly string
         <span key={line.join()} className={css.line}>
           {/* On a phone the parts of a line go under each other */}
           {line.map((part, i) => (
-            <span key={part}>{i < line.length - 1 ? part.split(" ").flatMap((text) => [word(text), " "]) : <Picked className={css.accent}>{word(part)}</Picked>}</span>
+            <span key={part}>{i < line.length - 1 ? part.split(" ").flatMap((text) => [word(text), " "]) : <Picked className={css.accent} tone="pink">{word(part)}</Picked>}</span>
           ))}
         </span>
       ))}

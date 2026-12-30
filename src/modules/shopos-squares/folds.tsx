@@ -33,7 +33,7 @@ export function Hero({ moving }: { moving: boolean }) {
           <Lively lines={hero.lines} at={0.02} moving={moving} />
         </h1>
         <p className={`${css.lead} ${css.room}`} data-pop="rise" data-at={0.08}>
-          <Marked text={hero.text} />
+          <Marked text={hero.text} tone="blue" />
         </p>
         <nav className={css.choice} aria-label="Who are you?" data-pop="rise" data-at={0.12}>
           {hero.choice.map(({ label, href }) => (

@@ -15,10 +15,10 @@ export function Agencies() {
         {title}
       </h2>
       <p className={`${css.workText} ${css.room}`}>
-        <Marked text={text} />
+        <Marked text={text} tone="orange" />
       </p>
       <div className={`${css.sheet} ${css.ways}`}>
-        {ways.map(({ title, drawn, picture, text, points, link }) => (
+        {ways.map(({ title, drawn, picture, text, tone, points, link }) => (
           <article key={title} className={css.way} style={{ "--colour": picture.ground } as CSSProperties}>
             <div className={css.wayPaper}>
               <span className={css.wayDrawn} aria-hidden>
@@ -30,7 +30,7 @@ export function Agencies() {
               </span>
               <h3>{title}</h3>
               <p>
-                <Marked text={text} />
+                <Marked text={text} tone={tone} />
               </p>
               <ul>
                 {points.map((point) => (
