@@ -145,6 +145,12 @@ const NOTES = {
   friend: [3.4, 2.4, (c) => { say(c, "watched twice", 0.15, 0.8, { size: 0.48, turn: -3 }); say(c, "sent to a friend", 0.1, 1.6, { size: 0.44, turn: -3 }); arrow(c, [[2.2, 1.85], [2.7, 2.0], [3.2, 1.8]]); }],
   past: [3.6, 2.4, (c) => { say(c, "they scroll past", 0.2, 0.75, { size: 0.46, turn: 2 }); say(c, "why though?", 0.6, 1.6, { size: 0.5, colour: RED, turn: 1 }); arrow(c, [[0.8, 1.05], [0.45, 1.2], [0.15, 1.05]]); }],
   best: [3.6, 2, (c) => { arrow(c, [[1.1, 0.75], [0.7, 0.55], [0.2, 0.7]], { colour: RED }); say(c, "this one!", 0.6, 1.35, { colour: RED, turn: -3 }); }],
+  // Beside the last folder: the lab and the studios, and what goes round between them
+  loop: [3.6, 1.9, (c) => {
+    ring(c, 0.72, 0.98, 0.56, 0.54, { colour: RED, w: 0.045 }); say(c, "think", 0.36, 1.08, { size: 0.36 });
+    ring(c, 2.88, 0.98, 0.56, 0.54, { w: 0.042 }, -1.2, 1.05); say(c, "do", 2.66, 1.12, { size: 0.46 });
+    arrow(c, [[1.24, 0.5], [1.78, 0.28], [2.34, 0.5]], { w: 0.038 }); arrow(c, [[2.34, 1.46], [1.8, 1.68], [1.26, 1.46]], { colour: RED, w: 0.038 });
+  }],
   // The small ones round the name on the opening: what gets drawn on the wall in a marketing meeting
   circles: [2, 2, (c) => { ring(c, 1, 1.02, 0.86, 0.86, { w: 0.045 }, -1.4, 1.06); ring(c, 1, 0.92, 0.58, 0.56, { w: 0.042 }, -2, 1.06); ring(c, 1, 0.8, 0.31, 0.27, { w: 0.045, colour: RED }, -1.7, 1.08); say(c, "why", 0.79, 0.88, { size: 0.32, colour: RED }); say(c, "how", 0.81, 1.35, { size: 0.31 }); say(c, "what", 0.77, 1.74, { size: 0.31 }); }],
   steps: [2, 2, (c) => { say(c, "look", 0.1, 0.5, { size: 0.42 }); arrow(c, [[0.62, 0.55], [0.8, 0.62], [0.88, 0.76]], { w: 0.036, head: 0.14 }); say(c, "think", 0.58, 1.12, { size: 0.42 }); arrow(c, [[1.2, 1.18], [1.36, 1.26], [1.43, 1.4]], { w: 0.036, head: 0.14 }); say(c, "do", 1.28, 1.8, { size: 0.5, colour: RED }); line(c, [[1.24, 1.9], [1.7, 1.86]], { colour: RED, w: 0.042 }); }],

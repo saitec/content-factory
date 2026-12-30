@@ -1,7 +1,7 @@
 """
 The walking billboard of the opening, from the one among the page's pictures, turned to face left, with our line on it:
 python3 tools/name/billboard.py
-face.png is the line, set in the page's own serif (Newsreader 650, 232px on 1200 x 600).
+face.png is the line, set in the page's own serif (Newsreader 650, 218px on 1200 x 600).
 """
 import glob, os, sys
 sys.path += glob.glob(os.path.expanduser("~/Library/Python/*/lib/python/site-packages"))

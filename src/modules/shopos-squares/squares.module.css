@@ -253,19 +253,64 @@
 .name > img {
   width: calc(5.6 * var(--e));
 }
-/* "AI Lab", scribbled under it from where the name begins */
-.name > .lab {
-  width: calc(3.3 * var(--e));
-  margin-top: calc(0.05 * var(--e));
-  animation: written 0.9s cubic-bezier(0.5, 0, 0.2, 1)
-    calc(var(--start) + 2.1s) backwards;
+/* "AI Lab" under it from where the name begins, each letter on a paper of its own, stuck on one after another */
+.lab {
+  display: flex;
+  justify-content: space-between;
+  width: calc(2.3 * var(--e));
+  margin-top: calc(0.06 * var(--e));
 }
-@keyframes written {
+.cut {
+  display: block;
+  width: calc(var(--w) * 0.42 * var(--e));
+  height: calc(0.62 * var(--e));
+  margin-top: calc(var(--down) * 0.4 * var(--e));
+  rotate: var(--turn);
+  filter: drop-shadow(
+    0 calc(0.01 * var(--e)) calc(0.015 * var(--e)) rgb(40 34 24 / 0.24)
+  );
+  animation: stuck 0.42s cubic-bezier(0.2, 1.2, 0.35, 1)
+    calc(var(--start) + 2.1s + var(--n) * 0.12s) backwards;
+}
+/* A word of its own */
+.cut:nth-child(3) {
+  margin-left: calc(0.06 * var(--e));
+}
+.cut > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--paper-colour) url("/images/shopos-squares/paper.webp") 0 0 /
+    160px;
+  background-blend-mode: multiply;
+  clip-path: polygon(
+    0.6% 2%,
+    38% 0,
+    99% 1.6%,
+    100% 52%,
+    99.2% 98.6%,
+    55% 100%,
+    0 98%,
+    1% 40%
+  );
+}
+.cut img {
+  width: auto;
+  max-width: 84%;
+  max-height: 78%;
+}
+.cut:nth-child(4) img {
+  max-height: 62%;
+}
+.cut img[data-light] {
+  filter: invert(1) brightness(1.1);
+}
+@keyframes stuck {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
+    opacity: 0;
+    scale: 1.35;
+    rotate: 6deg;
   }
 }
 /* It comes up at the bottom right and stops with its board above the edge of the screen; its legs are there further down */
@@ -297,7 +342,10 @@
   --ball: 0.42em;
   --pad: clamp(0px, (1lh - 1.26em) / 2, 0.16em);
   padding: var(--pad) 0.1em;
-  background: linear-gradient(var(--picked) 0 0) no-repeat;
+  /* The bar, and on its front the stem of the handle that pulls it */
+  background:
+    linear-gradient(var(--pick) 0 0) 100% 0 / 0 100% no-repeat,
+    linear-gradient(var(--picked) 0 0) 0 0 / 100% 100% no-repeat;
   color: inherit;
 }
 .last {
@@ -328,23 +376,48 @@
   left: calc(0.1em - var(--ball) / 2);
   rotate: 180deg;
 }
-/* The words stand there plain first; it comes over them once they are well up the screen: a handle, the bar, the other handle */
+/* The words stand there plain first; once they are well up the screen a handle comes, pulls the bar over them from the
+   first letter to the last, line by line and always at the same speed, and stays at the end */
 .marker,
 .accent {
+  --time: calc(0.3s + var(--long) * 0.034s);
   --picked: color-mix(in srgb, var(--pick) 62%, var(--ground));
-  transition: background-size 1.8s cubic-bezier(0.5, 0, 0.2, 1) 0.35s;
 }
-:is(.marker, .accent) .grip {
-  transition: opacity 0.3s ease-out 0.25s;
+.root[data-moving="yes"] :is(.marker, .accent)[data-on] {
+  animation: sweep var(--time) linear 0.2s backwards;
 }
-:is(.marker, .accent) .grip[data-end] {
-  transition-delay: 1.9s;
+@keyframes sweep {
+  from {
+    background-position:
+      0 0,
+      0 0;
+    background-size:
+      max(2px, 0.08em) 100%,
+      0% 100%;
+  }
+  to {
+    background-position:
+      100% 0,
+      0 0;
+    background-size:
+      max(2px, 0.08em) 100%,
+      100% 100%;
+  }
 }
 .root[data-moving="yes"] :is(.marker, .accent):not([data-on]) {
-  background-size: 0% 100%;
+  background-size:
+    0 100%,
+    0% 100%;
 }
-.root[data-moving="yes"] :is(.marker, .accent):not([data-on]) .grip {
+.root[data-moving="yes"] :is(.marker, .accent) .grip {
   opacity: 0;
+}
+.root[data-moving="yes"] :is(.marker, .accent)[data-on] .grip {
+  opacity: 1;
+  transition: opacity 0.15s ease-out 0.1s;
+}
+.root[data-moving="yes"] :is(.marker, .accent)[data-on] .grip[data-end] {
+  transition-delay: calc(0.15s + var(--time));
 }
 /* A block of its own, with the handles down its sides */
 .accent {
@@ -641,8 +714,7 @@
   /* Over the clean sheet of the headline */
   z-index: 1;
   display: flex;
-  gap: 10px;
-  align-items: center;
+  align-items: flex-end;
   justify-content: flex-end;
   grid-row: 2;
   grid-column: 1;
@@ -665,12 +737,76 @@
   grid-row: 3;
   margin-top: var(--square);
 }
+/* What it all adds up to, between the first two folders, before how the roll-up works */
+.fresh {
+  position: absolute;
+  top: calc(2.5 * var(--square));
+  left: calc(4.4 * var(--square));
+  width: calc(6.2 * var(--square));
+  text-align: center;
+}
+/* Beside the last folder */
+.effect {
+  position: absolute;
+  top: calc(18 * var(--square));
+  left: calc(8 * var(--square));
+  width: calc(8 * var(--square));
+}
+.effect h2 {
+  padding: 0 calc(0.16 * var(--square));
+  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.effect p {
+  height: calc((var(--high) + 1) * var(--square));
+  padding: 0 calc(0.16 * var(--square));
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-wrap: pretty;
+}
+.fresh h2 {
+  font: 400 calc(0.58 * var(--square)) / calc(0.8 * var(--square)) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* The folders, and the dotted line that joins them: on a layer of its own, or each dot would have them drawn again */
+.linked {
+  position: relative;
+}
+.thread {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(22 * var(--square));
+  overflow: visible;
+  fill: #ff5a00;
+  will-change: transform;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.thread path {
+  fill: none;
+  stroke: #b9b5aa;
+  stroke-width: 0.075;
+  stroke-linecap: round;
+}
+.thread circle {
+  opacity: 0;
+}
+.thread[data-on="yes"] circle {
+  opacity: 1;
+}
+.hero .sheet:has([data-busy="yes"]) :is(.thread, .fresh, .effect) {
+  opacity: 0.06;
+}
 /* The roll-up in one line, by the hand that wrote the notes, down the middle */
 .rollUp {
-  --by: 1;
+  --by: 0.84;
   position: absolute;
-  top: calc(3.8 * var(--square));
-  left: calc(5.45 * var(--square));
+  top: calc(9 * var(--square));
+  left: calc(5.4 * var(--square));
   display: grid;
   justify-items: start;
   transition: opacity 0.25s ease;
@@ -851,16 +987,22 @@
   width: auto;
   height: calc(0.44 * var(--square));
 }
-/* Two lines high in itself */
-.folder[data-folder="sloosh"] .logo img {
+/* Two lines high in itself, or with a letter that hangs far down */
+.folder:is([data-folder="sloosh"], [data-folder="voice-agents"]) .logo img {
   height: calc(0.62 * var(--square));
 }
 .kind {
-  color: #5f5c54;
-  font: 500 clamp(13px, 0.21 * var(--square), 18px) / 1.25 var(--text);
+  align-self: start;
+  margin-left: -0.15em;
+  padding: 0.36em 0.72em 0.4em;
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--colour) 40%, #fff);
+  color: #000;
+  font: 500 clamp(11px, 0.2 * var(--square), 17px) / 1.15 var(--text);
+  white-space: nowrap;
 }
 .does {
-  margin-top: 0.16em;
+  margin-top: 0.5em;
   font: 600 clamp(15px, 0.26 * var(--square), 23px) / 1.17 var(--text);
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -1010,6 +1152,22 @@
 .words p {
   font: 400 var(--copy) / var(--lead) var(--text);
   text-wrap: balance;
+}
+/* The first has a button under it, before the brain */
+.words[data-first] {
+  --rows: calc(var(--high) + 2);
+}
+.words[data-last] {
+  --rows: calc(var(--high) + 2);
+}
+/* On the last whole square of the room */
+.words .bar {
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+}
+.words[data-middle] .bar {
+  left: calc((var(--cols) - var(--wide)) / 2 * var(--square));
 }
 /* A point, one square wide: everything is placed from there, and seen from straight in front of it */
 .stage {
@@ -1537,19 +1695,86 @@
   }
 }
 
-/* A postcard: the message, a line down the middle, and who it is from */
+/* The page to get in touch from: a few words, and beside them the postcard, all on one screen */
+.desk {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  width: calc(18 * var(--square));
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: round(
+      up,
+      max(2 * var(--square), 50svh - 4.5 * var(--square)),
+      var(--square)
+    )
+    0 calc(0.5 * var(--square));
+}
+.homeward {
+  position: absolute;
+  top: 41px;
+  left: calc(0.16 * var(--square));
+}
+.homeward img {
+  display: block;
+  width: auto;
+  height: 30px;
+}
+.greeting {
+  --cols: 5;
+}
+.greeting h1 {
+  --rows: 1;
+  font: 400 calc(0.8 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.greeting div {
+  --rows: 4;
+  padding-top: calc(0.16 * var(--square));
+  font: 400 var(--copy) / var(--lead) var(--text);
+}
+.greeting p {
+  text-wrap: pretty;
+}
+.hello {
+  display: block;
+  width: calc(2 * var(--square));
+  margin: calc(1.6 * var(--square)) 0 0 calc(1.5 * var(--square));
+}
+.greeting a {
+  display: inline-block;
+  margin-top: var(--lead);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+/* A postcard: the message, a line down the middle, and who it is from. It is put down on the page as that opens */
 .postcard {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: calc(14 * var(--square) - 7px);
-  height: calc(var(--rows) * var(--square) - 7px);
-  margin: calc(2 * var(--square) + 4px) auto calc(4 * var(--square));
+  width: calc(12 * var(--square) - 7px);
+  min-height: calc(var(--rows) * var(--square) - 7px);
+  margin: 4px 3px 0 4px;
   background: #fff;
   box-shadow: 0 calc(0.08 * var(--square)) calc(0.6 * var(--square))
     rgb(60 50 30 / 0.09);
   font: 400 var(--copy) / var(--lead) var(--text);
   --rows: 9;
+}
+.root[data-moving="yes"] .postcard {
+  animation: posted 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+@keyframes posted {
+  from {
+    opacity: 0;
+    translate: 0 calc(1.2 * var(--square));
+    rotate: 2.5deg;
+  }
 }
 .postcard::before {
   content: "";
@@ -1741,7 +1966,7 @@
 /* The clients, two and two down the page: --x and --y are where the picture is on the grid, --tx and --ty where the name
    goes, and --ax and --ay the rest */
 .projects {
-  height: calc(58 * var(--square));
+  height: calc(75 * var(--square));
 }
 /* On whole squares of the sheet: which ones is in the content (content.ts, piece.tsx) */
 .spot {
@@ -1875,6 +2100,85 @@
   text-align: center;
   text-wrap: balance;
 }
+.workText[data-short] {
+  --rows: 1;
+}
+.workText[data-tall] {
+  --cols: 12;
+}
+/* Over the work that has no case study */
+.workMore {
+  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+/* The way to its case study, on the squares under what it says */
+.about .bar {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+.about[data-right] .bar {
+  right: 0;
+  left: auto;
+}
+/* A number as large as its block, and what it counts */
+.people {
+  height: calc(9 * var(--square));
+  margin-top: var(--square);
+}
+/* For brands, or for agencies */
+.withUs {
+  position: relative;
+  width: calc(18 * var(--square));
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 28px 0 var(--square);
+}
+.withUs .homeward {
+  left: calc(var(--square) + 0.16 * var(--square));
+}
+.sides {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: max-content;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(24 20 14 / 0.1);
+}
+.sides::before {
+  content: "";
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 22px;
+  background: var(--ink);
+  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sides[data-at="agencies"]::before {
+  translate: 100%;
+}
+.sides button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 1.3em;
+  font: 500 17px/1 var(--text);
+  transition: color 0.25s;
+}
+.sides button[aria-pressed="true"] {
+  color: #fff;
+}
+.withUs .workIntro {
+  margin-top: var(--square);
+}
+.withUs .ways {
+  margin-top: var(--square);
+}
 .workIntro[data-long] {
   --cols: 12;
 }
@@ -1930,7 +2234,7 @@
   height: 100%;
   object-fit: contain;
 }
-.way h3 {
+.way h2 {
   margin-bottom: calc(0.25 * var(--square));
   font: 500 calc(0.76 * var(--square)) / var(--square) var(--text);
   letter-spacing: -0.03em;
@@ -1992,13 +2296,344 @@
     background: #000;
     color: #fff;
   }
+  .bar:hover,
   .callout:hover {
     background: var(--pick);
     color: #000;
   }
-  :is(.wayLink, .callout):hover .onward {
+  :is(.wayLink, .callout, .bar):hover .onward {
     translate: 0.2em 0;
   }
+}
+/* A way on: as black and as square as the block that leads to all the experiments */
+.bar {
+  position: relative;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(var(--wide) * var(--square) - 7px);
+  height: calc(var(--square) - 7px);
+  margin: 4px 0 0 4px;
+  padding: 0 calc(0.2 * var(--square)) 0 calc(0.28 * var(--square));
+  background: #000;
+  color: #fff;
+  font: 500 clamp(16px, 0.29 * var(--square), 24px) / 1 var(--text);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+/* A little more to hit than there is to see */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.bars {
+  display: flex;
+  justify-content: center;
+}
+.closing {
+  padding-bottom: calc(3 * var(--square));
+}
+.closing .bars {
+  margin-top: var(--square);
+}
+/* A page of its own: About, Brand Memory, a case study (inner-page.tsx) */
+.inner {
+  position: relative;
+  width: calc(16 * var(--square));
+  margin: 0 auto;
+  padding-top: calc(2 * var(--square));
+}
+.part {
+  padding-top: calc(3 * var(--square));
+  scroll-margin-top: calc(-1 * var(--square));
+}
+.top .board {
+  margin-top: 0;
+}
+.titled {
+  position: relative;
+}
+.top:not([data-named]) {
+  padding-top: calc(1 * var(--square));
+}
+.top:not([data-named]) .board {
+  margin-top: var(--square);
+}
+/* The title on the left and its text on the right. How high either is comes from how many letters it has, how many go in a
+   square of its width (--fit), and how many of its lines go in one of height (--lines) */
+.says {
+  --from: 1;
+  --cols: 7;
+  display: grid;
+  grid-template-columns: repeat(2, calc(7 * var(--square)));
+  align-items: start;
+  padding-left: calc(1 * var(--square));
+}
+.heading,
+.large,
+.steps li {
+  --rows: round(
+    up,
+    calc(
+      var(--letters) * 1.09 / (var(--fit) * (var(--cols) - 0.32)) / var(--lines)
+    ),
+    1
+  );
+}
+.heading {
+  --fit: 3.7;
+  --lines: 1;
+  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.heading > span,
+.large > span {
+  display: block;
+  text-wrap: balance;
+}
+.large {
+  --fit: 6.1;
+  --lines: 2;
+  font: 400 calc(0.33 * var(--square)) / calc(0.5 * var(--square)) var(--text);
+  letter-spacing: -0.01em;
+}
+.large > span {
+  text-wrap: pretty;
+}
+/* The first of a page is larger, and has a square more */
+.top .says {
+  grid-template-columns: calc(8 * var(--square)) calc(6 * var(--square));
+}
+h1.heading {
+  --cols: 8;
+  --fit: 3.4;
+  font-size: calc(0.67 * var(--square));
+}
+.top .large {
+  --cols: 6;
+}
+/* One over the other */
+.part[data-middle] .says {
+  --cols: 12;
+  display: block;
+  padding: 0 calc(2 * var(--square));
+  text-align: center;
+}
+.part[data-middle] .heading {
+  --fit: 3;
+  font-size: calc(0.72 * var(--square));
+}
+.part[data-middle] .large {
+  --cols: 10;
+  margin: 0 auto;
+  translate: 0 0;
+}
+.part[data-middle] .large > span {
+  text-wrap: balance;
+}
+.board {
+  height: calc(var(--tall) * var(--square));
+  margin-top: var(--square);
+}
+.onwards {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--square) 0 0 calc(8 * var(--square));
+}
+.part[data-middle] .onwards,
+.after .onwards {
+  justify-content: center;
+  margin-left: 0;
+}
+.after {
+  padding-top: calc(2 * var(--square));
+}
+/* Numbers as large as their blocks */
+.figures {
+  height: calc(4 * var(--square));
+  margin-top: var(--square);
+}
+.figures li {
+  position: absolute;
+  top: calc(var(--row, 0) * var(--square) + 4px);
+  left: calc(var(--from) * var(--square) + 4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(var(--cols) * var(--square) - 7px);
+  height: calc(3 * var(--square) - 7px);
+  padding: calc(0.3 * var(--square)) calc(0.3 * var(--square))
+    calc(0.28 * var(--square));
+  font: 400 calc(0.3 * var(--square)) / 1.25 var(--text);
+  text-wrap: balance;
+}
+.figures b {
+  font: 500 calc(1.05 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.figures li:nth-child(1) {
+  --from: 1;
+  --cols: 4;
+}
+.figures li:nth-child(2) {
+  --from: 6;
+  --cols: 4;
+  --row: 1;
+}
+.figures li:nth-child(3) {
+  --from: 11;
+  --cols: 4;
+}
+.figures[data-count="2"] li:nth-child(1) {
+  --cols: 6;
+}
+.figures[data-count="2"] li:nth-child(2) {
+  --from: 8;
+  --cols: 7;
+}
+.steps {
+  margin-top: var(--square);
+}
+.steps li {
+  --cols: 14;
+  /* Its text has nine of them */
+  --rows: calc(
+    1 +
+      round(
+        up,
+        calc(var(--letters) * 1.09 / (6.1 * 8.6) / 2),
+        1
+      )
+  );
+  display: grid;
+  grid-template-columns: calc(5 * var(--square)) 1fr;
+  align-items: center;
+  margin: 0 auto;
+  font: 400 calc(0.33 * var(--square)) / calc(0.5 * var(--square)) var(--text);
+  letter-spacing: -0.01em;
+}
+.steps li::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(0.16 * var(--square)) auto;
+  height: 1px;
+  background: rgb(0 0 0 / 0.16);
+}
+.steps h3 {
+  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.steps p {
+  text-wrap: balance;
+}
+/* Pictures with a few words under them, four squares wide each */
+.deal {
+  --say: 2;
+  --tall: calc((4 + var(--say)) * var(--square));
+  height: calc(2 * var(--tall) + 3 * var(--square));
+  margin-top: calc(2 * var(--square));
+}
+.deal[data-count="3"] {
+  height: calc(var(--tall) + var(--square));
+}
+.deal[data-count="4"] {
+  height: calc(var(--tall) + var(--square));
+}
+.deal li {
+  position: absolute;
+  top: calc(var(--row, 0) * var(--square) + var(--under, 0) * (var(--tall) + 2 * var(--square)));
+  left: calc(var(--from) * var(--square));
+  width: calc(4 * var(--square));
+}
+.deal li:nth-child(1) {
+  --from: 1;
+}
+.deal li:nth-child(2) {
+  --from: 6;
+  --row: 1;
+}
+.deal li:nth-child(3) {
+  --from: 11;
+}
+.deal li:nth-child(4) {
+  --from: 3;
+  --under: 1;
+}
+.deal li:nth-child(5) {
+  --from: 9;
+  --under: 1;
+  --row: 1;
+}
+.deal[data-count="4"] li {
+  --under: 0;
+  --from: calc((var(--nth) - 1) * 4);
+}
+.deal[data-count="4"] li:nth-child(1) {
+  --nth: 1;
+}
+.deal[data-count="4"] li:nth-child(2) {
+  --nth: 2;
+}
+.deal[data-count="4"] li:nth-child(3) {
+  --nth: 3;
+}
+.deal[data-count="4"] li:nth-child(4) {
+  --nth: 4;
+  --row: 1;
+}
+.dealt {
+  display: block;
+  height: calc(3 * var(--square) - 7px);
+  margin: 4px 3px 3px 4px;
+}
+.dealt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dealt[data-print] img {
+  object-fit: contain;
+}
+/* Over the top edge of its picture, as the clients' names are */
+.over {
+  position: absolute;
+  top: calc(-0.56 * var(--square));
+  left: calc(0.3 * var(--square));
+  z-index: 1;
+  color: var(--pick);
+  font-size: calc(0.62 * var(--square));
+  font-weight: 700;
+  line-height: var(--square);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.deal li:nth-child(even) .over {
+  left: calc(0.9 * var(--square));
+}
+.told {
+  --cols: 4;
+  --rows: calc(1 + var(--say));
+  display: block;
+  font: 400 var(--copy) / var(--lead) var(--text);
+}
+.told h3 {
+  display: flex;
+  align-items: center;
+  height: var(--square);
+  font: 500 calc(0.36 * var(--square)) / 1.1 var(--text);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .trials {
   height: calc(9 * var(--square));
@@ -2123,7 +2758,7 @@
   .arriving,
   .scene,
   .vignette,
-  .lab,
+  .cut,
   .billboard img,
   .aside,
   .scribble,
@@ -2144,7 +2779,7 @@
   .arriving {
     display: none;
   }
-  .lab,
+  .cut,
   .billboard img,
   .aside,
   .scribble,
@@ -2326,14 +2961,28 @@
   .ways {
     --rows: 11;
   }
-  .postcard {
-    --rows: 10;
-  }
 }
 /* Upright tablets, and windows about as wide */
 @media (max-width: 1000px) {
+  /* The words over the postcard */
+  .desk {
+    display: block;
+    width: calc(14 * var(--square));
+    padding: calc(3 * var(--square)) 0 var(--square);
+  }
+  .greeting {
+    --cols: 10;
+    margin-bottom: var(--square);
+  }
+  .hello {
+    display: none;
+  }
+  .greeting div {
+    --rows: 3;
+  }
   .postcard {
     --rows: 11;
+    width: auto;
   }
   .root {
     --cell: 11.5vw;
@@ -2357,6 +3006,9 @@
 }
 
 @media (min-width: 769px) and (max-width: 1000px) {
+  .deal {
+    --say: 3;
+  }
   .spot[data-mid] {
     --x: var(--mx);
     --y: var(--my);
@@ -2384,15 +3036,131 @@
     margin-left: 0;
   }
 
-  .workText {
+  .workText,
+  .workText[data-tall] {
     --cols: 8;
     --rows: calc(var(--high) + 1);
+  }
+  .workText[data-tall] {
+    --rows: calc(var(--high) + 2);
   }
   .trials {
     height: calc(13 * var(--square));
   }
+  .bar {
+    --wide: var(--narrow) !important;
+  }
+  .deal,
+  .deal[data-count] {
+    --say: 2;
+    display: grid;
+    gap: calc(2 * var(--square));
+    height: auto;
+  }
+  .deal li,
+  .deal[data-count] li {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: auto;
+  }
+  .dealt {
+    height: calc(5 * var(--square) - 7px);
+  }
+  .over {
+    font-size: calc(0.86 * var(--square));
+  }
+  .told {
+    --cols: 8;
+  }
+  .told h3 {
+    font-size: calc(0.46 * var(--square));
+  }
+  .inner {
+    width: calc(8 * var(--square));
+  }
+  .part {
+    padding-top: calc(2 * var(--square));
+  }
+  .says,
+  .part[data-middle] .says {
+    --cols: 8;
+    display: block;
+    padding: 0;
+    text-align: left;
+  }
+  .part[data-middle] .large {
+    --cols: 8;
+  }
+  .heading,
+  h1.heading,
+  .part[data-middle] .heading {
+    --cols: 8;
+    --fit: 3.55;
+    font-size: calc(0.62 * var(--square));
+  }
+  .large,
+  .top .large {
+    --cols: 8;
+    --fit: 4.85;
+    font-size: calc(0.41 * var(--square));
+  }
+  .board {
+    height: calc(var(--narrow) * var(--square));
+  }
+  .onwards,
+  .part[data-middle] .onwards,
+  .after .onwards {
+    justify-content: start;
+    margin-left: 0;
+  }
+  .figures,
+  .figures[data-count] {
+    display: grid;
+    height: auto;
+  }
+  .figures[data-count] li:nth-child(n) {
+    --cols: 8;
+    position: static;
+    margin: 4px 0 3px 4px;
+    font-size: calc(0.41 * var(--square));
+  }
+  .figures b {
+    font-size: calc(1.3 * var(--square));
+  }
+  .steps li {
+    --cols: 8;
+    --rows: calc(
+      2 +
+        round(
+          up,
+          calc(var(--letters) * 1.09 / (4.85 * 7.6) / 2),
+          1
+        )
+    );
+    display: block;
+    padding-top: calc(0.5 * var(--square));
+    font-size: calc(0.41 * var(--square));
+  }
+  .steps h3 {
+    font-size: calc(0.76 * var(--square));
+  }
+  .effect {
+    position: static;
+    width: auto;
+    padding-bottom: var(--square);
+  }
+  .effect h2 {
+    font-size: calc(0.76 * var(--square));
+  }
+  .effect p {
+    height: calc((var(--high) + 1) * var(--square));
+  }
   .projects {
-    height: calc(76 * var(--square));
+    height: calc(98 * var(--square));
+  }
+  .people {
+    height: calc(13 * var(--square));
   }
   .spot {
     --x: var(--px);
@@ -2412,11 +3180,22 @@
   .about[data-right] ul {
     justify-content: flex-start;
   }
+  .about[data-right] .bar {
+    right: auto;
+    left: 0;
+  }
   .workIntro,
   .workIntro[data-long] {
     --cols: 8;
     --rows: 2;
     font-size: calc(0.76 * var(--square));
+  }
+  /* Its second half is long */
+  .workIntro[data-tight] {
+    font-size: calc(0.54 * var(--square));
+  }
+  .workIntro[data-tight] .marker {
+    white-space: nowrap;
   }
   .hero .headline {
     --cols: 8;
@@ -2437,11 +3216,26 @@
   .choice {
     grid-row: 3;
     justify-self: start;
-    height: calc(1.5 * var(--square));
-    padding-left: calc(0.16 * var(--square));
+    height: calc(1 * var(--square));
+  }
+  .fresh {
+    position: static;
+    width: auto;
+    padding: calc(0.4 * var(--square)) calc(0.16 * var(--square)) 0;
+    text-align: left;
+  }
+  .fresh h2 {
+    font-size: calc(0.76 * var(--square));
+    line-height: var(--square);
+  }
+  .thread {
+    height: calc(68 * var(--square));
+  }
+  .thread path {
+    stroke-width: 0.11;
   }
   .rollUp {
-    --by: 1.42;
+    --by: 1.2;
     position: static;
     padding: calc(0.4 * var(--square)) 0 calc(2 * var(--square))
       calc(0.2 * var(--square));
@@ -2470,9 +3264,6 @@
   }
   .postcard {
     grid-template-columns: none;
-    width: calc(100% - 7px);
-    height: auto;
-    margin: calc(var(--square) + 4px) 4px calc(3 * var(--square));
   }
   .postcard::before {
     display: none;
@@ -2492,7 +3283,7 @@
   /* Under each other, each with its film on top */
   .folders {
     display: grid;
-    gap: var(--square);
+    gap: calc(2 * var(--square));
     height: auto;
     scroll-margin-top: var(--square);
     padding-bottom: calc(2 * var(--square));
@@ -2515,7 +3306,15 @@
       calc(0.34 * var(--square)) calc(0.34 * var(--square));
   }
   .logo {
+    margin-bottom: calc(0.3 * var(--square));
     font-size: calc(0.4 * var(--square));
+  }
+  /* Up here, over the notch, there is room for the longest */
+  .kind {
+    margin-bottom: auto;
+    padding: 0.4em 0.6em 0.44em;
+    font-size: clamp(10.5px, 0.255 * var(--square), 17px);
+    letter-spacing: -0.01em;
   }
   .logo img {
     height: calc(0.48 * var(--square));
@@ -2577,7 +3376,7 @@
   }
   /* Its title takes two lines */
   .words[data-first] {
-    --rows: calc(var(--high) + 2);
+    --rows: calc(var(--high) + 4);
   }
   .words[data-first] h2 {
     white-space: normal;
@@ -2589,6 +3388,36 @@
     right: 14px;
     width: 46px;
     height: 46px;
+  }
+  .homeward {
+    top: 24px;
+  }
+  .homeward img {
+    height: 26px;
+  }
+  .desk {
+    width: calc(8 * var(--square));
+    padding-top: calc(2 * var(--square));
+  }
+  /* The switch goes under the logo and the menu */
+  .withUs {
+    width: calc(8 * var(--square));
+    padding-top: 80px;
+  }
+  .withUs .homeward {
+    left: calc(0.16 * var(--square));
+  }
+  .withUs .workIntro {
+    margin-top: calc(0.5 * var(--square));
+  }
+  .greeting {
+    --cols: 8;
+  }
+  .greeting h1 {
+    font-size: calc(0.96 * var(--square));
+  }
+  .greeting div {
+    --rows: calc(var(--high) + 2);
   }
   .aside {
     top: calc(round(down, 100svh, var(--square)) - 4 * var(--square));
@@ -2625,6 +3454,11 @@
   }
   .note small {
     display: none;
+  }
+  /* The longest goes onto two lines */
+  .kind {
+    white-space: normal;
+    text-wrap: balance;
   }
 }
 
