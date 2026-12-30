@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 
 import { companies, opening, prints } from "./content";
 import { Marked } from "./marked";
@@ -54,12 +54,16 @@ export function Opening({ moving }: { moving: boolean }) {
           <p className={`${css.name} ${css.room}`}>
             {/* eslint-disable @next/next/no-img-element -- already sized and compressed */}
             <img src={opening.logo.src} width={opening.logo.width} height={opening.logo.height} alt={opening.logo.alt} fetchPriority="high" />
-            <span className={css.lab} role="img" aria-label={opening.lab.says}>
-              {opening.lab.letters.map(({ src, width, paper, wide, turn, down, light }, i) => (
-                <span key={src} className={css.cut} style={{ "--w": wide, "--turn": `${turn}deg`, "--down": down, "--n": i, "--paper-colour": paper } as CSSProperties}>
-                  <span>
-                    <img src={src} width={width} height={200} alt="" data-light={light ? "" : undefined} fetchPriority="high" />
-                  </span>
+            <span className={css.lab}>
+              {opening.lab.map((line, i) => (
+                <span key={line[0].word}>
+                  {line.map(({ word, paper, turn, light }, j) => (
+                    <Fragment key={word}>
+                      <span className={css.cut} style={{ "--turn": `${turn}deg`, "--n": 3 * i + j, "--paper-colour": paper } as CSSProperties} data-light={light ? "" : undefined}>
+                        <span>{word}</span>
+                      </span>{" "}
+                    </Fragment>
+                  ))}
                 </span>
               ))}
             </span>

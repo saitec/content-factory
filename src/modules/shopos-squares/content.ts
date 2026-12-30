@@ -64,6 +64,8 @@ export interface Words {
   at: Place;
   phone: Place;
   tags?: readonly string[];
+  /** Over the text, in one or two lines; it says how many squares high the words are (`at`). */
+  title?: string;
   text: string;
   /** What the picked-out part of it is in. */
   tone?: Tone;
@@ -103,9 +105,9 @@ export const notes: Record<"hero" | "work" | "films" | "experiments", readonly N
     { name: "loop", at: [12.2, 16.2, 3.6, 1.9] },
   ],
   work: [
-    { name: "takes", at: [12.9, 7.4, 2.4, 3.2], phone: [5.2, 11, 2.7, 3.6] },
-    { name: "five", at: [0.1, 12.8, 4, 3.2] },
-    { name: "seven", at: [9.6, 20.4, 4.3, 4.3] },
+    { name: "takes", at: [12.9, 7.4, 2.4, 3.2], phone: [5.2, 12, 2.7, 3.6] },
+    { name: "five", at: [0.1, 14.3, 4, 3.2] },
+    { name: "seven", at: [9.6, 21.4, 4.3, 4.3] },
   ],
   films: [
     { name: "real", at: [9.8, 2.9, 6, 2] },
@@ -155,20 +157,22 @@ export const meta = { title: "ShopOS · The business of marketing. Accelerated."
 /** The burst the page opens with, its colours before the black, and the name on the paper that opens out of it. */
 export const opening = {
   logo: { src: `${IMG}/logos/shopos.svg`, width: 1093, height: 261, alt: "ShopOS" },
-  /** "AI Lab" in letters out of papers (tools/name/letters.py): how wide the paper is, its colour, how it lies and how far down. */
-  lab: {
-    says: "AI Lab",
-    letters: [
-      { width: 212, paper: "#ff5a00", wide: 1.24, turn: -4, down: 0.02 },
-      { width: 109, paper: "#ece8df", wide: 0.78, turn: 3, down: -0.06 },
-      { width: 176, paper: "#2a4bff", wide: 1.12, turn: -2, down: 0.05, light: true },
-      { width: 204, paper: "#ff86bb", wide: 1.18, turn: 4, down: -0.03 },
-      { width: 145, paper: "#0fae62", wide: 1, turn: -3, down: 0.04 },
-    ].map((letter, i) => ({ light: false, ...letter, src: `${IMG}/wall/letter-${i + 1}.webp` })),
-  },
+  /** What it is, in two lines, each word on a paper of its own: the paper's colour, and how it lies. */
+  lab: [
+    [
+      { word: "An", paper: "#ece8df", turn: -2 },
+      { word: "AI", paper: "#ff5a00", turn: 1.5 },
+      { word: "lab", paper: "#2a4bff", turn: -1.5, light: true },
+    ],
+    [
+      { word: "dedicated", paper: "#ff86bb", turn: 1 },
+      { word: "to", paper: "#ece8df", turn: -2.5 },
+      { word: "marketing", paper: "#0fae62", turn: 1 },
+    ],
+  ] as readonly (readonly { word: string; paper: string; turn: number; light?: boolean }[])[],
   /** It walks, but only its board shows until the page is scrolled (tools/name/billboard.py). */
   billboard: { src: `${IMG}/wall/billboard.webp`, width: 708, height: 906, alt: "A billboard that says: We roll up creativity." },
-  text: "We are an AI lab dedicated to marketing. We *acquire and accelerate specialist marketing companies through AI, technology and Brand Memory™*.",
+  text: "We’re a roll-up of specialist marketing studios, *accelerated by AI and connected by Brand Memory™.*",
   arrive: ["#ff5a00", "#ff86bb", "#2a4bff", "#ffffff", "#0fae62"],
 } as const;
 
@@ -239,8 +243,8 @@ export const rollUp = {
 /** A studio's folder, and the three things that come together beside it (folders.tsx): a film, a note and a picture. */
 export interface Studio {
   id: string;
-  /** The page all about it. */
-  href: string;
+  /** Its page is there, but nothing leads to it: links to each studio's own website are still to come. */
+  slug: string;
   title: string;
   /** Its logo, or only its mark, with the name written beside it. None: the name alone. */
   logo?: string;
@@ -261,11 +265,10 @@ export interface Studio {
 }
 
 /** One for each kind of work. Voice agents are something we can do, not a company of ours, and are named as that. */
-const company = (slug: string) => `${home}/companies/${slug}`;
 export const companies: readonly Studio[] = [
   {
     id: "creative-studio",
-    href: company("creative-studio"),
+    slug: "creative-studio",
     // Its own name and logo are still to come.
     title: "Creative studio",
     kind: "Creative",
@@ -279,7 +282,7 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "crafeed",
-    href: company("crafeed"),
+    slug: "crafeed",
     title: "Crafeed",
     logo: `${IMG}/logos/crafeed.webp`,
     kind: "Performance marketing",
@@ -293,7 +296,7 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "katalog",
-    href: company("katalog"),
+    slug: "katalog",
     title: "Katalog",
     mark: `${IMG}/logos/katalog.webp`,
     kind: "Commerce & conversion",
@@ -307,7 +310,7 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "voice-agents",
-    href: company("4lunches"),
+    slug: "4lunches",
     title: "4Lunches",
     logo: `${IMG}/logos/4lunches.webp`,
     kind: "Consumer intelligence",
@@ -321,7 +324,7 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "sloosh",
-    href: company("sloosh"),
+    slug: "sloosh",
     title: "Sloosh",
     logo: `${IMG}/logos/sloosh.webp`,
     kind: "Creative generation",
@@ -347,6 +350,26 @@ const campaign = (name: string, alt: string, at: Place, phone: Place, play: Omit
 
 const story = (name: string) => `${home}/work/${name}`;
 
+/** What each case study says first, wherever it is shown. What is picked out in a title stays on one line. */
+export const told = {
+  "van-heusen": {
+    title: "50,000 ads. *Three\u00a0days\u00a0of\u00a0shooting.*",
+    text: "How AI turned a single festive campaign into personalised advertising for 10,000 retailers across India.",
+  },
+  shein: {
+    title: "25,000 images a month. *Zero\u00a0studio\u00a0shoots.*",
+    text: "AI-powered catalogue production for over 5,000 products every month, cutting time to market.",
+  },
+  derby: {
+    title: "40% less to make. *114%\u00a0more\u00a0ROAS.*",
+    text: "Reengineering fashion content production with AI to reduce costs and dramatically improve advertising performance.",
+  },
+  cosmix: {
+    title: "Same brand. *7×\u00a0the\u00a0business.*",
+    text: "How Crafeed scaled Shopify revenue sevenfold through performance marketing.",
+  },
+} as const;
+
 /** A few of the case studies that are live on shopos.ai/casestudy, with the numbers from there; each has a page of its own here (cases.ts), and the rest are on the page with all of the work. */
 export const work = {
   intro: "Interesting is good. *Effective is better.*",
@@ -359,7 +382,7 @@ export const work = {
       title: "Van Heusen",
       href: story("van-heusen"),
       pieces: [
-        campaign("pujo", "A family at Durga Puja, among lights and flowers", [1, 1, 4, 7], [0, 9, 5, 9], {
+        campaign("pujo", "A family at Durga Puja, among lights and flowers", [1, 1, 4, 7], [0, 10, 5, 9], {
           title: "Van Heusen, Durga Puja",
           length: "1:14",
           spoken: "1 minute 14 seconds",
@@ -375,24 +398,21 @@ export const work = {
           logo: logos.vanHeusen,
         },
       ],
-      words: [
-        { at: [6, 7, 6, 1], phone: [0, 6, 8, 2], tags: ["AI film"], text: "A grand house, a party and a pair of trunks. All made with AI." },
-        { at: [1, 8, 5, 1], phone: [0, 18, 8, 2], text: "Three shoots became ads for *10,000 shops*, each in its own name.", tone: "pink" },
-      ],
+      words: [{ at: [6, 7, 7, 3], phone: [0, 6, 8, 4], ...told["van-heusen"], tone: "pink" }],
     },
     {
       id: "shein",
       title: "SHEIN",
       href: story("shein"),
       pieces: [{ ...still("cases/shein", "A SHEIN campaign: a woman in a black blazer, hands offering her yellow phones and a keyboard"), at: [9, 11, 6, 6], phone: [1, 22, 7, 7], read: true }],
-      words: [{ at: [4, 11, 5, 1], phone: [1, 29, 7, 2], text: "*Five new pictures for every product*, and each one live in half the time.", tone: "green", right: true }],
+      words: [{ at: [3, 11, 6, 3], phone: [1, 29, 7, 4], ...told.shein, tone: "green", right: true }],
     },
     {
       id: "cosmix",
       title: "Cosmix",
       href: story("cosmix"),
       pieces: [{ ...still("cases/cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", "50% 86%"), at: [1, 19, 6, 6], phone: [1, 33, 7, 7], read: true, logo: logos.cosmix }],
-      words: [{ at: [7, 19, 5, 1], phone: [1, 40, 7, 2], text: "*7× sales* on Shopify.", tone: "yellow" }],
+      words: [{ at: [7, 19, 7, 3], phone: [1, 40, 7, 4], ...told.cosmix, tone: "yellow" }],
     },
   ] satisfies readonly Project[] as readonly Project[],
 };

@@ -132,14 +132,14 @@
   top: 0;
   left: calc(var(--x) * var(--square));
 }
-.blocks .block:nth-of-type(1) {
+.blocks .lab {
   --x: 6;
   top: var(--square);
 }
-.blocks .block:nth-of-type(2) {
+.blocks div.block:nth-of-type(1) {
   --x: 0;
 }
-.blocks .block:nth-of-type(3) {
+.blocks div.block:nth-of-type(2) {
   --x: 12;
 }
 .lab {
@@ -170,31 +170,11 @@
 .next {
   padding: calc(2 * var(--square)) 0;
 }
-.nextOne {
-  display: flex;
-  height: calc(5 * var(--square));
-}
-.nextOne .block {
-  width: calc(5 * var(--square) - 7px);
-  margin-left: calc(1 * var(--square) + 4px);
-}
-.nextFilm {
-  position: relative;
-  display: block;
-  width: calc(9 * var(--square) - 7px);
-  height: calc(5 * var(--square) - 7px);
-  margin: 4px 0 0 7px;
-}
 @media (hover: hover) {
-  .blocks .block:hover,
-  .nextOne:hover .block {
-    background: #fff !important;
-  }
   .lab:hover {
     background: #ff5a00 !important;
   }
-  .block:hover svg,
-  .nextOne:hover svg {
+  .lab:hover svg {
     translate: 0.2em 0;
   }
 }
@@ -249,18 +229,5 @@
     position: absolute;
     top: calc(0.3 * var(--square));
     right: calc(0.5 * var(--square));
-  }
-  .nextOne {
-    display: block;
-    height: auto;
-  }
-  .nextOne .block {
-    width: calc(8 * var(--square) - 7px);
-    height: calc(4 * var(--square) - 7px);
-    margin-left: 4px;
-  }
-  .nextFilm {
-    width: calc(8 * var(--square) - 7px);
-    margin: 7px 0 0 4px;
   }
 }
