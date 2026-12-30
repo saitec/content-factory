@@ -1,6 +1,5 @@
 import { useRef, type CSSProperties } from "react";
 
-import { Bar } from "./bar";
 import { effect, fresh, hero, notes, rollUp } from "./content";
 import { Folders } from "./folders";
 import { Lively } from "./letters";
@@ -36,11 +35,6 @@ export function Hero({ moving }: { moving: boolean }) {
         <p className={`${css.lead} ${css.room}`} data-pop="rise" data-at={0.08}>
           <Marked text={hero.text} tone="blue" />
         </p>
-        <nav className={css.choice} aria-label="Who are you?" data-pop="rise" data-at={0.12}>
-          {hero.choice.map((link) => (
-            <Bar key={link.href} link={link} wide={3} phone={4} />
-          ))}
-        </nav>
         <div className={css.shelf} data-pop="shelf" data-at={0.2}>
           <div className={css.fresh} data-pop="rise" data-at={0.42}>
             <h2>{fresh.title}</h2>

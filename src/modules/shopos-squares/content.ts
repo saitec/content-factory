@@ -202,10 +202,6 @@ export const hero = {
   /** One line; on a phone each part has one of its own. */
   lines: [["The business", "of marketing.", "Accelerated."]],
   text: "We’re a *roll-up of specialist marketing companies*, bringing creative, content, performance and commerce together to expand what’s possible for brands and agencies.",
-  choice: [
-    { label: "I’m a brand", href: `${together.href}?for=brands` },
-    { label: "I’m an agency", href: `${together.href}?for=agencies` },
-  ],
 } as const;
 
 /** Beside the last folder: what the lab and the studios do for each other. */
@@ -616,6 +612,10 @@ export const about: { title: string; text: string; pieces: readonly Piece[]; lin
 export const closing = {
   title: "What could we *make possible* together?",
   text: "For brands: bring your marketing together. For agencies: bring more possibilities to your clients.",
+  choice: [
+    { label: "I’m a brand", href: `${together.href}?for=brands` },
+    { label: "I’m an agency", href: `${together.href}?for=agencies` },
+  ],
 };
 
 /** What we tried: Katalog's mannequins, and pieces from Content Factory's own page (/v2). The brands in those are made up, and the text says so. */
