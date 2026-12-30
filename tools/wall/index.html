@@ -1,0 +1,14 @@
+<!doctype html>
+<body style="background: #f7f6f3">
+<script src="notes.js"></script>
+<script>
+  (async () => {
+    for (const name of Object.keys(NOTES)) {
+      const canvas = await draw(name);
+      const link = Object.assign(document.createElement("a"), { download: `${name}.webp`, href: canvas.toDataURL("image/webp", 0.82), title: name });
+      canvas.style.width = `${canvas.width / 3}px`;
+      link.append(canvas);
+      document.body.append(link);
+    }
+  })();
+</script>
