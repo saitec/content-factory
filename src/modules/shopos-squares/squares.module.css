@@ -244,7 +244,7 @@
 .name {
   --e: calc(var(--cols) / 6 * var(--square));
   align-content: center;
-  justify-content: start;
+  justify-content: center;
 }
 .name img {
   display: block;
@@ -253,23 +253,42 @@
 .name > img {
   width: calc(5.6 * var(--e));
 }
-/* "AI Lab", on cut papers stuck on under it: the pink one goes behind the name */
-.name > img:first-child {
-  position: relative;
-  z-index: 1;
-}
-.name > .label {
+/* "AI Lab", scribbled under it from where the name begins */
+.name > .lab {
   width: calc(3.3 * var(--e));
-  margin: calc(-0.22 * var(--e)) 0 0 calc(0.02 * var(--e));
-  rotate: -5deg;
-  filter: drop-shadow(0 calc(0.01 * var(--e)) calc(0.02 * var(--e)) rgb(40 34 24 / 0.12));
-  animation: stuck 0.42s var(--land) calc(var(--start) + 2.2s) backwards;
+  margin-top: calc(0.05 * var(--e));
+  animation: written 0.9s cubic-bezier(0.5, 0, 0.2, 1)
+    calc(var(--start) + 2.1s) backwards;
 }
-@keyframes stuck {
+@keyframes written {
   from {
-    opacity: 0;
-    scale: 1.3;
-    rotate: 4deg;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* It comes up at the bottom right and stops with its board above the edge of the screen; its legs are there further down */
+.billboard {
+  --wide: calc(5 * var(--square));
+  --shown: calc(0.62 * var(--wide));
+  position: absolute;
+  top: calc(100svh - var(--shown));
+  right: calc(50% - round(down, 50vw - 24px, var(--square)));
+  width: var(--wide);
+  pointer-events: none;
+}
+.billboard img {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: rise 0.9s cubic-bezier(0.2, 1.1, 0.3, 1)
+    calc(var(--start) + 4.5s) backwards;
+}
+@keyframes rise {
+  from {
+    translate: 0 52%;
+    rotate: 3deg;
   }
 }
 /* Picked out, the way text is on a screen: a bar as high as the line, and a handle at either end: a stem with a ball */
@@ -313,13 +332,13 @@
 .marker,
 .accent {
   --picked: color-mix(in srgb, var(--pick) 62%, var(--ground));
-  transition: background-size 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+  transition: background-size 1.8s cubic-bezier(0.5, 0, 0.2, 1) 0.35s;
 }
 :is(.marker, .accent) .grip {
-  transition: opacity 0.2s ease-out 0.1s;
+  transition: opacity 0.3s ease-out 0.25s;
 }
 :is(.marker, .accent) .grip[data-end] {
-  transition-delay: 1s;
+  transition-delay: 1.9s;
 }
 .root[data-moving="yes"] :is(.marker, .accent):not([data-on]) {
   background-size: 0% 100%;
@@ -464,6 +483,7 @@
 .root[data-opened="yes"] {
   .burst {
     position: absolute;
+    overflow: visible;
     pointer-events: none;
     background: none;
   }
@@ -1517,6 +1537,207 @@
   }
 }
 
+/* A postcard: the message, a line down the middle, and who it is from */
+.postcard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: calc(14 * var(--square) - 7px);
+  height: calc(var(--rows) * var(--square) - 7px);
+  margin: calc(2 * var(--square) + 4px) auto calc(4 * var(--square));
+  background: #fff;
+  box-shadow: 0 calc(0.08 * var(--square)) calc(0.6 * var(--square))
+    rgb(60 50 30 / 0.09);
+  font: 400 var(--copy) / var(--lead) var(--text);
+  --rows: 9;
+}
+.postcard::before {
+  content: "";
+  position: absolute;
+  top: calc(0.6 * var(--square));
+  bottom: calc(0.6 * var(--square));
+  left: 50%;
+  width: 1px;
+  background: rgb(0 0 0 / 0.2);
+}
+.letterTo {
+  display: flex;
+  flex-direction: column;
+  padding: calc(0.6 * var(--square));
+  cursor: text;
+}
+.letterTo > span {
+  font: 400 calc(0.5 * var(--square)) / var(--square) var(--serif);
+  letter-spacing: -0.02em;
+}
+.postcard :where(textarea, input:not([type="radio"])) {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  caret-color: #ff5a00;
+}
+.postcard ::placeholder {
+  color: rgb(0 0 0 / 0.5);
+  opacity: 1;
+}
+/* Ruled, and the lines go along with the words */
+.letterTo textarea {
+  --rule: max(var(--lead), 30px);
+  flex: 1;
+  min-height: calc(5 * var(--rule));
+  background: repeating-linear-gradient(
+      transparent 0 calc(var(--rule) - 1px),
+      rgb(0 0 0 / 0.16) calc(var(--rule) - 1px) var(--rule)
+    )
+    local;
+  line-height: var(--rule);
+  outline: none;
+  resize: none;
+}
+.sender {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(0.2 * var(--square));
+  padding: calc(0.6 * var(--square));
+}
+.stamps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(0.24 * var(--square));
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.stamps legend,
+.field > span {
+  color: rgb(0 0 0 / 0.62);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.stamps legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.stamp {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: center;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.stamp input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* Perforated all round */
+.stamp > span {
+  --r: 4px;
+  display: block;
+  width: 100%;
+  max-width: calc(1.75 * var(--square));
+  aspect-ratio: 0.88;
+  border: 9px solid #f1efe9;
+  mask:
+    radial-gradient(50% 50%, transparent 66%, #000 70%) calc(-1 * var(--r))
+      calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r))
+      calc(100% - 2 * var(--r)) no-repeat;
+  filter: grayscale(1);
+  opacity: 0.5;
+  transition:
+    rotate 0.45s var(--land),
+    scale 0.45s var(--land),
+    opacity 0.2s,
+    filter 0.2s;
+}
+.stamp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stamp b {
+  color: rgb(0 0 0 / 0.62);
+  font-weight: 400;
+}
+.stamp input:checked ~ span {
+  rotate: -3deg;
+  scale: 1.05;
+  filter: none;
+  opacity: 1;
+}
+.stamp input:checked ~ b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.stamp input:focus-visible ~ span {
+  /* A mask cuts an outline off, so it goes round the words */
+  opacity: 1;
+}
+.stamp input:focus-visible ~ b {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .stamp:hover > span {
+    opacity: 1;
+  }
+}
+.postmark {
+  position: absolute;
+  top: 4%;
+  left: 18%;
+  width: 150%;
+  rotate: -12deg;
+  opacity: 0.78;
+  pointer-events: none;
+  animation: struck 0.3s cubic-bezier(0.2, 1.2, 0.35, 1);
+}
+@keyframes struck {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+.field {
+  display: block;
+}
+.field input {
+  height: 38px;
+  border-bottom: 1px solid rgb(0 0 0 / 0.22);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.postcard .field input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 1px var(--ink);
+}
+.posting {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.posting p {
+  font-size: 15px;
+  line-height: 1.3;
+}
+.posting .pill {
+  flex: none;
+  cursor: pointer;
+}
+
 /* The clients, two and two down the page: --x and --y are where the picture is on the grid, --tx and --ty where the name
    goes, and --ax and --ay the rest */
 .projects {
@@ -1902,9 +2123,11 @@
   .arriving,
   .scene,
   .vignette,
-  .label,
+  .lab,
+  .billboard img,
   .aside,
   .scribble,
+  .postmark,
   .tile {
     animation: none;
   }
@@ -1914,13 +2137,15 @@
 .root[data-moving="no"] {
   .burst {
     position: absolute;
+    overflow: visible;
     pointer-events: none;
     background: none;
   }
   .arriving {
     display: none;
   }
-  .label,
+  .lab,
+  .billboard img,
   .aside,
   .scribble,
   .tile {
@@ -2101,9 +2326,15 @@
   .ways {
     --rows: 11;
   }
+  .postcard {
+    --rows: 10;
+  }
 }
 /* Upright tablets, and windows about as wide */
 @media (max-width: 1000px) {
+  .postcard {
+    --rows: 11;
+  }
   .root {
     --cell: 11.5vw;
   }
@@ -2237,6 +2468,27 @@
   .wayAside {
     display: none;
   }
+  .postcard {
+    grid-template-columns: none;
+    width: calc(100% - 7px);
+    height: auto;
+    margin: calc(var(--square) + 4px) 4px calc(3 * var(--square));
+  }
+  .postcard::before {
+    display: none;
+  }
+  .letterTo {
+    padding-bottom: 0;
+  }
+  .sender {
+    gap: 18px;
+  }
+  .posting {
+    flex-wrap: wrap;
+  }
+  .posting .pill {
+    width: 100%;
+  }
   /* Under each other, each with its film on top */
   .folders {
     display: grid;
@@ -2343,6 +2595,16 @@
     left: calc(50% - 4 * var(--square));
     --cols: 8;
   }
+  /* The sentence has the foot of the screen: it comes up from behind that, and its legs stay there */
+  .billboard {
+    --wide: calc(4.4 * var(--square));
+    top: calc(
+      round(down, 100svh, var(--square)) - 4 * var(--square) - var(--shown)
+    );
+    right: calc(50% - 4 * var(--square));
+    height: var(--shown);
+    overflow: clip;
+  }
   .name {
     --cols: 6;
     --rows: 3;
@@ -2366,14 +2628,10 @@
   }
 }
 
-/* Small phones have no room for the picture under the name, and on its side a phone has none at all */
-@media (max-width: 1000px) and (max-height: 600px) {
-  .scene .tile[data-spot="5"] {
-    display: none;
-  }
-}
+/* On its side a phone has no room for pictures */
 @media (max-width: 1000px) and (max-height: 480px) {
-  .tiles {
+  .tiles,
+  .billboard {
     display: none;
   }
 }
@@ -2400,15 +2658,15 @@
   }
 }
 
-/* A shorter phone: the picture under the name comes up a square, so the sentence does not lie on it */
+/* A shorter phone: a smaller billboard, clear of what is under the name */
 @media (max-width: 768px) and (min-aspect-ratio: 51/100) {
-  .scene .tile[data-spot="5"] {
-    top: calc(var(--from, 0px) + 2 * var(--square) + 4px);
+  .billboard {
+    --wide: calc(3.5 * var(--square));
   }
 }
-/* A small upright tablet has no room for it at all, nor for the pencil at the top and beside it */
+/* A small upright tablet has no room for it at all, nor for the pencil at the top and beside the name */
 @media (max-width: 768px) and (min-aspect-ratio: 3/5) {
-  .scene .tile[data-spot="5"],
+  .billboard,
   .scribble:nth-child(1) {
     display: none;
   }

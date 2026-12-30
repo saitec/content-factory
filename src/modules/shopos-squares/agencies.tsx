@@ -6,8 +6,8 @@ import { NotePicture } from "./notes";
 import { Onward } from "./onward";
 import css from "./squares.module.css";
 
-/** For agencies: the two ways to work with us, each a sheet of paper with a picture on it, and a card under it that starts it. */
-export function Agencies() {
+/** For agencies: the two ways to work with us, each a sheet of paper with a picture on it, and a card under it that leads to the postcard, stamped. */
+export function Agencies({ onAsk }: { onAsk: () => void }) {
   const { id, title, text, ways } = agencies;
   return (
     <section id={id} tabIndex={-1} className={css.experiments} aria-label="For agencies">
@@ -38,7 +38,7 @@ export function Agencies() {
                 ))}
               </ul>
             </div>
-            <a className={css.wayLink} href={link.href}>
+            <a className={css.wayLink} href={link.href} onClick={onAsk}>
               <span>{link.label}</span>
               <Onward />
             </a>

@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/motion";
 
 import { Agencies } from "./agencies";
-import { notes, work, type Play } from "./content";
+import { Contact } from "./contact";
+import { notes, work, type Play, type Topic } from "./content";
 import { Ending } from "./ending";
 import { Experiments } from "./experiments";
 import { Hero } from "./folds";
@@ -60,6 +61,7 @@ export function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [play, setPlay] = useState<Play>();
+  const [topic, setTopic] = useState<Topic>("brand");
   const moving = !useReducedMotion();
   useStory(root, moving);
   usePops(root, moving);
@@ -88,8 +90,9 @@ export function Home() {
           </div>
         </section>
 
-        <Agencies />
+        <Agencies onAsk={() => setTopic("agency")} />
         <Experiments moving={moving && !play} />
+        <Contact topic={topic} onTopic={setTopic} />
         <Ending moving={moving} />
       </main>
       <div className={css.vignette} data-part="vignette" aria-hidden />
