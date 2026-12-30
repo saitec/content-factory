@@ -11,7 +11,6 @@ export const brand = {
 export const home = {
   companies: { title: ['A new generation of', 'marketing companies.'], sub: 'Independent by design. Connected by intelligence. Accelerated by AI.' },
   memory: { title: ['Intelligence that never', 'starts from zero.'], sub: 'What if everything your brand knew made everything it did next a little smarter? That’s Brand Memory™.', go: ['Discover Brand Memory™', '#brand-memory'] },
-  capabilities: { title: ['More than the sum', 'of your agencies.'], sub: 'Work with one specialist or the whole ecosystem. Either way, the thinking shouldn’t have to start over.', go: ['Explore our capabilities', '#capabilities'] },
   belief: { title: ['Marketing is still marketing.', 'Thank goodness.'], sub: 'AI doesn’t change why people care about brands. It changes how much we can do about it.', go: ['More about us', '#about'] },
   work: { title: ['Interesting is good.', 'Effective is better.'], sub: 'See how our teams put ideas and technology to work on real business challenges.' },
   experiments: { title: ['Interesting things are happening to marketing.', 'We’re building some of them.'], sub: 'Not everything starts with a brief. Some things start with “What if?”', go: ['Enter Content Factory', '#content-factory'] },

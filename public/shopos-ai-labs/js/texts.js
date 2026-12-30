@@ -6,7 +6,7 @@ export const mail = (subject, ask = []) => `mailto:${EMAIL}?subject=${encodeURIC
 const brandMail = mail('Brand enquiry', ['Name:', 'Brand:', 'Website:', 'What are you trying to achieve?', 'Which capabilities interest you? (optional)']);
 const agencyMail = mail('Agency collaboration', ['Name:', 'Agency:', 'Website:', 'What would you like to explore?']), founderMail = mail('Founder conversation');
 
-export const disciplines = [
+const disciplines = [
   { tag: 'Understand', h: 'Find the interesting bit.', p: 'Consumer research, category intelligence, positioning and brand strategy.' },
   { tag: 'Imagine', h: 'Give people something to remember.', p: 'Creative strategy, brand identity, campaigns and social storytelling.' },
   { tag: 'Make', h: 'Make the good idea happen.', p: 'Films, photography, design, social content and commerce assets.' },
