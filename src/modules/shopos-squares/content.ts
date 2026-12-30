@@ -604,8 +604,7 @@ export const about: { title: string; text: string; pieces: readonly Piece[]; lin
   text: "People still need reasons to care. Brands still need to be remembered. Businesses still need to grow. AI doesn’t change any of that. *It changes how much we can do about it.*",
   pieces: [
     { ...still("about/team", "The whole ShopOS team in the office"), at: [1, 0, 8, 6], phone: [0, 0, 8, 6] },
-    { ...still("about/lunch", "The team at lunch around the counter"), at: [12, 0, 3, 4], phone: [5, 8, 3, 4] },
-    { ...still("about/signs", "Two of us holding up ShopOS signs"), at: [10, 5, 4, 3], phone: [0, 9, 4, 3] },
+    { ...still("about/lunch", "The team at lunch around the counter"), at: [10, 0, 5, 7], phone: [3, 8, 5, 6] },
   ],
   link: { label: "More about us", href: `${home}/about`, at: [1, 6, 8, 1], phone: [0, 6, 8, 1] },
 };

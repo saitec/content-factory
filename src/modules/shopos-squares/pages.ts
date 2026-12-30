@@ -104,10 +104,9 @@ export const aboutPage: Sheet = {
       text: "The people who understand brands. The people who make extraordinary things. The people who make technology do useful things.",
       board: {
         high: 6,
-        tall: 11,
+        tall: 7,
         pieces: [
-          { ...still("about/selfie", "Four of us squeezed into one photograph"), at: [1, 0, 4, 5], phone: [0, 0, 5, 6] },
-          { ...still("about/signs", "Two of us holding up ShopOS signs"), at: [6, 1, 9, 5], phone: [0, 6, 8, 5] },
+          { ...still("about/selfie", "Some of the team squeezed into one photograph"), at: [8, 0, 4, 5], phone: [0, 0, 5, 6] },
         ],
       },
       links: [
