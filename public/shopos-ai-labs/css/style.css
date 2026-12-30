@@ -121,3 +121,4 @@ body:not([data-route=contact]):not([data-route=case]) .year{opacity:0;visibility
 body[data-route=case]:has(#case.text) .year{opacity:0;visibility:hidden}
 .dial-label{font-size:.88rem}
 #case-wrap:has(#case.text){-webkit-mask-image:linear-gradient(transparent 3.9rem,#000 6.5rem);mask-image:linear-gradient(transparent 3.9rem,#000 6.5rem)}
+.lost :is(.cloth img,#dial-frame.cloth canvas){visibility:visible!important}.lost #gl{display:none}

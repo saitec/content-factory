@@ -1,6 +1,6 @@
 // The site is one long scroll: opening, companies, lab, work, contact. It runs both ways,
 // by wheel, finger or keyboard. This file adds the depth: every move below is tied to the scroll position, so it plays backwards on the way up.
-import { win, reduced, updaters } from './stage.js';
+import { win, calm as reduced, updaters } from './stage.js';
 const gsap = window.gsap, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (p) => 1 - (1 - p) ** 3;
 const root = document.querySelector('#story'), first = root.querySelector('.load-in');
 const sections = [...root.querySelectorAll('[data-section]')], targets = [...root.querySelectorAll('[data-rise],[data-depth]')];

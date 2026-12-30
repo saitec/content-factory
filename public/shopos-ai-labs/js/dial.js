@@ -1,6 +1,6 @@
 // The Memory dial. The names ride one big wheel; the chip beside them (recall.js) is built from the same number (`at`), so they always move together.
 // The scroll sets that number (main.js); dragging the dial or pressing a name moves the scroll. One name is sharp, its neighbours are soft.
-import { win, reduced, updaters } from './stage.js';
+import { win, calm as reduced, updaters } from './stage.js';
 import { story, goTo, catches } from './story.js';
 import { dial } from './content.js';
 import { recall } from './recall.js';

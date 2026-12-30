@@ -1,6 +1,6 @@
 // The end of the scroll: an arch opens onto a meadow, where an escalator climbs into a cloud.
 // The picture is a photo-real still made in Sloosh (listed in content.js, prepared by tools/ending/sky.py).
-import { win, reduced } from './stage.js';
+import { win, calm as reduced, plain } from './stage.js';
 import { close } from './content.js'; import { button } from './heading.js';
 import { breeze } from './breeze.js';
 const root = document.querySelector('#contact'), story = document.querySelector('#story'), clamp = (v) => Math.min(1, Math.max(0, v));
@@ -17,5 +17,5 @@ export function showEnd(time) { // every frame, but it returns at once unless th
   const t = clamp((p - .72) / .28); words.forEach((e) => { e.style.opacity = t; e.style.visibility = t ? 'visible' : 'hidden'; });
   paint();
   if (reduced) return; view.style.transform = air.style.transform = `scale(${1.1 - .1 * k})`; // the view settles as the arch opens
-  if (wind === undefined) wind = breeze(air); if (wind) { wind.show(close.picture); if (r.top < win.h) wind.draw(time); }
+  if (wind === undefined) wind = plain ? null : breeze(air); if (wind) { wind.show(close.picture); if (r.top < win.h) wind.draw(time); }
 }
