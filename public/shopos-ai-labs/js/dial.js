@@ -7,7 +7,7 @@ import { recall } from './recall.js';
 const $ = (s) => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), items = dial, N = items.length;
 
 const STEP = 18, HOLD = .24, SOFT = 5; // degrees between two names; how long each stays put; blur of the neighbours in px
-const sec = $('#dial'), pin = $('.dial-pin'), rows = [...$('#dial-names').children], btns = rows.map((r) => r.querySelector('button')), notes = rows.map((r) => r.lastElementChild), ticks = $('#dial-ticks'), label = $('.dial-label'), show = recall($('#dial-frame canvas'));
+const sec = $('#dial'), pin = $('.dial-pin'), rows = [...$('#dial-names').children], btns = rows.map((r) => r.querySelector('button')), notes = rows.map((r) => r.lastElementChild), ticks = $('#dial-ticks'), label = $('.dial-label'), cards = [...$('#dial-cards').children], show = recall($('#dial-frame canvas'));
 ticks.innerHTML = `<div>${Array.from({ length: (N + 3) * 8 + 1 }, (_, k) => k - 16).map((k) => `<i${k % 8 ? '' : ' class="on"'} style="transform:rotate(${k * STEP / 8}deg)"></i>`).join('')}</div>`;
 const wheel = ticks.firstChild;
 
@@ -15,7 +15,7 @@ let at = 0, want = 0, still = 0, near = -1, drawn = null;
 function draw() {
   if (drawn === at) return; drawn = at; const i = Math.round(at); wheel.style.transform = `rotate(${-at * STEP}deg)`; show.set(at); label.style.opacity = clamp((N - 1.15 - at) * 2.5); // the last name is the label itself
   rows.forEach((r, k) => { const d = k - at, a = Math.abs(d), b = Math.round(Math.min(a, 1.5) * SOFT * 2) / 2, s = btns[k].style; r.style.transform = `rotate(${d * STEP}deg)`; s.filter = b ? `blur(${b}px)` : 'none'; s.opacity = a <= 1 ? 1 - .76 * a : .24 * clamp(2 - a); notes[k].style.opacity = clamp(1 - a * 2.6); r.style.pointerEvents = a < 1.5 ? '' : 'none'; });
-  if (i !== near) { near = i; btns.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); notes[k].setAttribute('aria-hidden', k !== i); }); }
+  if (i !== near) { near = i; cards.forEach((c, k) => c.classList.toggle('on', k === i)); btns.forEach((b, k) => { b.setAttribute('aria-pressed', k === i); notes[k].setAttribute('aria-hidden', k !== i); }); }
 }
 export const span = () => { const top = sec.getBoundingClientRect().top + story.root.scrollTop; return { top, room: sec.offsetHeight - win.h }; };
 export function turn(p) { // p: 0 to 1 through the section

@@ -1,5 +1,10 @@
-// Work: the brands we've helped. Six simple cards, then, if `showLogos` is on, more brands as logos in their own colours. Everything is in content.js (`home.work`, `work`, `brands`). cloth.js draws the pictures moving.
-import { work, brands, showLogos } from './content.js'; import { heading } from './heading.js';
-document.querySelector('#work').innerHTML = `${heading('work')}
-  <div class="work-cards">${work.map((w) => `<article data-stop data-rise="70"><figure><img src="${w.image}" alt="${w.alt}" loading="lazy" decoding="async" draggable="false" style="object-position:${w.position || '50% 50%'}"></figure><h3>${w.brand}</h3><p>${w.line}</p></article>`).join('')}</div>
-  ${showLogos ? `<ul class="brand-wall" data-stop data-rise="50" aria-label="More brands we’ve helped">${brands.map(([name, file, width]) => `<li><img src="img/brands/${file}.webp?colour" alt="${name}" loading="lazy" decoding="async" draggable="false" style="--w:${width}rem"></li>`).join('')}</ul>` : ''}`;
+// Work: the brands we've helped. Six simple cards; cloth.js draws the pictures moving, and a film opens whole on a click. Everything is in content.js (`home.work`, `work`). If `showLogos` is on, more brands follow as logos.
+import { work, brands, showLogos } from './content.js'; import { heading } from './heading.js'; import { marked } from './paper.js';
+const root = document.querySelector('#work');
+root.innerHTML = `${heading('work')}
+  <div class="work-cards">${work.map((w, i) => `<article data-card data-stop data-rise="70"><figure data-cloth="work-${i}"><img src="${w.image}" alt="${w.alt}" loading="lazy" decoding="async" draggable="false" style="object-position:${w.position || '50% 50%'}">${w.film ? `<button class="open" data-film="${i}" aria-label="Play the ${w.brand} film, ${w.length}"><span><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>${w.length}</span></button>` : ''}</figure><h3>${w.brand}</h3><p>${marked(w.line)}</p></article>`).join('')}</div>
+  ${showLogos ? `<ul class="brand-wall" data-stop data-rise="50" aria-label="More brands we’ve helped">${brands.map(([name, file, width]) => `<li><img src="img/brands/${file}.webp?colour" alt="${name}" loading="lazy" decoding="async" draggable="false" style="--w:${width}rem"></li>`).join('')}</ul>` : ''}
+  <dialog id="film" aria-label="Film"><video controls playsinline preload="none"></video><button aria-label="Close the film"></button></dialog>`;
+const box = root.querySelector('dialog'), film = box.querySelector('video'); document.body.append(box); // outside the scroll, so nothing on it is cut off or moved
+root.addEventListener('click', (e) => { const b = e.target.closest('[data-film]'); if (!b) return; const w = work[b.dataset.film]; box.setAttribute('aria-label', `${w.brand} film`); film.poster = w.image; film.src = w.film; box.showModal(); film.play().catch(() => {}); });
+box.addEventListener('click', (e) => { if (e.target !== film) box.close(); }); box.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); film.load(); });

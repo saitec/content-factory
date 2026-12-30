@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { renderer, win, reduced, isTouch } from './stage.js';
 import { screenFluid } from './fluid.js';
-import { projects, work, factory } from './content.js';
+import { projects, work, tries, who } from './content.js';
 import { story } from './story.js';
 const gsap = window.gsap, FAR = 1600;
 export const CLOTH = { still: 7, moving: 34, rollAt: .24, rollSize: .17 }; // ripple in px at rest and at speed | where the roll starts and how round it is, in screen heights
@@ -35,17 +35,17 @@ export class Cloth {
     const geo = new THREE.PlaneGeometry(1, 1, 36, 36);
     const load = new THREE.TextureLoader(); let n = 0; const next = () => n++;
     [...this.grid.children].forEach((card, i) => { const o = { i: next(), card, fig: card.querySelector('figure'), moving: projects[i].moving, grid: this.grid }; projects[i].visual ? load.load(projects[i].visual, (map) => this.add(scene, geo, map, o)) : this.add(scene, geo, plain(i), o); });
-    document.querySelectorAll('.work-cards article').forEach((card, i) => { const at = (work[i].position || '50% 50%').split(' ').map((v) => parseFloat(v) / 100), o = { i: next(), card, fig: card.querySelector('figure'), at: [at[0], 1 - at[1]], glow: 1.08 }; load.load(work[i].image, (map) => this.add(scene, geo, map, o)); });
-    { const card = document.querySelector('.trial .card'), o = { i: next(), card, fig: card.querySelector('figure'), moving: factory.moving, glow: 1.08 }; load.load(factory.visual, (map) => this.add(scene, geo, map, o)); }
+    document.querySelectorAll('[data-cloth]').forEach((fig) => { const [set, k] = fig.dataset.cloth.split('-'), it = { work, try: tries, who: who.pics }[set][k], at = (it.position || '50% 50%').split(' ').map((v) => parseFloat(v) / 100), o = { i: next(), card: fig.closest('[data-card]'), fig, moving: it.moving, takes: it.takes, at: [at[0], 1 - at[1]], glow: 1.08 }; load.load(it.image, (map) => this.add(scene, geo, map, o)); });
     const frame = document.querySelector('#dial-frame'), live = frame.querySelector('canvas'); this.add(scene, geo, Object.assign(new THREE.CanvasTexture(live), { generateMipmaps: false, premultiplyAlpha: true, minFilter: THREE.LinearFilter }), { i: next(), card: frame, fig: frame, live, calm: .45, wave: 0, glow: 1.04, flat: true }); // the chip, drawn afresh by recall.js with a clear background. It is a solid thing: it neither rolls nor ripples, it only gives under the pointer
   }
-  add(scene, geo, map, { i, card, fig, moving, grid, at = [.5, .5], live, calm = 1, glow = 1.35, flat, wave = 1 }) {
+  add(scene, geo, map, { i, card, fig, moving, takes, grid, at = [.5, .5], live, calm = 1, glow = 1.35, flat, wave = 1 }) {
     if (!live) map.anisotropy = 8; const U = { ...this.shared, uCalm: { value: calm }, uWave: { value: wave }, uClear: { value: live ? 1 : 0 }, uRound: { value: 0 }, uAt: { value: new THREE.Vector2(...at) }, tMap: { value: map }, uPic: { value: new THREE.Vector2(map.image.width, map.image.height) }, uSize: { value: new THREE.Vector2(1, 1) }, uGlow: { value: 1 }, uO: { value: 1 } }; if (flat) U.uRoll = { value: new THREE.Vector2(-9, CLOTH.rollSize) };
     const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: U, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); if (live) Object.assign(mesh.material, { blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); mesh.frustumCulled = false; mesh.renderOrder = i + 1; mesh.visible = false; scene.add(mesh); if (!live) renderer.initTexture(map);
     const film = moving && Object.assign(document.createElement('video'), { muted: true, defaultMuted: true, loop: true, playsInline: true, preload: 'none', src: moving });
     // the film stays out of the page: with it in, Chrome slows everything to the speed of the film
     const first = (go) => (film.requestVideoFrameCallback ? film.requestVideoFrameCallback(go) : film.addEventListener('timeupdate', go, { once: true })); // the picture stays until a frame is really there
     if (film) first(() => { const t = new THREE.VideoTexture(film); U.tMap.value = t; U.uPic.value.set(film.videoWidth, film.videoHeight); });
+    if (takes) { const all = []; takes.forEach((src, k) => new THREE.TextureLoader().load(src, (t) => { all[k] = t; renderer.initTexture(t); })); let k = 0; setInterval(() => { if (!mesh.visible || document.hidden) return; const t = all[k++ % takes.length]; if (t) { U.tMap.value = t; U.uPic.value.set(t.image.width, t.image.height); } }, 1300); } // one photo, then the pictures made from it, in turn
     this.items.push({ fig, mesh, U, film, live, map, grid, flat }); card.classList.add('cloth');
     if (!isTouch) [['pointerenter', glow], ['pointerleave', 1]].forEach(([e, value]) => card.addEventListener(e, () => gsap.to(U.uGlow, { value, duration: .4, ease: 'power2.out' })));
   }
