@@ -8,7 +8,7 @@ const gsap = window.gsap;
 export const plain = (() => { try { const x = document.createElement('canvas').getContext('webgl2'); x?.getExtension('WEBGL_lose_context')?.loseContext(); return !x; } catch { return true; } })(); document.documentElement.classList.toggle('plain', plain);
 const none = () => new Proxy({ shadowMap: {}, capabilities: {} }, { get: (o, k) => (k in o ? o[k] : () => null), set: (o, k, v) => { o[k] = v; return true; } });
 export const makeGL = (o) => (plain ? none() : new THREE.WebGLRenderer(o));
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; export const reduced = plain || calm, films = !calm; // films: may the films play? They do in the plain version too
+export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; export const reduced = plain || calm, films = !calm; // films: may the films play? They do in the plain version too. calm: the visitor asked for less motion; things that need no graphics chip (scroll stops, the dial, the chip, the arch) only listen to this
 export const isTouch = matchMedia('(hover: none)').matches;
 export const win = { w: innerWidth, h: innerHeight };
 export const mq = { get sm() { return win.w >= 768; }, get md() { return win.w >= 1024; }, get lg() { return win.w >= 1366; }, get xlg() { return win.w >= 1921; } };
@@ -20,6 +20,8 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.autoClear = true;
+// If the graphics crash while the page is open, the browser normally hands them back within moments. If it does not, open the page again at the same place: it comes back drawn, or as the plain version, never with empty pictures.
+if (!plain) { let back = 0; canvas.addEventListener('webglcontextlost', () => { clearTimeout(back); back = setTimeout(() => { const k = 'shopos-reopened', last = +sessionStorage.getItem(k) || 0; if (Date.now() - last < 20000) { document.documentElement.classList.add('lost'); return; } sessionStorage.setItem(k, Date.now()); location.reload(); }, 2500); }); canvas.addEventListener('webglcontextrestored', () => clearTimeout(back)); }
 let dpr = Math.min(devicePixelRatio, 1.5); // kept light: 2 nearly doubles the work and the memory for little to see
 renderer.setPixelRatio(dpr);
 

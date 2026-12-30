@@ -1,7 +1,7 @@
 // The Memory picture: a real chip, standing straight on the white page. Each turn of the dial drops one more layer on it. It falls, lands flat on the ones below, and light sinks through every layer and runs out along the gold: more with each drop. The last drop is the lid.
 // It was modelled, animated and lit in Blender (tools/memory-chip) and saved as a run of small pictures on white, which the page multiplies in, so the white is not seen. The dial only says which layer is due; the drop then plays in its own time, so it has weight however slowly or quickly someone scrolls. Turning back lifts the layer off again.
 // At rest, light runs along the gold lines: inwards in each discipline's own colour, and at Memory back out again, all one warm light.
-import { win, reduced, updaters } from './stage.js';
+import { win, calm as reduced, updaters } from './stage.js';
 const STEP = 28, DROPS = 5, LAST = STEP * DROPS, KEEP = 16, AHEAD = 8, FPS = 30, HUES = [[96, 112, 140], [214, 122, 12], [226, 62, 14], [38, 84, 232]], WARM = [255, 168, 40];
 const HIT = .46, END = 1.75, TIMES = [...Array.from({ length: 12 }, (_, i) => HIT * i / 11), ...Array.from({ length: 6 }, (_, i) => HIT + .32 * (i + 1) / 6), ...Array.from({ length: 11 }, (_, i) => HIT + .32 + (END - HIT - .32) * (i + 1) / 11)]; // the second of a drop at which each of its pictures happens (the same list as in chip.py)
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), key = (f) => String(f).padStart(3, '0');
