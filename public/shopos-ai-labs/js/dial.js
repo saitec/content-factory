@@ -2,9 +2,9 @@
 // The scroll sets that number (main.js); dragging the dial or pressing a name moves the scroll. One name is sharp, its neighbours are soft.
 import { win, reduced, updaters } from './stage.js';
 import { story, goTo, catches } from './story.js';
-import { lab } from './content.js';
+import { dial } from './content.js';
 import { recall } from './recall.js';
-const $ = (s) => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), items = lab.cards, N = items.length;
+const $ = (s) => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), items = dial, N = items.length;
 
 const STEP = 18, HOLD = .24, SOFT = 5; // degrees between two names; how long each stays put; blur of the neighbours in px
 const sec = $('#dial'), pin = $('.dial-pin'), rows = [...$('#dial-names').children], btns = rows.map((r) => r.querySelector('button')), notes = rows.map((r) => r.lastElementChild), ticks = $('#dial-ticks'), label = $('.dial-label'), show = recall($('#dial-frame canvas'));
