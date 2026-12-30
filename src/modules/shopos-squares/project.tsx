@@ -1,11 +1,10 @@
-import { Bar } from "./bar";
 import { work, type Play, type Project as ProjectContent, type Words } from "./content";
 import { Marked } from "./marked";
 import { Piece, placed } from "./piece";
 import css from "./squares.module.css";
 
-/** What came of it, beside or under its picture. `href`: the case study, if these words lead to it. */
-export const Said = ({ words: { at, phone, tags, text, tone, right }, href }: { words: Words; href?: string }) => (
+/** What came of it, beside or under its picture. */
+export const Said = ({ words: { at, phone, tags, text, tone, right } }: { words: Words }) => (
   <div className={`${css.spot} ${css.about} ${css.room}`} style={placed({ at, phone })} data-right={right ? "" : undefined}>
     {tags && (
       <ul>
@@ -17,7 +16,6 @@ export const Said = ({ words: { at, phone, tags, text, tone, right }, href }: { 
     <p>
       <Marked text={text} tone={tone} />
     </p>
-    {href && <Bar link={{ label: work.read, href }} wide={4} phone={5} />}
   </div>
 );
 
@@ -30,10 +28,10 @@ export function Project({ project, moving, onPlay }: { project: ProjectContent; 
         {title}
       </h3>
       {pieces.map((piece) => (
-        <Piece key={piece.src} piece={piece} href={href} moving={moving} onPlay={onPlay} />
+        <Piece key={piece.src} piece={piece} href={href} read={piece.read ? work.read : undefined} moving={moving} onPlay={onPlay} />
       ))}
       {words.map((said) => (
-        <Said key={said.text} words={said} href={said.read ? href : undefined} />
+        <Said key={said.text} words={said} />
       ))}
     </article>
   );

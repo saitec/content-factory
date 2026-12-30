@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
+import { Bar } from "./bar";
 import type { Piece as PieceContent, Place, Play } from "./content";
 import { Film } from "./film";
 import { PlayButton } from "./player";
@@ -10,8 +11,8 @@ import css from "./squares.module.css";
 export const placed = ({ at, mid = at, phone = [0, 0, 0, 0] }: { at: Place; mid?: Place; phone?: Place }) =>
   Object.fromEntries(["x", "y", "c", "r"].flatMap((name, i) => [[`--w${name}`, at[i]], [`--m${name}`, mid[i]], [`--p${name}`, phone[i]]])) as CSSProperties;
 
-/** A picture or a silent film on whole squares; if there is a film to it, that opens on a click, and if not it can lead somewhere. */
-export function Piece({ piece, href, moving, onPlay }: { piece: PieceContent; href?: string; moving: boolean; onPlay?: (play: Play) => void }) {
+/** A picture or a silent film on whole squares; if there is a film to it, that opens on a click, and if not it can lead somewhere. `read`: the button on it that leads there too. */
+export function Piece({ piece, href, read, moving, onPlay }: { piece: PieceContent; href?: string; read?: string; moving: boolean; onPlay?: (play: Play) => void }) {
   const { play } = piece;
   const picture = piece.film ? (
     <Film picture={piece} playing={moving} className={css.media} />
@@ -26,7 +27,7 @@ export function Piece({ piece, href, moving, onPlay }: { piece: PieceContent; hr
           {picture}
         </PlayButton>
       ) : href ? (
-        // The words beside it have the same link
+        // The button on one of these pictures has the same link
         <Link className={css.picture} data-squish="" data-arrow="" href={href} tabIndex={-1} aria-hidden>
           {picture}
         </Link>
@@ -35,6 +36,7 @@ export function Piece({ piece, href, moving, onPlay }: { piece: PieceContent; hr
           {picture}
         </div>
       )}
+      {read && href && <Bar link={{ label: read, href }} />}
     </div>
   );
 }

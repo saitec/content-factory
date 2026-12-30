@@ -40,6 +40,8 @@ export interface Piece extends Picture {
   phone?: Place;
   /** The film that opens on a click. */
   play?: Play;
+  /** With the button to the case study on it. */
+  read?: boolean;
 }
 
 /** Words on whole squares of the page, as many of them high as three or four lines take (.about). */
@@ -52,8 +54,6 @@ export interface Words {
   tone?: Tone;
   /** Lined up on the right, towards its picture. */
   right?: boolean;
-  /** With a link to the case study. */
-  read?: boolean;
 }
 
 export interface Project {
@@ -350,23 +350,26 @@ export const work = {
           spoken: "1 minute 14 seconds",
           tall: true,
         }),
-        campaign("party", "Guests at a grand house on a festive night", [6, 2, 9, 5], [0, 1, 8, 5], {
-          title: "Van Heusen",
-          length: "0:56",
-          spoken: "56 seconds",
-        }),
+        {
+          ...campaign("party", "Guests at a grand house on a festive night", [6, 2, 9, 5], [0, 1, 8, 5], {
+            title: "Van Heusen",
+            length: "0:56",
+            spoken: "56 seconds",
+    }),
+          read: true,
+        },
       ],
       words: [
         { at: [6, 7, 6, 1], phone: [0, 6, 8, 2], tags: ["AI film"], text: "A grand house, a party and a pair of trunks. All made with AI." },
-        { at: [1, 8, 5, 1], phone: [0, 18, 8, 2], text: "Three shoots became ads for *10,000 shops*, each in its own name.", tone: "pink", read: true },
+        { at: [1, 8, 5, 1], phone: [0, 18, 8, 2], text: "Three shoots became ads for *10,000 shops*, each in its own name.", tone: "pink" },
       ],
     },
     {
       id: "shein",
       title: "SHEIN",
       href: story("shein"),
-      pieces: [{ ...still("cases/shein", "A SHEIN campaign: a woman in a black blazer, hands offering her yellow phones and a keyboard"), at: [9, 11, 6, 6], phone: [1, 22, 7, 7] }],
-      words: [{ at: [4, 11, 5, 1], phone: [1, 29, 7, 2], text: "*5,000 products a month*, with five new pictures for every one.", tone: "green", right: true, read: true }],
+      pieces: [{ ...still("cases/shein", "A SHEIN campaign: a woman in a black blazer, hands offering her yellow phones and a keyboard"), at: [9, 11, 6, 6], phone: [1, 22, 7, 7], read: true }],
+      words: [{ at: [4, 11, 5, 1], phone: [1, 29, 7, 2], text: "*5,000 products a month*, with five new pictures for every one.", tone: "green", right: true }],
     },
     {
       id: "celio",
@@ -374,10 +377,10 @@ export const work = {
       href: story("celio"),
       name: { at: [6.2, 18.45, 3.7, 1], phone: [0.4, 32.45, 4, 1] },
       pieces: [
-        { ...still("cases/celio", "A man in a black shirt standing still under the Eiffel Tower while people rush past"), at: [1, 19, 9, 5], phone: [0, 33, 8, 4] },
+        { ...still("cases/celio", "A man in a black shirt standing still under the Eiffel Tower while people rush past"), at: [1, 19, 9, 5], phone: [0, 33, 8, 4], read: true },
         { ...still("cases/celio-beach", "Two friends in Celio shirts laughing by the sea"), at: [11, 22, 3, 4] },
       ],
-      words: [{ at: [10, 19, 5, 1], phone: [0, 37, 8, 2], text: "The shop, the posts, the films and Diwali, all from one team.", read: true }],
+      words: [{ at: [10, 19, 5, 1], phone: [0, 37, 8, 2], text: "The shop, the posts, the films and Diwali, all from one team." }],
     },
     {
       id: "derby",
@@ -386,17 +389,17 @@ export const work = {
       name: { at: [11.4, 26.45, 4, 1], phone: [3.6, 41.45, 4, 1] },
       pieces: [
         { ...film("plays/derby-loop", "Two friends driving an open cream car past fields"), at: [1, 26, 4, 7] },
-        { ...still("cases/derby", "Three men in Derby shirts laughing on the steps of a house"), at: [6, 27, 8, 6], phone: [0, 42, 8, 6] },
+        { ...still("cases/derby", "Three men in Derby shirts laughing on the steps of a house"), at: [6, 27, 8, 6], phone: [0, 42, 8, 6], read: true },
       ],
-      words: [{ at: [6, 33, 8, 1], phone: [0, 48, 8, 2], text: "2,000 pictures and 30 videos instead of two shoots a month. Their ads now bring back *114% more*.", tone: "blue", read: true }],
+      words: [{ at: [6, 33, 8, 1], phone: [0, 48, 8, 2], text: "2,000 pictures and 30 videos instead of two shoots a month. Their ads now bring back *114% more*.", tone: "blue" }],
     },
     {
       id: "cosmix",
       title: "Cosmix",
       href: story("cosmix"),
       name: { at: [7.4, 36.45, 4, 1], phone: [0.1, 52.45, 4, 1] },
-      pieces: [{ ...still("cases/cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", "50% 86%"), at: [9, 37, 6, 6], phone: [1, 53, 7, 7] }],
-      words: [{ at: [4, 38, 5, 1], phone: [1, 60, 7, 2], text: "*7× growth* in Shopify revenue, with Crafeed.", tone: "yellow", right: true, read: true }],
+      pieces: [{ ...still("cases/cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", "50% 86%"), at: [9, 37, 6, 6], phone: [1, 53, 7, 7], read: true }],
+      words: [{ at: [4, 38, 5, 1], phone: [1, 60, 7, 2], text: "*7× growth* in Shopify revenue, with Crafeed.", tone: "yellow", right: true }],
     },
   ] satisfies readonly Project[] as readonly Project[],
   more: { title: "And a few films we love.", at: [4, 45, 8, 1] as Place, phone: [0, 65, 8, 1] as Place },

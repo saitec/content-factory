@@ -2114,15 +2114,6 @@
   text-align: center;
 }
 /* The way to its case study, on the squares under what it says */
-.about .bar {
-  position: absolute;
-  top: 100%;
-  left: 0;
-}
-.about[data-right] .bar {
-  right: 0;
-  left: auto;
-}
 /* A number as large as its block, and what it counts */
 .people {
   height: calc(8 * var(--square));
@@ -2326,6 +2317,26 @@
     color 0.25s;
 }
 /* A little more to hit than there is to see */
+/* On a picture it is smaller, and in the corner that the play button leaves free */
+.shown .bar {
+  position: absolute;
+  right: calc(0.18 * var(--square));
+  bottom: calc(0.18 * var(--square));
+  z-index: 2;
+  gap: 0.8em;
+  width: auto;
+  height: calc(0.72 * var(--square));
+  margin: 0;
+  padding: 0 calc(0.2 * var(--square));
+  font-size: clamp(14px, 0.24 * var(--square), 20px);
+}
+/* The smallest phones: no arrow, or it would run into the play button */
+@media (max-width: 350px) {
+  .shown .bar svg {
+    display: none;
+  }
+}
+/* No smaller to hit than it was */
 .bar::after {
   content: "";
   position: absolute;
@@ -3179,10 +3190,6 @@ h1.heading {
   }
   .about[data-right] ul {
     justify-content: flex-start;
-  }
-  .about[data-right] .bar {
-    right: auto;
-    left: 0;
   }
   .workIntro,
   .workIntro[data-long] {
