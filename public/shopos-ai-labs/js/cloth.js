@@ -8,13 +8,15 @@ import { projects, work, tries, who } from './content.js';
 import { story } from './story.js';
 const gsap = window.gsap, FAR = 1600;
 export const CLOTH = { still: 7, moving: 34, rollAt: .24, rollSize: .17 }; // ripple in px at rest and at speed | where the roll starts and how round it is, in screen heights
-const vert = /* glsl */`varying vec2 vUv; varying float vLit,vRoll; uniform float uTime,uAmp,uH,uCalm,uWave; uniform vec2 uRoll; uniform sampler2D tFluid;
+const vert = /* glsl */`varying vec2 vUv; varying float vLit,vRoll; uniform float uTime,uAmp,uH,uW,uSide,uCalm,uWave; uniform vec2 uRoll; uniform sampler2D tFluid;
   void main(){ vUv=uv; vec3 w=(modelMatrix*vec4(position,1.)).xyz;
     float a=w.x*.0062+w.y*.0085-uTime*1.25, b=w.x*.012-w.y*.0045+uTime*.85;
     float m=uAmp*uCalm*uWave, z=sin(a)*m+sin(b)*m*.45; vLit=(cos(a)+cos(b)*.7)*m*.0045;   // the slope that faces the light is brighter
     vec4 e=projectionMatrix*viewMatrix*vec4(w,1.); vec2 f=texture2D(tFluid,e.xy/e.w*.5+.5).xy*uCalm; w.xy+=f*26.; z+=length(f)*30.; vLit+=(f.y-f.x)*.12;
     float top=uH*(.5-uRoll.x), r=uH*uRoll.y, s=max(0.,w.y-top), t=min(s/r,2.2); vRoll=t; // wrap whatever passes the line round a cylinder
     if(s>0.){ w.y=top+(r+z)*sin(t); z=z*cos(t)-r*(1.-cos(t)); }
+    float edge=uW*uSide, q=uW*.12, far=uSide>0.?max(0.,abs(w.x)-edge):0., k=min(far/q,2.2); vRoll=max(vRoll,k); // the companies also roll away at the sides of the screen
+    if(far>0.){ w.x=sign(w.x)*(edge+(q+z)*sin(k)); z=z*cos(k)-q*(1.-cos(k)); }
     float low=max(0.,-uH*.36-w.y); z-=low*low/uH*1.1;                           // rises from slightly behind at the bottom
     gl_Position=projectionMatrix*viewMatrix*vec4(w.xy,z,1.); }`;
 const frag = /* glsl */`varying vec2 vUv; varying float vLit,vRoll; uniform sampler2D tMap; uniform vec2 uPic,uSize,uAt; uniform float uGlow,uO,uRound,uClear;
@@ -30,16 +32,16 @@ const plain = (i) => { // soft graphite, lit from a different corner on each car
 const sliver = (o, r) => { if (o.flat) return 1; const t = Math.min(1, Math.max(0, ((CLOTH.rollAt * win.h - r.bottom) / (CLOTH.rollSize * win.h) - .45) / .4)); return 1 - t * t * (3 - 2 * t); }; // once a card has nearly rolled away, its last sliver fades before the words under it reach it
 export class Cloth {
   constructor(scene) {
-    this.items = []; this.speed = 0; this.last = 0; this.shared = { uTime: { value: 0 }, uAmp: { value: CLOTH.still }, uH: { value: 1 }, uRoll: { value: new THREE.Vector2(CLOTH.rollAt, CLOTH.rollSize) }, tFluid: screenFluid.texture };
+    this.items = []; this.speed = 0; this.last = 0; this.shared = { uTime: { value: 0 }, uAmp: { value: CLOTH.still }, uH: { value: 1 }, uW: { value: 1 }, uRoll: { value: new THREE.Vector2(CLOTH.rollAt, CLOTH.rollSize) }, tFluid: screenFluid.texture };
     ['pointerdown', 'touchend', 'keydown'].forEach((e) => addEventListener(e, () => this.retry(), { passive: true })); if (reduced) return; this.grid = document.querySelector('.cards'); // reduced motion keeps the ordinary flat pictures
     const geo = new THREE.PlaneGeometry(1, 1, 36, 36);
     const load = new THREE.TextureLoader(); let n = 0; const next = () => n++;
-    [...this.grid.children].forEach((card, i) => { const o = { i: next(), card, fig: card.querySelector('figure'), moving: projects[i].moving, grid: this.grid }; projects[i].visual ? load.load(projects[i].visual, (map) => this.add(scene, geo, map, o)) : this.add(scene, geo, plain(i), o); });
+    [...this.grid.children].forEach((card, i) => { const o = { i: next(), card, fig: card.querySelector('figure'), moving: projects[i].moving, grid: this.grid, glow: 1.1 }; projects[i].visual ? load.load(projects[i].visual, (map) => this.add(scene, geo, map, o)) : this.add(scene, geo, plain(i), o); });
     document.querySelectorAll('[data-cloth]').forEach((fig) => { const [set, k] = fig.dataset.cloth.split('-'), it = { work, try: tries, who: who.pics }[set][k], at = (it.position || '50% 50%').split(' ').map((v) => parseFloat(v) / 100), o = { i: next(), card: fig.closest('[data-card]'), fig, moving: it.moving, takes: it.takes, at: [at[0], 1 - at[1]], glow: 1.08 }; load.load(it.image, (map) => this.add(scene, geo, map, o)); });
     const frame = document.querySelector('#dial-frame'), live = frame.querySelector('canvas'); this.add(scene, geo, Object.assign(new THREE.CanvasTexture(live), { generateMipmaps: false, premultiplyAlpha: true, minFilter: THREE.LinearFilter }), { i: next(), card: frame, fig: frame, live, calm: .45, wave: 0, glow: 1.04, flat: true }); // the chip, drawn afresh by recall.js with a clear background. It is a solid thing: it neither rolls nor ripples, it only gives under the pointer
   }
   add(scene, geo, map, { i, card, fig, moving, takes, grid, at = [.5, .5], live, calm = 1, glow = 1.35, flat, wave = 1 }) {
-    if (!live) map.anisotropy = 8; const U = { ...this.shared, uCalm: { value: calm }, uWave: { value: wave }, uClear: { value: live ? 1 : 0 }, uRound: { value: 0 }, uAt: { value: new THREE.Vector2(...at) }, tMap: { value: map }, uPic: { value: new THREE.Vector2(map.image.width, map.image.height) }, uSize: { value: new THREE.Vector2(1, 1) }, uGlow: { value: 1 }, uO: { value: 1 } }; if (flat) U.uRoll = { value: new THREE.Vector2(-9, CLOTH.rollSize) };
+    if (!live) map.anisotropy = 8; const U = { ...this.shared, uCalm: { value: calm }, uWave: { value: wave }, uSide: { value: grid ? .415 : 0 }, uClear: { value: live ? 1 : 0 }, uRound: { value: 0 }, uAt: { value: new THREE.Vector2(...at) }, tMap: { value: map }, uPic: { value: new THREE.Vector2(map.image.width, map.image.height) }, uSize: { value: new THREE.Vector2(1, 1) }, uGlow: { value: 1 }, uO: { value: 1 } }; if (flat) U.uRoll = { value: new THREE.Vector2(-9, CLOTH.rollSize) };
     const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: U, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); if (live) Object.assign(mesh.material, { blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); mesh.frustumCulled = false; mesh.renderOrder = i + 1; mesh.visible = false; scene.add(mesh); if (!live) renderer.initTexture(map);
     const film = moving && Object.assign(document.createElement('video'), { muted: true, defaultMuted: true, loop: true, playsInline: true, preload: 'none', src: moving });
     // the film stays out of the page: with it in, Chrome slows everything to the speed of the film
@@ -50,13 +52,13 @@ export class Cloth {
     if (!isTouch) [['pointerenter', glow], ['pointerleave', 1]].forEach(([e, value]) => card.addEventListener(e, () => gsap.to(U.uGlow, { value, duration: .4, ease: 'power2.out' })));
   }
   retry() { this.items.forEach(({ film }) => { if (film?.held && film.on) { film.play().then(() => { film.held = 0; }).catch(() => {}); } }); } // a phone saving power refuses films until the first touch
-  resize(camera) { camera.fov = 2 * Math.atan(win.h / 2 / FAR) * 180 / Math.PI; camera.aspect = win.w / win.h; camera.near = 100; camera.far = 4000; camera.position.set(0, 0, FAR); camera.updateProjectionMatrix(); this.shared.uH.value = win.h; } // one unit = one pixel
+  resize(camera) { camera.fov = 2 * Math.atan(win.h / 2 / FAR) * 180 / Math.PI; camera.aspect = win.w / win.h; camera.near = 100; camera.far = 4000; camera.position.set(0, 0, FAR); camera.updateProjectionMatrix(); this.shared.uH.value = win.h; this.shared.uW.value = win.w; } // one unit = one pixel
   update(dt, time) {
     if (!this.items.length) return; const y = story.root.scrollTop, v = Math.min(1, Math.abs(y - this.last) / Math.max(dt, .008) / 2600); this.last = y; this.speed += (v - this.speed) * (1 - Math.exp(-dt * (v > this.speed ? 9 : 2.2))); // quick to stir, slow to settle
     this.shared.uTime.value = time; this.shared.uAmp.value = (CLOTH.still + (CLOTH.moving - CLOTH.still) * this.speed) * Math.min(1, win.w / 1100 + .25);
     const page = +gsap.getProperty(story.root, 'opacity'), cards = +gsap.getProperty(this.grid, 'opacity'), menu = story.root.getBoundingClientRect().left - gsap.getProperty(story.root, 'x'); // the menu slides page and canvas together
-    for (const o of this.items) { const { fig, mesh, U, film, live, map } = o, shown = page * (o.grid ? cards : 1), r = fig.getBoundingClientRect(); mesh.visible = r.width > 0 && r.bottom > -200 && r.top < win.h + 200;
-      if (film && !film.asked && r.width > 0 && r.top < win.h * 2.5 && r.bottom > -win.h) { film.asked = true; film.preload = 'auto'; if (film.paused) film.load(); } // fetched a screen or two before it is needed
+    for (const o of this.items) { const { fig, mesh, U, film, live, map } = o, shown = page * (o.grid ? cards : 1), r = fig.getBoundingClientRect(); mesh.visible = r.width > 0 && r.bottom > -200 && r.top < win.h + 200 && r.right > -60 && r.left < win.w + 60;
+      if (film && !film.asked && r.width > 0 && r.top < win.h * 2.5 && r.bottom > -win.h && r.left < win.w * 2 && r.right > -win.w) { film.asked = true; film.preload = 'auto'; if (film.paused) film.load(); } // fetched a screen or two before it is needed
       if (film?.on && film.held && time - film.held > 1) { film.held = time; film.play().then(() => { film.held = 0; }).catch(() => {}); }
       if (film) { const on = mesh.visible && shown > .05; if (on !== film.on) { film.on = on; on ? film.play().then(() => { film.held = 0; }).catch(() => { film.held = time; }) : film.pause(); } }
       if (!mesh.visible) continue;
