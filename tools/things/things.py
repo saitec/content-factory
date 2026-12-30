@@ -10,7 +10,7 @@ SRC, OUT = "public", "public/images/shopos-squares"
 THINGS = "memory/voice kit/bag memory/films memory/store kit/swatches memory/posts kit/box memory/interviews memory/sales kit/pin memory/feedback memory/catalogs kit/stamp memory/ads memory/positioning kit/rules memory/decisions kit/type".split()
 # name: file, left, top, right, bottom in shares of the picture
 CROPS = {
-    "folders/flamingo": ("images/shopos-squares/studios/herd-unherd.webp", 0.44, 0.1, 0.78, 1),
+    "folders/flamingo": ("images/shopos-squares/studios/creative-studio.webp", 0.44, 0.1, 0.78, 1),
     "folders/flock": ("herdunherd/home/film/last.jpg", 0.32, 0, 0.7, 1),
     "folders/cosmix": ("images/shopos-squares/cases/cosmix.webp", 0.02, 0, 0.72, 1),
     "folders/dressfolk": ("images/shopos-squares/cases/dressfolk.webp", 0.1, 0, 0.8, 1),

@@ -1,0 +1,266 @@
+/* The page about one company (company-page.tsx). Everything is on whole squares, as on the landing (squares.module.css) */
+.company {
+  padding-top: calc(2 * var(--square));
+}
+.company header {
+  margin-bottom: calc(2 * var(--square));
+}
+.stretch {
+  height: calc(var(--tall) * var(--square));
+}
+/* Its logo, as large as the paper it stands on */
+.mast {
+  display: flex;
+  align-items: center;
+}
+.logo {
+  --size: var(--square);
+  display: flex;
+  gap: 0.3em;
+  align-items: center;
+  font: 500 calc(0.86 * var(--size)) / 1 var(--text);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.logo b {
+  font-weight: inherit;
+}
+.logo img {
+  display: block;
+  width: auto;
+  height: calc(0.98 * var(--size));
+}
+.logo[data-of="4lunches"] img {
+  height: calc(1.7 * var(--size));
+}
+.logo[data-of="sloosh"] img {
+  height: calc(1.72 * var(--size));
+}
+.logo[data-of="katalog"] {
+  font-size: calc(1.2 * var(--size));
+}
+.logo[data-of="katalog"] img {
+  height: calc(1.24 * var(--size));
+}
+.title,
+.heading {
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lead,
+.under,
+.service p {
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-wrap: pretty;
+}
+.stretch[data-middle] {
+  text-align: center;
+}
+.stretch[data-middle] .mast {
+  justify-content: center;
+}
+/* What a stretch is called, over the middle of it */
+.part {
+  padding: calc(2 * var(--square)) 0 calc(2 * var(--square));
+}
+.heading {
+  --cols: 14;
+  height: auto;
+  margin: 0 auto;
+  text-align: center;
+}
+.under {
+  --cols: 12;
+  --rows: 1;
+  margin: 0 auto;
+  text-align: center;
+  text-wrap: balance;
+}
+.part .stretch {
+  margin-top: var(--square);
+}
+.service h3 {
+  height: var(--square);
+  font: 400 var(--title) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+/* The lab and two of the others, joined by a dotted line, on black */
+.company .effect {
+  padding-top: calc(3 * var(--square));
+}
+.company .blocks {
+  height: calc(6 * var(--square));
+  margin-top: var(--square);
+}
+.block {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(4 * var(--square) - 7px);
+  height: calc(5 * var(--square) - 7px);
+  margin: 4px 0 0 4px;
+  padding: calc(0.36 * var(--square));
+  color: #000;
+  font: 400 calc(0.33 * var(--square)) / 1.25 var(--text);
+  letter-spacing: -0.01em;
+  transition: background-color 0.25s;
+}
+.block .logo {
+  --size: calc(0.56 * var(--square));
+  height: calc(0.9 * var(--square));
+}
+/* On its own colour a logo is black. Sloosh's has eyes */
+.block .logo:not([data-of="sloosh"]) img {
+  filter: brightness(0);
+}
+.block > span:last-child {
+  display: flex;
+  gap: 0.6em;
+  align-items: end;
+  justify-content: space-between;
+  text-wrap: balance;
+}
+.block svg {
+  flex: none;
+}
+.blocks .block {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * var(--square));
+}
+.blocks .block:nth-of-type(1) {
+  --x: 6;
+  top: var(--square);
+}
+.blocks .block:nth-of-type(2) {
+  --x: 0;
+}
+.blocks .block:nth-of-type(3) {
+  --x: 12;
+}
+.lab {
+  background: #fff;
+}
+.lab b {
+  font: 500 calc(0.52 * var(--square)) / calc(0.9 * var(--square)) var(--text);
+  letter-spacing: -0.04em;
+}
+.lab img {
+  display: block;
+  width: calc(2 * var(--square));
+  height: calc(2 * var(--square));
+  margin: 0 auto auto;
+}
+.thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.6);
+  stroke-width: 0.075;
+  stroke-dasharray: 0 0.24;
+  stroke-linecap: round;
+}
+/* The next of them: a block in its colour, and its film beside it */
+.next {
+  padding: calc(2 * var(--square)) 0;
+}
+.nextOne {
+  display: flex;
+  height: calc(5 * var(--square));
+}
+.nextOne .block {
+  width: calc(5 * var(--square) - 7px);
+  margin-left: calc(1 * var(--square) + 4px);
+}
+.nextFilm {
+  position: relative;
+  display: block;
+  width: calc(9 * var(--square) - 7px);
+  height: calc(5 * var(--square) - 7px);
+  margin: 4px 0 0 7px;
+}
+@media (hover: hover) {
+  .blocks .block:hover,
+  .nextOne:hover .block {
+    background: #fff !important;
+  }
+  .lab:hover {
+    background: #ff5a00 !important;
+  }
+  .block:hover svg,
+  .nextOne:hover svg {
+    translate: 0.2em 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .stretch {
+    height: calc(var(--narrow) * var(--square));
+  }
+  .stretch[data-middle] {
+    text-align: left;
+  }
+  .stretch[data-middle] .mast {
+    justify-content: start;
+  }
+  .heading {
+    --cols: 8;
+    text-align: left;
+  }
+  .under {
+    --cols: 8;
+    text-align: left;
+  }
+  .company .blocks {
+    display: grid;
+    gap: var(--square);
+    height: auto;
+  }
+  .thread {
+    display: none;
+  }
+  .blocks .block {
+    position: static;
+    width: calc(8 * var(--square) - 7px);
+    height: calc(4 * var(--square) - 7px);
+    margin-bottom: 3px;
+  }
+  .block {
+    font-size: calc(0.41 * var(--square));
+  }
+  .block .logo {
+    --size: calc(0.8 * var(--square));
+    height: var(--square);
+  }
+  .blocks .lab.block {
+    position: relative;
+    inset: auto;
+  }
+  .lab b {
+    font-size: calc(0.7 * var(--square));
+  }
+  .lab img {
+    position: absolute;
+    top: calc(0.3 * var(--square));
+    right: calc(0.5 * var(--square));
+  }
+  .nextOne {
+    display: block;
+    height: auto;
+  }
+  .nextOne .block {
+    width: calc(8 * var(--square) - 7px);
+    height: calc(4 * var(--square) - 7px);
+    margin-left: 4px;
+  }
+  .nextFilm {
+    width: calc(8 * var(--square) - 7px);
+    margin: 7px 0 0 4px;
+  }
+}

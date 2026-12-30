@@ -1,0 +1,411 @@
+/* The page to get in touch from: a few words, and beside them a letter to fill in, all on one screen */
+.desk {
+  box-sizing: border-box;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  min-height: 100svh;
+  padding: calc(2 * var(--square)) 0 calc(0.4 * var(--square));
+}
+.greeting {
+  --cols: 5;
+}
+.greeting h1 {
+  --rows: 1;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.greeting div {
+  --rows: 4;
+  padding-top: calc(0.2 * var(--square));
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-wrap: pretty;
+}
+.greeting a {
+  display: inline-block;
+  margin-top: calc(0.5 * var(--square));
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.hello {
+  display: block;
+  width: calc(2 * var(--square));
+  margin: calc(1.6 * var(--square)) 0 0 calc(1.5 * var(--square));
+}
+
+/* A sheet of writing paper that has been folded once. --say is the size of its words, --pitch the height of a line */
+.letter {
+  --say: calc(0.4 * var(--square));
+  --pitch: calc(0.75 * var(--square));
+  /* How far under it its rule is drawn */
+  --low: calc(0.1 * var(--square));
+  --under: rgb(0 0 0 / 0.42);
+  --side: calc(0.7 * var(--square));
+  --hand: var(--font-squares-hand), cursive;
+  --faint: rgb(0 0 0 / 0.58);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: calc(10 * var(--square) - 7px);
+  min-height: calc(9 * var(--square) - 7px);
+  margin: 4px 3px 0 4px;
+  padding: calc(0.6 * var(--square)) var(--side) calc(0.5 * var(--square));
+  background: #fffefb;
+  box-shadow:
+    0 1px 2px rgb(60 50 30 / 0.16),
+    0 calc(0.12 * var(--square)) calc(0.5 * var(--square)) rgb(60 50 30 / 0.12);
+  font: 400 var(--say) / var(--pitch) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.01em;
+}
+[data-moving="yes"] .letter {
+  animation: laid 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+@keyframes laid {
+  from {
+    opacity: 0;
+    translate: 0 calc(1.2 * var(--square));
+    rotate: 2.5deg;
+  }
+}
+.tape {
+  position: absolute;
+  z-index: 1;
+  width: calc(1.7 * var(--square));
+  height: auto;
+  pointer-events: none;
+}
+.tape:first-of-type {
+  top: calc(-0.42 * var(--square));
+  left: calc(-0.7 * var(--square));
+  rotate: -36deg;
+}
+.tape:nth-of-type(2) {
+  right: calc(-0.7 * var(--square));
+  bottom: calc(-0.4 * var(--square));
+  rotate: -40deg;
+}
+.letter h2 {
+  font: 400 calc(0.94 * var(--square)) / calc(1.2 * var(--square)) var(--hand);
+  letter-spacing: -0.02em;
+  text-indent: -0.07em;
+}
+
+/* Perforated all round, and another one for whoever is writing */
+.stamp {
+  position: absolute;
+  top: calc(0.5 * var(--square));
+  right: calc(0.6 * var(--square));
+  width: calc(1.75 * var(--square));
+  rotate: 3deg;
+  pointer-events: none;
+}
+.stamp > span {
+  --r: 4px;
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 0.86;
+  border: 9px solid #eeebe2;
+  mask:
+    radial-gradient(50% 50%, transparent 66%, #000 70%) calc(-1 * var(--r))
+      calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round,
+    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r))
+      calc(100% - 2 * var(--r)) no-repeat;
+}
+[data-moving="yes"] .stamp > span {
+  animation: stuck 0.35s cubic-bezier(0.2, 1.2, 0.35, 1);
+}
+@keyframes stuck {
+  from {
+    opacity: 0;
+    scale: 1.2;
+    rotate: 7deg;
+  }
+}
+.stamp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.postmark {
+  position: absolute;
+  top: 24%;
+  right: 8%;
+  width: 150%;
+  rotate: -12deg;
+  opacity: 0.8;
+}
+[data-moving="yes"] .postmark {
+  animation: struck 0.3s cubic-bezier(0.2, 1.2, 0.35, 1);
+}
+@keyframes struck {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+/* The words that are there already, and the blanks */
+.body {
+  margin-top: calc(0.1 * var(--square));
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
+  cursor: text;
+}
+/* As far as the stamp */
+.said:first-child {
+  max-width: calc(100% - 1.9 * var(--square));
+}
+.line input,
+.note textarea {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 0.15em;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: 400 calc(1.02 * var(--say)) / var(--pitch) var(--hand);
+  letter-spacing: 0;
+  caret-color: #ff5a00;
+}
+.line input {
+  flex: 1 1 8.5em;
+  height: calc(var(--pitch) - var(--low));
+  margin-bottom: var(--low);
+  padding-top: var(--low);
+  border-bottom: 1px solid var(--under);
+}
+.letter ::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+.letter :is(input, textarea):focus {
+  outline: none;
+}
+/* The one being written in: a heavier rule, and picked out a little */
+.line input:focus {
+  border-color: #000;
+  background: rgb(255 90 0 / 0.12);
+  box-shadow: 0 1px #000;
+}
+.said[data-wrong] .line input {
+  border-color: #c23b00;
+  box-shadow: 0 1px #c23b00;
+}
+.wrong {
+  padding-bottom: 6px;
+  color: #b83700;
+  font: 500 16px / 1.25 var(--text);
+  letter-spacing: 0;
+  text-align: right;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* One of the three gets a ring round it */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.95em;
+}
+.kinds label {
+  position: relative;
+  color: rgb(0 0 0 / 0.66);
+  cursor: pointer;
+}
+.kinds input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.kinds svg {
+  position: absolute;
+  inset: 0.12em -0.5em 0.1em;
+  width: calc(100% + 1em);
+  height: calc(100% - 0.22em);
+  color: #f0430a;
+  opacity: 0;
+  pointer-events: none;
+}
+.kinds path {
+  vector-effect: non-scaling-stroke;
+}
+.kinds label:has(:checked) {
+  color: inherit;
+}
+.kinds :checked ~ svg {
+  opacity: 1;
+}
+[data-moving="yes"] .kinds :checked ~ svg {
+  animation: ringed 0.35s ease-out;
+}
+@keyframes ringed {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.kinds label:has(:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0.08em -0.6em;
+  z-index: 1;
+  outline: 2px solid #000;
+}
+@media (hover: hover) {
+  .kinds label:hover {
+    color: inherit;
+  }
+}
+
+/* What they write goes on after our words, on lines that go along with it */
+.note {
+  position: relative;
+  display: block;
+  cursor: text;
+}
+.note > span {
+  position: absolute;
+}
+/* The fold, from edge to edge */
+.note::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: calc(-1 * var(--side));
+  left: calc(-1 * var(--side));
+  height: 9px;
+  background: linear-gradient(
+    transparent,
+    rgb(80 60 20 / 0.05) 45%,
+    rgb(80 60 20 / 0.13) 50%,
+    #fff 60%,
+    transparent
+  );
+  pointer-events: none;
+}
+.note textarea {
+  display: block;
+  width: 100%;
+  min-height: calc(3 * var(--pitch));
+  max-height: calc(8 * var(--pitch));
+  background: repeating-linear-gradient(
+      var(--tint, transparent) 0 calc(var(--pitch) - var(--low) - 1px),
+      var(--under) calc(var(--pitch) - var(--low) - 1px)
+        calc(var(--pitch) - var(--low)),
+      transparent calc(var(--pitch) - var(--low)) var(--pitch)
+    )
+    local;
+  text-indent: calc(5.4 * var(--say));
+  field-sizing: content;
+  resize: none;
+}
+.note textarea:focus {
+  --tint: rgb(255 90 0 / 0.12);
+  --under: #000;
+}
+
+.posting {
+  display: flex;
+  gap: calc(0.35 * var(--square));
+  align-items: center;
+  margin-top: auto;
+  padding-top: calc(0.3 * var(--square));
+  font: 400 clamp(16px, 0.24 * var(--square), 20px) / 1.25 var(--text);
+  letter-spacing: 0;
+}
+.posting .send {
+  flex: none;
+  margin-left: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+.posting div button {
+  margin: -4px 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .desk {
+    display: block;
+    width: calc(14 * var(--square));
+  }
+  .greeting {
+    --cols: 10;
+    margin-bottom: var(--square);
+  }
+  .greeting div {
+    --rows: 3;
+  }
+  .hello {
+    display: none;
+  }
+  .letter {
+    width: auto;
+  }
+}
+@media (max-width: 768px) {
+  .desk {
+    width: calc(8 * var(--square));
+  }
+  .greeting {
+    --cols: 8;
+  }
+  .letter {
+    --say: max(20px, 0.5 * var(--square));
+    --pitch: max(44px, var(--square));
+    --side: calc(0.5 * var(--square));
+    padding-top: calc(0.7 * var(--square));
+  }
+  .letter h2 {
+    font-size: calc(0.86 * var(--square));
+  }
+  .stamp {
+    top: calc(0.4 * var(--square));
+    right: calc(0.4 * var(--square));
+    width: calc(1.5 * var(--square));
+  }
+  .stamp > span {
+    border-width: 7px;
+  }
+  .said:first-child {
+    max-width: none;
+  }
+  .wrong {
+    text-align: left;
+  }
+  .posting {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .posting .send {
+    width: 100%;
+    height: calc(1.2 * var(--square));
+  }
+}

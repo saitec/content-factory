@@ -1,7 +1,36 @@
+/* The paper everything is on, and behind it, where it is torn away, the wall in black */
+.root,
+.torn {
+  --ground: #f7f6f3;
+  --rule: rgb(0 0 0 / 0.075);
+  --corner: rgb(0 0 0 / 0.34);
+  --grain: url("/images/shopos-squares/paper.webp");
+  /* On every corner a dot, with the lines stopping just short of it */
+  --dot: 1.75px;
+}
+.black,
+.torn[data-black] {
+  --ground: #0c0c0c;
+  --rule: rgb(255 255 255 / 0.1);
+  --corner: rgb(255 255 255 / 0.34);
+  --grain: linear-gradient(transparent, transparent);
+}
+.root,
+.black,
+.torn {
+  --paper:
+    radial-gradient(
+      circle,
+      var(--corner) calc(var(--dot) - 0.25px),
+      var(--ground) calc(var(--dot) + 0.5px) calc(var(--dot) + 3.25px),
+      transparent calc(var(--dot) + 3.75px)
+    ),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px), var(--grain);
+}
 /* Sizes follow the screen's width: --u is a hundredth of a 1440 desktop, or of a 375 phone. */
 .root {
   --u: calc(100vw / 14.4);
-  --ground: #f7f6f3;
   --ink: #000;
   --pick: #ff5a00;
   --picked: color-mix(in srgb, #ff5a00 62%, var(--ground));
@@ -18,7 +47,9 @@
   --lead: calc(var(--square) / 2);
   --high: 2;
   --copy: clamp(16px, 0.64 * var(--lead), 20px);
-  --rule: rgb(0 0 0 / 0.075);
+  /* Every headline that opens a part of the page, and every title of one thing in it */
+  --big: calc(0.76 * var(--square));
+  --title: calc(0.58 * var(--square));
   /* The screen stays white this long before the first colour, a speck in the middle, begins to grow */
   --start: 0.8s;
   /* Lands a little too large, and settles */
@@ -32,18 +63,6 @@
     0.995 82%,
     1
   );
-  /* On every corner a dot, with the lines stopping just short of it */
-  --dot: 1.75px;
-  --paper:
-    radial-gradient(
-      circle,
-      rgb(0 0 0 / 0.34) calc(var(--dot) - 0.25px),
-      var(--ground) calc(var(--dot) + 0.5px) calc(var(--dot) + 3.25px),
-      transparent calc(var(--dot) + 3.75px)
-    ),
-    linear-gradient(90deg, var(--rule) 1px, transparent 1px),
-    linear-gradient(var(--rule) 1px, transparent 1px),
-    url("/images/shopos-squares/paper.webp");
   --ruled:
     var(--square) var(--square), var(--square) var(--square),
     var(--square) var(--square), var(--cell) var(--cell);
@@ -74,8 +93,14 @@
   position: absolute;
   inset: 6px 5px 5px 6px;
   z-index: -1;
-  background: var(--ground) url("/images/shopos-squares/paper.webp") 0 0 /
-    var(--cell) var(--cell);
+  background: var(--ground) var(--grain) 0 0 / var(--cell) var(--cell);
+}
+.black {
+  background-color: var(--ground);
+  background-image: var(--paper);
+  background-position: var(--laid);
+  background-size: var(--ruled);
+  color: #fff;
 }
 .root ::selection {
   background: var(--ink);
@@ -316,7 +341,7 @@
 /* It comes up at the bottom right and stops with its board above the edge of the screen; its legs are there further down */
 .billboard {
   --wide: calc(5 * var(--square));
-  --shown: calc(0.62 * var(--wide));
+  --shown: calc(0.9 * var(--wide));
   position: absolute;
   top: calc(100svh - var(--shown));
   right: calc(50% - round(down, 50vw - 24px, var(--square)));
@@ -327,8 +352,8 @@
   display: block;
   width: 100%;
   height: auto;
-  animation: rise 0.9s cubic-bezier(0.2, 1.1, 0.3, 1)
-    calc(var(--start) + 4.5s) backwards;
+  animation: rise 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) calc(var(--start) + 4.5s)
+    backwards;
 }
 @keyframes rise {
   from {
@@ -476,7 +501,49 @@
   width: calc(2 * var(--square) - 7px);
   aspect-ratio: 1;
   overflow: hidden;
+  background: var(--on);
   pointer-events: auto;
+}
+.tile[data-company] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.16 * var(--square));
+  align-items: center;
+  justify-content: center;
+}
+.tile[data-company] img {
+  width: 86%;
+  height: auto;
+}
+.tile[data-company="mark"] img {
+  width: 34%;
+}
+.tile b {
+  color: #000;
+  font: 500 calc(0.36 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.02em;
+}
+/* Beside a company, in pencil: its sector, and an arrow to it */
+.sector {
+  --wide: 3;
+  position: absolute;
+  top: calc(var(--from, 0px) + var(--y) * var(--square));
+  left: calc(50% + (var(--x) + 2) * var(--square));
+  width: calc(var(--wide) * var(--square));
+  pointer-events: none;
+}
+.sector[data-beside="left"] {
+  left: calc(50% + (var(--x) - var(--wide)) * var(--square));
+}
+.sector[data-turn="in"] {
+  animation: scribbled 0.4s ease-out 0.62s backwards;
+}
+.sector[data-turn="out"] {
+  animation: away 0.32s ease-in forwards;
+}
+.scene .sector[data-turn="first"] {
+  animation: scribbled 0.5s ease-out
+    calc(var(--start) + 4.9s + var(--n) * 0.12s) backwards;
 }
 .tile img {
   display: block;
@@ -586,7 +653,7 @@
   font: 400 var(--head) / var(--square) var(--serif);
   /* The cut meant for small sizes: softer, with round ends, and no hairlines */
   font-variation-settings: "opsz" 20;
-  --head: calc(0.58 * var(--square));
+  --head: var(--big);
   letter-spacing: -0.02em;
 }
 .lively {
@@ -688,27 +755,6 @@
   font: 400 var(--copy) / var(--lead) var(--text);
   text-wrap: pretty;
 }
-/* Brand or agency: beside it, on its last line */
-.pill {
-  display: inline-grid;
-  place-items: center;
-  height: 48px;
-  padding: 0 1.25em;
-  border-radius: 24px;
-  background: var(--ink);
-  color: #fff;
-  font: 500 17px/1 var(--text);
-  white-space: nowrap;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-@media (hover: hover) {
-  .pill:hover {
-    background: #ff5a00;
-    color: #000;
-  }
-}
 .hero .headline,
 .lead,
 .shelf {
@@ -742,7 +788,7 @@
 }
 .effect h2 {
   padding: 0 calc(0.16 * var(--square));
-  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font: 400 var(--big) / var(--square) var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.02em;
 }
@@ -752,8 +798,9 @@
   font: 400 var(--copy) / var(--lead) var(--text);
   text-wrap: pretty;
 }
+/* Between two folders there is no room for a large one */
 .fresh h2 {
-  font: 400 calc(0.58 * var(--square)) / calc(0.8 * var(--square)) var(--serif);
+  font: 400 var(--title) / calc(0.8 * var(--square)) var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -1119,6 +1166,67 @@
   transform-origin: 0 0;
   visibility: hidden;
 }
+/* The names of the five in between, in a row at the foot of the screen: the one it is at stands out */
+.names {
+  position: absolute;
+  top: calc(round(down, 100svh, var(--square)) - 2 * var(--square));
+  left: 0;
+  display: flex;
+  gap: calc(0.4 * var(--square));
+  align-items: center;
+  height: var(--square);
+  padding: 0 calc(0.16 * var(--square));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.names::before {
+  content: "";
+  position: absolute;
+  inset: 6px 5px 5px 6px;
+  z-index: -1;
+  background: var(--ground);
+}
+.names[data-on="yes"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s;
+}
+.names button {
+  position: relative;
+  height: 44px;
+  color: #76736c;
+  font: 400 var(--copy) / 1 var(--text);
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.names button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  height: 3px;
+  background: var(--pick);
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.names button[aria-current] {
+  color: var(--ink);
+}
+.names button[aria-current]::after {
+  scale: 1 1;
+}
+.words[data-lines="2"] {
+  --rows: calc(var(--high) + 2);
+}
+.words[data-lines="2"] h2 {
+  white-space: normal;
+  text-wrap: balance;
+}
 .words[data-middle] {
   text-align: center;
 }
@@ -1132,7 +1240,7 @@
   visibility: visible;
 }
 .words h2 {
-  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font: 400 var(--big) / var(--square) var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -1513,6 +1621,9 @@
 }
 /* With less motion: everything said, one after another, and the brain with all of it round it */
 .root[data-moving="no"] {
+  .names {
+    display: none;
+  }
   .memory,
   .memoryPin {
     height: auto;
@@ -1662,44 +1773,108 @@
     #000 calc(var(--edge) + 30%)
   );
 }
+/* What every page ends on: a question, two large blocks, and the foot */
+.last {
+  position: relative;
+  z-index: 14;
+  padding-top: calc(3 * var(--square));
+}
+/* Its own black paper comes up over the photograph, torn along the top */
+.last[data-over] {
+  padding-top: calc(2 * var(--square));
+}
+.last[data-short] {
+  padding-top: var(--square);
+}
+.last[data-over] .torn {
+  bottom: 100%;
+}
+.last h2 {
+  --cols: 16;
+  --rows: 1;
+  margin: 0 auto;
+  font: 400 calc(0.96 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-wrap: balance;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: calc(2 * var(--square));
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: calc(4 * var(--square) - 7px);
+  margin: 4px 3px 3px 4px;
+  padding: calc(0.4 * var(--square));
+  color: #000;
+  transition: background-color 0.25s;
+}
+.choice b {
+  font: 500 calc(0.92 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.04em;
+}
+.choice span {
+  display: flex;
+  white-space: normal;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 calc(0.33 * var(--square)) / 1.25 var(--text);
+}
 .foot {
-  position: absolute;
-  right: calc(0.4 * var(--u));
-  bottom: 3.6svh;
-  left: calc(0.4 * var(--u));
+  isolation: isolate;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2em 1.6em;
-  font: 500 clamp(16px, 0.17 * var(--u), 24px) / 1.4 var(--text);
-  text-shadow: 0 0 12px rgb(20 30 0 / 0.5);
+  gap: calc(0.4 * var(--square)) calc(var(--square));
+  align-items: end;
+  justify-content: space-between;
+  padding: calc(1.6 * var(--square)) calc(0.16 * var(--square))
+    calc(0.7 * var(--square));
+  font: 400 clamp(16px, 0.24 * var(--square), 20px) / 1.45 var(--text);
 }
-.foot span {
-  margin-left: auto;
+/* Clean ground under all of its words */
+.foot::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--square) + 1px) 0 0;
+  z-index: -1;
+  background: var(--ground);
+}
+.foot p span {
+  display: block;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.4em;
+}
+.foot small {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 0.2em 1.4em;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.9em;
 }
 @media (hover: hover) {
+  .choice:hover {
+    background: #fff !important;
+  }
+  .choice:hover .onward {
+    translate: 0.2em 0;
+  }
   .foot a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 }
 
-/* The page to get in touch from: a few words, and beside them the postcard, all on one screen */
-.desk {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  width: calc(18 * var(--square));
-  min-height: 100svh;
-  margin: 0 auto;
-  padding: round(
-      up,
-      max(2 * var(--square), 50svh - 4.5 * var(--square)),
-      var(--square)
-    )
-    0 calc(0.5 * var(--square));
-}
+/* The logo that leads home, on every page but the landing */
 .homeward {
   position: absolute;
   top: 41px;
@@ -1710,251 +1885,17 @@
   width: auto;
   height: 30px;
 }
-.greeting {
-  --cols: 5;
-}
-.greeting h1 {
-  --rows: 1;
-  font: 400 calc(0.8 * var(--square)) / var(--square) var(--serif);
-  font-variation-settings: "opsz" 20;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-.greeting div {
-  --rows: 4;
-  padding-top: calc(0.16 * var(--square));
-  font: 400 var(--copy) / var(--lead) var(--text);
-}
-.greeting p {
-  text-wrap: pretty;
-}
-.hello {
-  display: block;
-  width: calc(2 * var(--square));
-  margin: calc(1.6 * var(--square)) 0 0 calc(1.5 * var(--square));
-}
-.greeting a {
-  display: inline-block;
-  margin-top: var(--lead);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-}
-/* A postcard: the message, a line down the middle, and who it is from. It is put down on the page as that opens */
-.postcard {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: calc(12 * var(--square) - 7px);
-  min-height: calc(var(--rows) * var(--square) - 7px);
-  margin: 4px 3px 0 4px;
-  background: #fff;
-  box-shadow: 0 calc(0.08 * var(--square)) calc(0.6 * var(--square))
-    rgb(60 50 30 / 0.09);
-  font: 400 var(--copy) / var(--lead) var(--text);
-  --rows: 9;
-}
-.root[data-moving="yes"] .postcard {
-  animation: posted 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
-}
-@keyframes posted {
-  from {
-    opacity: 0;
-    translate: 0 calc(1.2 * var(--square));
-    rotate: 2.5deg;
-  }
-}
-.postcard::before {
-  content: "";
-  position: absolute;
-  top: calc(0.6 * var(--square));
-  bottom: calc(0.6 * var(--square));
-  left: 50%;
-  width: 1px;
-  background: rgb(0 0 0 / 0.2);
-}
-.letterTo {
-  display: flex;
-  flex-direction: column;
-  padding: calc(0.6 * var(--square));
-  cursor: text;
-}
-.letterTo > span {
-  font: 400 calc(0.5 * var(--square)) / var(--square) var(--serif);
-  letter-spacing: -0.02em;
-}
-.postcard :where(textarea, input:not([type="radio"])) {
-  width: 100%;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  caret-color: #ff5a00;
-}
-.postcard ::placeholder {
-  color: rgb(0 0 0 / 0.5);
-  opacity: 1;
-}
-/* Ruled, and the lines go along with the words */
-.letterTo textarea {
-  --rule: max(var(--lead), 30px);
-  flex: 1;
-  min-height: calc(5 * var(--rule));
-  background: repeating-linear-gradient(
-      transparent 0 calc(var(--rule) - 1px),
-      rgb(0 0 0 / 0.16) calc(var(--rule) - 1px) var(--rule)
-    )
-    local;
-  line-height: var(--rule);
-  outline: none;
-  resize: none;
-}
-.sender {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: calc(0.2 * var(--square));
-  padding: calc(0.6 * var(--square));
-}
-.stamps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: calc(0.24 * var(--square));
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.stamps legend,
-.field > span {
-  color: rgb(0 0 0 / 0.62);
-  font-size: 15px;
-  line-height: 1.4;
-}
-.stamps legend {
-  margin-bottom: 8px;
-  padding: 0;
-}
-.stamp {
-  position: relative;
-  display: grid;
-  gap: 8px;
-  align-content: start;
-  justify-items: center;
-  font-size: 15px;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-.stamp input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-/* Perforated all round */
-.stamp > span {
-  --r: 4px;
-  display: block;
-  width: 100%;
-  max-width: calc(1.75 * var(--square));
-  aspect-ratio: 0.88;
-  border: 9px solid #f1efe9;
-  mask:
-    radial-gradient(50% 50%, transparent 66%, #000 70%) calc(-1 * var(--r))
-      calc(-1 * var(--r)) / calc(2 * var(--r)) calc(2 * var(--r)) round,
-    linear-gradient(#000 0 0) center / calc(100% - 2 * var(--r))
-      calc(100% - 2 * var(--r)) no-repeat;
-  filter: grayscale(1);
-  opacity: 0.5;
-  transition:
-    rotate 0.45s var(--land),
-    scale 0.45s var(--land),
-    opacity 0.2s,
-    filter 0.2s;
-}
-.stamp img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.stamp b {
-  color: rgb(0 0 0 / 0.62);
-  font-weight: 400;
-}
-.stamp input:checked ~ span {
-  rotate: -3deg;
-  scale: 1.05;
-  filter: none;
-  opacity: 1;
-}
-.stamp input:checked ~ b {
-  color: var(--ink);
-  font-weight: 500;
-}
-.stamp input:focus-visible ~ span {
-  /* A mask cuts an outline off, so it goes round the words */
-  opacity: 1;
-}
-.stamp input:focus-visible ~ b {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-@media (hover: hover) {
-  .stamp:hover > span {
-    opacity: 1;
-  }
-}
-.postmark {
-  position: absolute;
-  top: 4%;
-  left: 18%;
-  width: 150%;
-  rotate: -12deg;
-  opacity: 0.78;
-  pointer-events: none;
-  animation: struck 0.3s cubic-bezier(0.2, 1.2, 0.35, 1);
-}
-@keyframes struck {
-  from {
-    opacity: 0;
-    scale: 1.5;
-  }
-}
-.field {
-  display: block;
-}
-.field input {
-  height: 38px;
-  border-bottom: 1px solid rgb(0 0 0 / 0.22);
-  outline: none;
-  transition: border-color 0.2s;
-}
-.postcard .field input:focus {
-  border-color: var(--ink);
-  box-shadow: 0 1px var(--ink);
-}
-.posting {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-}
-.posting p {
-  font-size: 15px;
-  line-height: 1.3;
-}
-.posting .pill {
-  flex: none;
-  cursor: pointer;
-}
-
 /* The clients, two and two down the page: --x and --y are where the picture is on the grid, --tx and --ty where the name
    goes, and --ax and --ay the rest */
 .projects {
-  height: calc(75 * var(--square));
+  height: calc(26 * var(--square));
+}
+.films {
+  height: calc(15 * var(--square));
+  margin-block: var(--square);
+}
+.work {
+  padding-bottom: var(--square);
 }
 /* On whole squares of the sheet: which ones is in the content (content.ts, piece.tsx) */
 .spot {
@@ -2014,7 +1955,8 @@
   width: calc(var(--wide) * var(--q));
   height: calc(var(--tall) * var(--q));
   opacity: var(--loose, 0);
-  mask: linear-gradient(#000 0 0) 0 0 / calc(var(--told, 1) * 100%) 100% no-repeat;
+  mask: linear-gradient(#000 0 0) 0 0 / calc(var(--told, 1) * 100%) 100%
+    no-repeat;
 }
 .margin::after {
   display: none;
@@ -2040,19 +1982,45 @@
 .about {
   z-index: 1;
 }
-/* A name begins on the paper and goes on over its picture, never at the same place */
-.title {
-  color: var(--pick);
-  z-index: 1;
-  width: calc(var(--cols) * var(--square));
-  height: calc(var(--rows) * var(--square));
-  font-size: calc(0.86 * var(--square));
-  font-weight: 700;
-  line-height: var(--square);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
+/* The client's logo, in white, or black on a pale picture, in a corner of its picture that the buttons leave free */
+.brand {
+  position: absolute;
+  top: calc(0.4 * var(--square));
+  left: calc(0.4 * var(--square));
+  z-index: 2;
+  width: calc(var(--wide) * var(--square));
+  height: auto;
+  filter: drop-shadow(0 0 0.5em rgb(0 0 0 / 0.35));
   pointer-events: none;
+}
+.brand[data-ink] {
+  filter: invert(1);
+}
+.brand[data-corner] {
+  right: calc(0.4 * var(--square));
+  left: auto;
+}
+.brand[data-corner="foot"] {
+  top: auto;
+  bottom: calc(0.4 * var(--square));
+}
+/* Strips of tape over two corners of a picture */
+.tapes img {
+  position: absolute;
+  z-index: 2;
+  width: calc(1.5 * var(--square));
+  height: auto;
+  pointer-events: none;
+}
+.tapes img:first-child {
+  top: calc(-0.34 * var(--square));
+  left: calc(-0.55 * var(--square));
+  rotate: -38deg;
+}
+.tapes img:last-child {
+  top: calc(-0.36 * var(--square));
+  right: calc(-0.62 * var(--square));
+  rotate: 34deg;
 }
 .about {
   display: flex;
@@ -2080,6 +2048,85 @@
 .experiments {
   outline: none;
 }
+/* The paper's edge where it is torn: what is left of it, and over that the lip of white fibres with its shadow */
+.torn {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: var(--square);
+  pointer-events: none;
+}
+.torn::before,
+.torn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.torn::before {
+  background-color: var(--ground);
+  background-image: var(--paper);
+  background-position: var(--laid);
+  background-size: var(--ruled);
+  mask: url("/images/shopos-squares/wall/torn-paper.webp") 0 0 / auto 100%
+    repeat-x;
+}
+.torn::after {
+  background: url("/images/shopos-squares/wall/torn-lip.webp") 0 0 / auto 100%
+    repeat-x;
+}
+.torn[data-up] {
+  top: auto;
+  bottom: -1px;
+  height: calc(var(--square) + 1px);
+  /* A pixel longer: where a square ends between two of them what lies behind would show under it as a line */
+  background: linear-gradient(var(--ground), var(--ground)) 0 100% / 100% 3px no-repeat;
+}
+/* Upside down, and from further along, so that it is not the edge across from it again */
+.torn[data-up]::before,
+.torn[data-up]::after {
+  bottom: 1px;
+  scale: 1 -1;
+  mask-position: calc(-7.3 * var(--square)) 0;
+}
+.torn[data-up]::after {
+  background-position: calc(-7.3 * var(--square)) 0;
+}
+.torn[data-up]::before {
+  background-position:
+    calc(50% + 0.5px) calc(var(--square) / -2 - 0.5px),
+    calc(50% + var(--square) / 2) 0,
+    calc(50% + var(--square) / 2) -1px,
+    0 0;
+}
+.break {
+  position: relative;
+  z-index: 3;
+  height: calc(2 * var(--square));
+  background: #0c0c0c;
+}
+.break[data-other] .torn {
+  scale: -1 1;
+}
+.strip {
+  position: absolute;
+  z-index: 4;
+  width: calc(2.1 * var(--square));
+  height: auto;
+  translate: -50% -50%;
+}
+.bare {
+  position: relative;
+  padding: var(--square) 0 calc(2 * var(--square));
+}
+.bare .bar {
+  background: #fff;
+  color: #000;
+}
+@media (hover: hover) {
+  .bare .bar:hover {
+    background: var(--pick);
+  }
+}
 .workText {
   --cols: 10;
   --rows: var(--high);
@@ -2094,30 +2141,11 @@
 .workText[data-tall] {
   --cols: 12;
 }
-/* Over the work that has no case study */
-.workMore {
-  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
-  font-variation-settings: "opsz" 20;
-  letter-spacing: -0.02em;
-  text-align: center;
-}
-/* The way to its case study, on the squares under what it says */
-/* A number as large as its block, and what it counts */
 .people {
   height: calc(8 * var(--square));
   margin-top: var(--square);
 }
 /* For brands, or for agencies */
-.withUs {
-  position: relative;
-  width: calc(18 * var(--square));
-  min-height: 100svh;
-  margin: 0 auto;
-  padding: 28px 0 var(--square);
-}
-.withUs .homeward {
-  left: calc(var(--square) + 0.16 * var(--square));
-}
 .sides {
   position: relative;
   display: grid;
@@ -2140,7 +2168,7 @@
 .sides[data-at="agencies"]::before {
   translate: 100%;
 }
-.sides button {
+.sides a {
   position: relative;
   display: grid;
   place-items: center;
@@ -2149,100 +2177,8 @@
   font: 500 17px/1 var(--text);
   transition: color 0.25s;
 }
-.sides button[aria-pressed="true"] {
+.sides a[aria-current] {
   color: #fff;
-}
-.withUs .workIntro {
-  margin-top: var(--square);
-}
-.withUs .ways {
-  margin-top: var(--square);
-}
-.workIntro[data-long] {
-  --cols: 12;
-}
-/* The two ways to work with us, one a square lower than the other: a sheet of paper, with a picture let into its corner,
-   and under it a card in the same colour, that starts it */
-.ways {
-  --rows: 10;
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  height: calc((var(--rows) + 4) * var(--square));
-  margin-top: calc(2 * var(--square));
-}
-.way {
-  display: grid;
-  gap: 7px;
-  width: calc(7 * var(--square) - 7px);
-  margin: 4px 0 0 4px;
-  font: 400 var(--copy) / var(--lead) var(--text);
-}
-.way:nth-child(2) {
-  margin-top: calc(var(--square) + 4px);
-}
-.wayPaper {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: calc(var(--rows) * var(--square) - 7px);
-  padding: calc(3.4 * var(--square)) calc(0.6 * var(--square))
-    calc(0.5 * var(--square));
-  background: #fff;
-  box-shadow: 0 calc(0.08 * var(--square)) calc(0.6 * var(--square))
-    rgb(60 50 30 / 0.07);
-}
-.wayDrawn {
-  position: absolute;
-  top: calc(0.45 * var(--square));
-  left: calc(0.15 * var(--square));
-  width: calc(3.8 * var(--square));
-}
-.wayPicture {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: calc(3 * var(--square));
-  height: calc(3 * var(--square));
-  background: var(--colour);
-}
-.wayPicture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.way h2 {
-  margin-bottom: calc(0.25 * var(--square));
-  font: 500 calc(0.76 * var(--square)) / var(--square) var(--text);
-  letter-spacing: -0.03em;
-}
-.way ul {
-  margin-top: auto;
-}
-.way li {
-  padding: calc(0.36 * var(--lead)) 0 calc(0.36 * var(--lead)) 1.9em;
-  border-top: 1px solid rgb(0 0 0 / 0.12);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ff5a00' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 10.9C4.2 12.4 5.7 14.3 7 16.7 9.3 11.6 13 6.4 18.4 2.4'/%3E%3C/svg%3E")
-    0.1em calc(0.36 * var(--lead) + (var(--lead) - 1.1em) / 2) / 1.1em 1.1em
-    no-repeat;
-}
-.wayLink {
-  display: flex;
-  gap: calc(0.4 * var(--square));
-  align-items: center;
-  justify-content: space-between;
-  height: calc(2 * var(--square) - 7px);
-  padding: 0 calc(0.6 * var(--square));
-  background: var(--colour);
-  color: #000;
-  font: 500 calc(0.5 * var(--square)) / 1.06 var(--text);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
 }
 .onward {
   flex: none;
@@ -2250,41 +2186,13 @@
   height: 1.7em;
   transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.wayAside {
-  position: absolute;
-  top: calc(5 * var(--square));
-  left: calc(7.1 * var(--square));
-  width: calc(1.9 * var(--square));
-}
-/* To the page with all of them: a block as wide as the picture over it */
-.callout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 calc(0.24 * var(--square)) 0 calc(0.36 * var(--square));
-  background: #000;
-  color: #fff;
-  font: 500 clamp(18px, 0.36 * var(--square), 30px) / 1 var(--text);
-  letter-spacing: -0.02em;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
 @media (hover: hover) {
-  .wayLink:hover {
-    background: #000;
-    color: #fff;
-  }
-  .bar:hover,
-  .callout:hover {
+  .bar:hover {
     background: var(--pick);
     color: #000;
   }
-  :is(.wayLink, .callout, .bar):hover .onward {
-    translate: 0.2em 0;
-  }
 }
-/* A way on: as black and as square as the block that leads to all the experiments */
+/* A way on */
 .bar {
   position: relative;
   display: flex;
@@ -2292,12 +2200,14 @@
   align-items: center;
   justify-content: space-between;
   width: calc(var(--wide) * var(--square) - 7px);
+  /* Where the squares are smallest the words ask for more */
+  min-width: max-content;
   height: calc(var(--square) - 7px);
   margin: 4px 0 0 4px;
   padding: 0 calc(0.2 * var(--square)) 0 calc(0.28 * var(--square));
   background: #000;
   color: #fff;
-  font: 500 clamp(16px, 0.29 * var(--square), 24px) / 1 var(--text);
+  font: 500 clamp(15px, 0.29 * var(--square), 24px) / 1 var(--text);
   letter-spacing: -0.015em;
   white-space: nowrap;
   transition:
@@ -2332,30 +2242,35 @@
 }
 .bars {
   display: flex;
+  height: var(--square);
   justify-content: center;
 }
-.closing {
-  padding-bottom: calc(3 * var(--square));
+/* Every page but the landing (shell.tsx) */
+.page {
+  position: relative;
 }
-.closing .bars {
-  margin-top: var(--square);
+.page > .homeward {
+  left: calc(50% - 7.84 * var(--square));
 }
 /* A page of its own: About, Brand Memory, a case study (inner-page.tsx) */
 .inner {
-  position: relative;
   width: calc(16 * var(--square));
   margin: 0 auto;
-  padding-top: calc(2 * var(--square));
+  padding: calc(2 * var(--square)) 0 calc(2 * var(--square));
 }
 .part {
   padding-top: calc(3 * var(--square));
   scroll-margin-top: calc(-1 * var(--square));
 }
+/* As far from a torn edge as everything else */
+.break + * > .part:first-child {
+  padding-top: calc(2 * var(--square));
+}
+.break + .inner > .part:first-child {
+  padding-top: 0;
+}
 .top .board {
   margin-top: 0;
-}
-.titled {
-  position: relative;
 }
 .top:not([data-named]) {
   padding-top: calc(1 * var(--square));
@@ -2373,7 +2288,6 @@
   align-items: start;
   padding-left: calc(1 * var(--square));
 }
-.heading,
 .large,
 .steps li {
   --rows: round(
@@ -2385,9 +2299,8 @@
   );
 }
 .heading {
-  --fit: 3.7;
-  --lines: 1;
-  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  height: auto;
+  font: 400 var(--big) / var(--square) var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.02em;
 }
@@ -2407,12 +2320,10 @@
 }
 /* The first of a page is larger, and has a square more */
 .top .says {
-  grid-template-columns: calc(8 * var(--square)) calc(6 * var(--square));
+  grid-template-columns: calc(9 * var(--square)) calc(6 * var(--square));
 }
 h1.heading {
-  --cols: 8;
-  --fit: 3.4;
-  font-size: calc(0.67 * var(--square));
+  --cols: 9;
 }
 .top .large {
   --cols: 6;
@@ -2424,12 +2335,11 @@ h1.heading {
   padding: 0 calc(2 * var(--square));
   text-align: center;
 }
-.part[data-middle] .heading {
-  --fit: 3;
-  font-size: calc(0.72 * var(--square));
-}
 .part[data-middle] .large {
   --cols: 10;
+  --fit: 5.4;
+  font: 400 var(--copy) / var(--lead) var(--text);
+  letter-spacing: 0;
   margin: 0 auto;
   translate: 0 0;
 }
@@ -2445,8 +2355,8 @@ h1.heading {
   flex-wrap: wrap;
   margin: var(--square) 0 0 calc(8 * var(--square));
 }
-.part[data-middle] .onwards,
-.after .onwards {
+.onwards[data-middle],
+.part[data-middle] .onwards {
   justify-content: center;
   margin-left: 0;
 }
@@ -2462,17 +2372,19 @@ h1.heading {
   position: absolute;
   top: calc(var(--row, 0) * var(--square) + 4px);
   left: calc(var(--from) * var(--square) + 4px);
+  width: calc(var(--cols) * var(--square) - 7px);
+  height: calc(3 * var(--square) - 7px);
+}
+.figure {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: calc(var(--cols) * var(--square) - 7px);
-  height: calc(3 * var(--square) - 7px);
-  padding: calc(0.3 * var(--square)) calc(0.3 * var(--square))
-    calc(0.28 * var(--square));
+  padding: calc(0.3 * var(--square));
+  color: #000;
   font: 400 calc(0.3 * var(--square)) / 1.25 var(--text);
   text-wrap: balance;
 }
-.figures b {
+.figure b {
   font: 500 calc(1.05 * var(--square)) / 1 var(--text);
   letter-spacing: -0.05em;
   white-space: nowrap;
@@ -2503,14 +2415,7 @@ h1.heading {
 .steps li {
   --cols: 14;
   /* Its text has nine of them */
-  --rows: calc(
-    1 +
-      round(
-        up,
-        calc(var(--letters) * 1.09 / (6.1 * 8.6) / 2),
-        1
-      )
-  );
+  --rows: calc(1 + round(up, calc(var(--letters) * 1.09 / (6.1 * 8.6) / 2), 1));
   display: grid;
   grid-template-columns: calc(5 * var(--square)) 1fr;
   align-items: center;
@@ -2526,7 +2431,7 @@ h1.heading {
   background: rgb(0 0 0 / 0.16);
 }
 .steps h3 {
-  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font: 400 var(--title) / var(--square) var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.02em;
 }
@@ -2548,7 +2453,10 @@ h1.heading {
 }
 .deal li {
   position: absolute;
-  top: calc(var(--row, 0) * var(--square) + var(--under, 0) * (var(--tall) + 2 * var(--square)));
+  top: calc(
+    var(--row, 0) * var(--square) + var(--under, 0) *
+      (var(--tall) + 2 * var(--square))
+  );
   left: calc(var(--from) * var(--square));
   width: calc(4 * var(--square));
 }
@@ -2601,24 +2509,6 @@ h1.heading {
 }
 .dealt[data-print] img {
   object-fit: contain;
-}
-/* Over the top edge of its picture, as the clients' names are */
-.over {
-  position: absolute;
-  top: calc(-0.56 * var(--square));
-  left: calc(0.3 * var(--square));
-  z-index: 1;
-  color: var(--pick);
-  font-size: calc(0.62 * var(--square));
-  font-weight: 700;
-  line-height: var(--square);
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.deal li:nth-child(even) .over {
-  left: calc(0.9 * var(--square));
 }
 .told {
   --cols: 4;
@@ -2747,10 +2637,14 @@ h1.heading {
   --cols: 8;
   --rows: 1;
   margin: calc(2 * var(--square)) auto 0;
-  font: 400 calc(0.58 * var(--square)) / var(--square) var(--serif);
+  font: 400 var(--big) / var(--square) var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.02em;
   text-align: center;
+}
+.workIntro[data-two] {
+  --cols: 10;
+  --rows: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2761,8 +2655,8 @@ h1.heading {
   .billboard img,
   .aside,
   .scribble,
-  .postmark,
-  .tile {
+  .tile,
+  .sector {
     animation: none;
   }
 }
@@ -2782,7 +2676,8 @@ h1.heading {
   .billboard img,
   .aside,
   .scribble,
-  .tile {
+  .tile,
+  .sector {
     animation: none;
   }
   .scene {
@@ -2923,7 +2818,7 @@ h1.heading {
 .menuList nav a {
   padding: 0.1em 0;
   color: #76736c;
-  font: 400 clamp(36px, min(3.3vw, 6.6svh), 60px) / 1.12 var(--serif);
+  font: 400 clamp(32px, min(3.1vw, 5.9svh), 56px) / 1.12 var(--serif);
   font-variation-settings: "opsz" 20;
   letter-spacing: -0.025em;
 }
@@ -2951,38 +2846,10 @@ h1.heading {
     --high: 1;
     --copy: calc(0.76 * var(--lead));
   }
-  .ways {
-    --rows: 8;
-  }
 }
 /* The words of an offer take a line more here */
-@media (max-width: 1140px) {
-  .ways {
-    --rows: 11;
-  }
-}
 /* Upright tablets, and windows about as wide */
 @media (max-width: 1000px) {
-  /* The words over the postcard */
-  .desk {
-    display: block;
-    width: calc(14 * var(--square));
-    padding: calc(3 * var(--square)) 0 var(--square);
-  }
-  .greeting {
-    --cols: 10;
-    margin-bottom: var(--square);
-  }
-  .hello {
-    display: none;
-  }
-  .greeting div {
-    --rows: 3;
-  }
-  .postcard {
-    --rows: 11;
-    width: auto;
-  }
   .root {
     --cell: 11.5vw;
   }
@@ -2994,7 +2861,12 @@ h1.heading {
     top: calc(var(--from, 0px) + var(--py) * var(--square) + 4px);
     left: calc(50% + var(--px) * var(--square) + 4px);
   }
-  .tile[data-phone="no"] {
+  .sector {
+    top: calc(var(--from, 0px) + var(--py) * var(--square));
+    left: calc(50% + (var(--px) + 2) * var(--square));
+  }
+  .tile[data-phone="no"],
+  .sector[data-phone="no"] {
     display: none;
   }
   .scribble {
@@ -3022,17 +2894,29 @@ h1.heading {
     /* Eight squares between the margins */
     --cell: calc((100vw - 40px) / 4);
     --copy: clamp(16px, 0.76 * var(--lead), 20px);
+    --big: calc(0.64 * var(--square));
+    --title: calc(0.54 * var(--square));
   }
   .sheet {
     width: calc(8 * var(--square));
   }
-  .foot {
-    right: 20px;
-    left: 20px;
+  .brand {
+    --more: 1.4;
+    width: calc(var(--wide) * var(--more) * var(--square));
   }
-  .foot span {
-    flex-basis: 100%;
-    margin-left: 0;
+  .last h2 {
+    --cols: 8;
+    --rows: 2;
+  }
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choice span {
+    gap: 0.4em;
+    font-size: max(15px, 0.365 * var(--square));
+  }
+  .foot nav {
+    gap: 0.6em 1.4em;
   }
 
   .workText,
@@ -3066,9 +2950,6 @@ h1.heading {
   .dealt {
     height: calc(5 * var(--square) - 7px);
   }
-  .over {
-    font-size: calc(0.86 * var(--square));
-  }
   .told {
     --cols: 8;
   }
@@ -3088,30 +2969,25 @@ h1.heading {
     padding: 0;
     text-align: left;
   }
-  .part[data-middle] .large {
-    --cols: 8;
-  }
   .heading,
-  h1.heading,
-  .part[data-middle] .heading {
+  h1.heading {
     --cols: 8;
-    --fit: 3.55;
-    font-size: calc(0.62 * var(--square));
   }
   .large,
-  .top .large {
+  .top .large,
+  .part[data-middle] .large {
     --cols: 8;
     --fit: 4.85;
-    font-size: calc(0.41 * var(--square));
+    font: 400 calc(0.41 * var(--square)) / calc(0.5 * var(--square)) var(--text);
   }
   .board {
     height: calc(var(--narrow) * var(--square));
   }
-  .onwards,
-  .part[data-middle] .onwards,
-  .after .onwards {
-    justify-content: start;
+  .onwards {
     margin-left: 0;
+  }
+  .part[data-middle] .onwards {
+    justify-content: start;
   }
   .figures,
   .figures[data-count] {
@@ -3122,41 +2998,35 @@ h1.heading {
     --cols: 8;
     position: static;
     margin: 4px 0 3px 4px;
-    font-size: calc(0.41 * var(--square));
   }
-  .figures b {
+  .figure {
+    font-size: calc(0.4 * var(--square));
+  }
+  .figure b {
     font-size: calc(1.3 * var(--square));
   }
   .steps li {
     --cols: 8;
     --rows: calc(
-      2 +
-        round(
-          up,
-          calc(var(--letters) * 1.09 / (4.85 * 7.6) / 2),
-          1
-        )
+      2 + round(up, calc(var(--letters) * 1.09 / (4.85 * 7.6) / 2), 1)
     );
     display: block;
     padding-top: calc(0.5 * var(--square));
     font-size: calc(0.41 * var(--square));
-  }
-  .steps h3 {
-    font-size: calc(0.76 * var(--square));
   }
   .effect {
     position: static;
     width: auto;
     padding-bottom: var(--square);
   }
-  .effect h2 {
-    font-size: calc(0.76 * var(--square));
-  }
   .effect p {
     height: calc((var(--high) + 1) * var(--square));
   }
   .projects {
-    height: calc(98 * var(--square));
+    height: calc(43 * var(--square));
+  }
+  .films {
+    height: calc(18 * var(--square));
   }
   .people {
     height: calc(15 * var(--square));
@@ -3168,7 +3038,6 @@ h1.heading {
     --rows: var(--pr);
   }
   .spot[data-wide],
-  .scribble[data-side],
   .margin[data-out] {
     display: none;
   }
@@ -3180,17 +3049,9 @@ h1.heading {
     justify-content: flex-start;
   }
   .workIntro,
-  .workIntro[data-long] {
+  .workIntro[data-two] {
     --cols: 8;
     --rows: 2;
-    font-size: calc(0.76 * var(--square));
-  }
-  /* Its second half is long */
-  .workIntro[data-tight] {
-    font-size: calc(0.54 * var(--square));
-  }
-  .workIntro[data-tight] .marker {
-    white-space: nowrap;
   }
   .hero .headline {
     --cols: 8;
@@ -3212,7 +3073,7 @@ h1.heading {
     text-align: left;
   }
   .fresh h2 {
-    font-size: calc(0.76 * var(--square));
+    font-size: var(--big);
     line-height: var(--square);
   }
   .thread {
@@ -3226,46 +3087,6 @@ h1.heading {
     position: static;
     padding: calc(0.4 * var(--square)) 0 calc(2 * var(--square))
       calc(0.2 * var(--square));
-  }
-  .ways {
-    display: grid;
-    gap: var(--square);
-    height: auto;
-    padding-bottom: calc(2 * var(--square));
-  }
-  .way {
-    width: calc(8 * var(--square) - 7px);
-  }
-  .wayPaper {
-    height: auto;
-    padding-bottom: calc(0.7 * var(--square));
-  }
-  .way ul {
-    margin-top: calc(0.6 * var(--square));
-  }
-  .way:nth-child(2) {
-    margin-top: 4px;
-  }
-  .wayAside {
-    display: none;
-  }
-  .postcard {
-    grid-template-columns: none;
-  }
-  .postcard::before {
-    display: none;
-  }
-  .letterTo {
-    padding-bottom: 0;
-  }
-  .sender {
-    gap: 18px;
-  }
-  .posting {
-    flex-wrap: wrap;
-  }
-  .posting .pill {
-    width: 100%;
   }
   /* Under each other, each with its film on top */
   .folders {
@@ -3353,13 +3174,17 @@ h1.heading {
     --cols: 8 !important;
     top: calc(var(--square) * 2);
   }
-  .words[data-phone="bottom"] {
-    top: calc(
-      round(down, 100svh, var(--square)) - (var(--rows) + 1) * var(--square)
-    );
+  .words[data-lines="2"] {
+    --rows: calc(var(--high) + 1);
   }
-  .words h2 {
-    font-size: calc(0.62 * var(--square));
+  .words[data-lines="2"] h2 {
+    white-space: nowrap;
+  }
+  .names {
+    gap: 0;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 15px;
   }
   /* Its title takes two lines */
   .words[data-first] {
@@ -3379,33 +3204,13 @@ h1.heading {
   .homeward {
     top: 24px;
   }
+  .page > .homeward {
+    left: calc(50% - 3.84 * var(--square));
+  }
   .homeward img {
     height: 26px;
   }
-  .desk {
-    width: calc(8 * var(--square));
-    padding-top: calc(2 * var(--square));
-  }
   /* The switch goes under the logo and the menu */
-  .withUs {
-    width: calc(8 * var(--square));
-    padding-top: 80px;
-  }
-  .withUs .homeward {
-    left: calc(0.16 * var(--square));
-  }
-  .withUs .workIntro {
-    margin-top: calc(0.5 * var(--square));
-  }
-  .greeting {
-    --cols: 8;
-  }
-  .greeting h1 {
-    font-size: calc(0.96 * var(--square));
-  }
-  .greeting div {
-    --rows: calc(var(--high) + 2);
-  }
   .aside {
     top: calc(round(down, 100svh, var(--square)) - 4 * var(--square));
     left: calc(50% - 4 * var(--square));

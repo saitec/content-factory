@@ -33,6 +33,18 @@ export interface Play {
 /** Where something lies on the sheet, in squares: from the left, from the top, how wide, how high. */
 export type Place = readonly [number, number, number, number];
 
+/** A client's logo in white, on its picture: how wide in squares, and in which corner. Without `corner` in the first. */
+export interface Logo {
+  name: string;
+  src: string;
+  width: number;
+  height: number;
+  wide: number;
+  corner?: "right" | "foot";
+  /** Black, on a pale picture. */
+  ink?: boolean;
+}
+
 /** A picture, or a silent film, on whole squares of the page; `phone` where it lies on a narrow one. */
 export interface Piece extends Picture {
   at: Place;
@@ -42,6 +54,9 @@ export interface Piece extends Picture {
   play?: Play;
   /** With the button to the case study on it. */
   read?: boolean;
+  logo?: Logo;
+  /** Held up by strips of masking tape. */
+  taped?: boolean;
 }
 
 /** Words on whole squares of the page, as many of them high as three or four lines take (.about). */
@@ -59,68 +74,77 @@ export interface Words {
 export interface Project {
   id: string;
   title: string;
-  /** Without it the name is in the picture already. */
-  name?: {
-    at: Place;
-    phone: Place;
-  };
   pieces: readonly Piece[];
   words: readonly Words[];
   /** Its case study, which its pictures lead to as well. */
   href?: string;
 }
 
-/** A pencil note, or a sticky one, on the wall (tools/wall); without `phone` there is no room for it on a narrow page. */
+/** A pencil note, or one on masking tape, on the wall (tools/wall); without `phone` there is no room for it on a narrow page. */
 export interface Note {
   name: string;
   at: Place;
   /** Where it is in a window about as wide as the sheet. */
   mid?: Place;
   phone?: Place;
-  /** A sticky one: also over what is there. */
+  /** On tape: also over what is there. */
   stuck?: boolean;
   /** In pencil, on a picture. */
   over?: boolean;
 }
 
 /** In empty squares. */
-export const notes: Record<"hero" | "work" | "experiments", readonly Note[]> = {
+export const notes: Record<"hero" | "work" | "films" | "experiments", readonly Note[]> = {
   // On the folders' own squares, in what those leave free
   hero: [
-    { name: "ninth", at: [14, 7.3, 2, 2.34], stuck: true },
-    { name: "for", at: [9.8, 9.9, 2, 2.39], stuck: true },
+    { name: "ninth", at: [13.4, 7.2, 2.6, 2.6], stuck: true },
+    { name: "for", at: [8.9, 10.1, 3, 1.98], stuck: true },
     { name: "finals", at: [0, 17.6, 2.8, 2.1] },
     { name: "loop", at: [12.2, 16.2, 3.6, 1.9] },
   ],
   work: [
     { name: "takes", at: [12.9, 7.4, 2.4, 3.2], phone: [5.2, 11, 2.7, 3.6] },
     { name: "five", at: [0.1, 12.8, 4, 3.2] },
-    { name: "seven", at: [-0.4, 38.6, 4.3, 4.3] },
-    { name: "real", at: [9.8, 50.9, 6, 2] },
-    { name: "shorter", at: [7.6, 58.44, 3, 3.46], phone: [5.1, 81.46, 2.8, 3.24], stuck: true },
-    { name: "cold", at: [12.2, 58.4, 3.2, 4], phone: [5.1, 77.4, 2.9, 3.6] },
-    { name: "clock", at: [1.4, 67.6, 3.8, 3.8] },
+    { name: "seven", at: [9.6, 20.4, 4.3, 4.3] },
   ],
+  films: [
+    { name: "real", at: [9.8, 2.9, 6, 2] },
+    { name: "shorter", at: [7.4, 9.2, 3, 2.9], phone: [5.2, 12.3, 2.7, 2.61], stuck: true },
+    { name: "cold", at: [12.2, 9.3, 3.2, 4], phone: [5.2, 7.8, 2.8, 3.5] },
+  ],
+  // On black, in white
   experiments: [
     { name: "hi", at: [2.45, 0.3, 1.5, 1.5], phone: [2.45, 0.3, 1.5, 1.5], over: true },
-    { name: "laugh", at: [0.8, 6.13, 2.5, 2.86], stuck: true },
-    { name: "smiled", at: [12.9, 2.75, 3, 1.5] },
-    { name: "loud", at: [9.9, 5.3, 2, 2] },
-    { name: "tape", at: [12.5, 7.5, 2.8, 1.02], phone: [0.6, 6.45, 2.8, 1.02], stuck: true },
+    { name: "laugh", at: [0.4, 6, 2.9, 2.8], stuck: true },
+    { name: "smiled-white", at: [12.9, 2.75, 3, 1.5] },
+    { name: "loud-white", at: [9.9, 5.3, 2, 2] },
+    { name: "tape", at: [12.4, 7.35, 3.2, 1.1], phone: [0.4, 6.4, 3.2, 1.1], stuck: true },
   ],
 };
 
 export const still = (name: string, alt: string, focus?: string): Picture => ({ src: `${IMG}/${name}.webp`, alt, focus });
 export const film = (name: string, alt: string, focus?: string, pace?: number): Picture => ({ ...still(name, alt), film: `${IMG}/${name}.mp4`, focus, pace });
 
+const logo = (file: string, name: string, width: number, height: number, wide: number, corner?: Logo["corner"]): Logo => ({ name, src: `${IMG}/brands/${file}`, width, height, wide, corner });
+/** All of them the clients' own (tools/wall/logos.py). */
+export const logos = {
+  vanHeusen: logo("van-heusen.webp", "Van Heusen Innerwear", 515, 96, 3.1),
+  shein: logo("shein.webp", "SHEIN", 424, 89, 2.1),
+  celio: logo("celio.webp", "Celio", 444, 96, 2.1),
+  derby: logo("derby.webp", "Derby", 312, 116, 1.9),
+  cosmix: logo("cosmix.webp", "Cosmix", 480, 105, 1.45, "right"),
+  fizzyGoblet: logo("fizzy-goblet.webp", "Fizzy Goblet", 720, 126, 2.8),
+  cocaCola: logo("coca-cola.svg", "Coca-Cola", 615, 193, 2.3),
+  peterEngland: logo("peter-england.webp", "ARQ by Peter England", 720, 459, 1.8, "foot"),
+} as const;
+
 /** Where a button leads. */
 export interface Onwards {
   label: string;
   href: string;
 }
-/** A picture with a few words under it (deal.tsx): a photograph, or a print on a colour. `name` lies over its top edge. */
+/** A picture with a few words under it (deal.tsx): a photograph, or a print on a colour. */
 export interface Card {
-  name?: string;
   title: string;
   text: string;
   picture: Picture;
@@ -165,28 +189,18 @@ export const prints = {
   },
 };
 
-/** The landing page, and the postcard: a page of its own (contact.tsx). Its fields and most of its words are the current ShopOS contact page's. */
+/** The landing page, and the letter to us: a page of its own (contact.tsx, with its words in contact-content.ts). */
 export const home = "/shopos-squares";
 export const contact = {
   title: "Get in touch",
   /** With ?about= and one of the stamps' names that one is picked. */
   href: `${home}/contact`,
-  text: "Whether you run an agency or you’re a brand looking for one of our studios, tell us a little and *we’ll write back*.",
   mail: "hi@shopos.ai",
-  about: "Pick your stamp",
   stamps: [
     { id: "brand", label: "I’m a brand", print: print("shopping"), ground: ORANGE },
     { id: "agency", label: "I run an agency", print: print("megaphone"), ground: PINK },
     { id: "other", label: "Something else", print: print("dice"), ground: GREEN },
   ],
-  fields: {
-    note: { label: "Dear ShopOS,", hint: "What you make, who you make it for, and what you’d like from us…" },
-    name: { label: "Your name", hint: "Alex Rivera" },
-    email: { label: "Work email", hint: "alex@studio.com" },
-    company: { label: "Company or website", hint: "studio.com" },
-  },
-  send: "Send message",
-  sent: "It’s in your mail app. Just hit send.",
 } as const;
 export type Topic = (typeof contact.stamps)[number]["id"];
 
@@ -195,13 +209,10 @@ export const things = "voice bag films store swatches posts box interviews sales
   .split(" ")
   .map((name) => `${IMG}/things/${name}.webp`);
 
-/** One page for brands and agencies: ?for=agencies opens it on their side. */
-export const together: Onwards = { label: "Work with us", href: `${home}/work-with-us` };
-
 export const hero = {
   /** One line; on a phone each part has one of its own. */
   lines: [["The business", "of marketing.", "Accelerated."]],
-  text: "We’re a *roll-up of specialist marketing companies*, bringing creative, content, performance and commerce together to expand what’s possible for brands and agencies.",
+  text: "We’re a *roll-up of specialist marketing companies*, bringing creative, content, performance and commerce together.",
 } as const;
 
 /** Beside the last folder: what the lab and the studios do for each other. */
@@ -228,6 +239,8 @@ export const rollUp = {
 /** A studio's folder, and the three things that come together beside it (folders.tsx): a film, a note and a picture. */
 export interface Studio {
   id: string;
+  /** The page all about it. */
+  href: string;
   title: string;
   /** Its logo, or only its mark, with the name written beside it. None: the name alone. */
   logo?: string;
@@ -248,22 +261,25 @@ export interface Studio {
 }
 
 /** One for each kind of work. Voice agents are something we can do, not a company of ours, and are named as that. */
+const company = (slug: string) => `${home}/companies/${slug}`;
 export const companies: readonly Studio[] = [
   {
     id: "creative-studio",
+    href: company("creative-studio"),
     // Its own name and logo are still to come.
     title: "Creative studio",
     kind: "Creative",
     does: "Finds the idea, then makes the campaign, the films and the design.",
     tab: "Campaigns",
     colour: "#ff5a00",
-    film: film("studios/herd-unherd", "A red paper flamingo walking through a crowd of camera-headed men in grey coats", "57% 50%"),
+    film: film("studios/creative-studio", "A red paper flamingo walking through a crowd of camera-headed men in grey coats", "57% 50%"),
     note: "One idea people remember, wherever they see it.",
     services: "Brand strategy, films, social content",
     picture: still("folders/megaphone", "A megaphone folded from red paper"),
   },
   {
     id: "crafeed",
+    href: company("crafeed"),
     title: "Crafeed",
     logo: `${IMG}/logos/crafeed.webp`,
     kind: "Performance marketing",
@@ -277,6 +293,7 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "katalog",
+    href: company("katalog"),
     title: "Katalog",
     mark: `${IMG}/logos/katalog.webp`,
     kind: "Commerce & conversion",
@@ -290,10 +307,11 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "voice-agents",
+    href: company("4lunches"),
     title: "4Lunches",
     logo: `${IMG}/logos/4lunches.webp`,
     kind: "Consumer intelligence",
-    does: "Voice agents that call your customers, listen, and tell you what they said.",
+    does: "AI voices that call your customers, listen, and tell you what they said.",
     tab: "Customer calls",
     colour: "#ff86bb",
     film: film("studios/4lunches", "Hands arranging strips of paper into a sound wave on blue", undefined, 1.7),
@@ -303,14 +321,15 @@ export const companies: readonly Studio[] = [
   },
   {
     id: "sloosh",
+    href: company("sloosh"),
     title: "Sloosh",
     logo: `${IMG}/logos/sloosh.webp`,
     kind: "Creative generation",
-    does: "Puts every image and video model in one place.",
+    does: "Every image and video model in one place, so each job gets the best one.",
     tab: "AI models",
     colour: "#ffcf24",
     film: film("studios/sloosh-reel", "Four films in a row: a paper whale, a tangerine rolling through Lisbon, a brass band in a rice field and a small car among sunflowers"),
-    note: "Every job gets the best model for it.",
+    note: "One place for everything you make with AI.",
     services: "Films, ads, product shots, catalogues",
     picture: still("folders/tangerine", "A hand picking up a tangerine from a cobbled street"),
   },
@@ -328,17 +347,17 @@ const campaign = (name: string, alt: string, at: Place, phone: Place, play: Omit
 
 const story = (name: string) => `${home}/work/${name}`;
 
-/** First every case study that is live on shopos.ai/casestudy, with the numbers from there, and a page of its own here (cases.ts). Then films that have none. */
+/** A few of the case studies that are live on shopos.ai/casestudy, with the numbers from there; each has a page of its own here (cases.ts), and the rest are on the page with all of the work. */
 export const work = {
   intro: "Interesting is good. *Effective is better.*",
   text: "Some of the brands we’ve helped.",
   read: "Read the case study",
+  all: { label: "See all our work", href: `${home}/work` } as Onwards,
   projects: [
     {
       id: "van-heusen",
       title: "Van Heusen",
       href: story("van-heusen"),
-      name: { at: [9.9, 1.45, 6, 1], phone: [1.9, 0.45, 6, 1] },
       pieces: [
         campaign("pujo", "A family at Durga Puja, among lights and flowers", [1, 1, 4, 7], [0, 9, 5, 9], {
           title: "Van Heusen, Durga Puja",
@@ -351,8 +370,9 @@ export const work = {
             title: "Van Heusen",
             length: "0:56",
             spoken: "56 seconds",
-    }),
+          }),
           read: true,
+          logo: logos.vanHeusen,
         },
       ],
       words: [
@@ -365,90 +385,62 @@ export const work = {
       title: "SHEIN",
       href: story("shein"),
       pieces: [{ ...still("cases/shein", "A SHEIN campaign: a woman in a black blazer, hands offering her yellow phones and a keyboard"), at: [9, 11, 6, 6], phone: [1, 22, 7, 7], read: true }],
-      words: [{ at: [4, 11, 5, 1], phone: [1, 29, 7, 2], text: "*5,000 products a month*, with five new pictures for every one.", tone: "green", right: true }],
-    },
-    {
-      id: "celio",
-      title: "Celio",
-      href: story("celio"),
-      name: { at: [6.2, 18.45, 3.7, 1], phone: [0.4, 32.45, 4, 1] },
-      pieces: [
-        { ...still("cases/celio", "A man in a black shirt standing still under the Eiffel Tower while people rush past"), at: [1, 19, 9, 5], phone: [0, 33, 8, 4], read: true },
-        { ...still("cases/celio-beach", "Two friends in Celio shirts laughing by the sea"), at: [11, 22, 3, 4] },
-      ],
-      words: [{ at: [10, 19, 5, 1], phone: [0, 37, 8, 2], text: "The shop, the posts, the films and Diwali, all from one team." }],
-    },
-    {
-      id: "derby",
-      title: "Derby",
-      href: story("derby"),
-      name: { at: [11.4, 26.45, 4, 1], phone: [3.6, 41.45, 4, 1] },
-      pieces: [
-        { ...film("plays/derby-loop", "Two friends driving an open cream car past fields"), at: [1, 26, 4, 7] },
-        { ...still("cases/derby", "Three men in Derby shirts laughing on the steps of a house"), at: [6, 27, 8, 6], phone: [0, 42, 8, 6], read: true },
-      ],
-      words: [{ at: [6, 33, 8, 1], phone: [0, 48, 8, 2], text: "2,000 pictures and 30 videos instead of two shoots a month. Their ads now bring back *114% more*.", tone: "blue" }],
+      words: [{ at: [4, 11, 5, 1], phone: [1, 29, 7, 2], text: "*Five new pictures for every product*, and each one live in half the time.", tone: "green", right: true }],
     },
     {
       id: "cosmix",
       title: "Cosmix",
       href: story("cosmix"),
-      name: { at: [7.4, 36.45, 4, 1], phone: [0.1, 52.45, 4, 1] },
-      pieces: [{ ...still("cases/cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", "50% 86%"), at: [9, 37, 6, 6], phone: [1, 53, 7, 7], read: true }],
-      words: [{ at: [4, 38, 5, 1], phone: [1, 60, 7, 2], text: "*7× growth* in Shopify revenue, with Crafeed.", tone: "yellow", right: true }],
+      pieces: [{ ...still("cases/cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", "50% 86%"), at: [1, 19, 6, 6], phone: [1, 33, 7, 7], read: true, logo: logos.cosmix }],
+      words: [{ at: [7, 19, 5, 1], phone: [1, 40, 7, 2], text: "*7× sales* on Shopify.", tone: "yellow" }],
     },
   ] satisfies readonly Project[] as readonly Project[],
-  more: { title: "And a few films we love.", at: [4, 45, 8, 1] as Place, phone: [0, 65, 8, 1] as Place },
-  films: [
+};
+
+/** Films that have no case study: with the experiments under them, the part of the wall that the paper is torn off. */
+export const films: { title: string; projects: readonly Project[] } = {
+  title: "And a few films we love.",
+  projects: [
     {
       id: "fizzy-goblet",
       title: "Fizzy Goblet",
-      name: { at: [2.6, 47.45, 7, 1], phone: [1.2, 67.45, 6.8, 1] },
       pieces: [
-        campaign("fizzy", "Kareena Kapoor Khan on a chaise longue in a palace, with attendants around", [0, 48, 10, 5], [0, 68, 8, 4], {
-          title: "Fizzy Goblet",
-          length: "1:32",
-          spoken: "1 minute 32 seconds",
-        }),
+        {
+          ...campaign("fizzy", "Kareena Kapoor Khan on a chaise longue in a palace, with attendants around", [0, 0, 10, 5], [0, 0, 8, 4], {
+            title: "Fizzy Goblet",
+            length: "1:32",
+            spoken: "1 minute 32 seconds",
+          }),
+          logo: logos.fizzyGoblet,
+        },
       ],
-      words: [{ at: [10, 48, 5, 1], phone: [0, 72, 8, 2], tags: ["Film", "VFX"], text: "Kareena Kapoor Khan, filmed for real in a palace made with AI." }],
+      words: [{ at: [10, 0, 5, 1], phone: [0, 4, 8, 2], tags: ["Film", "VFX"], text: "Kareena Kapoor Khan, filmed for real in a palace made with AI." }],
     },
     {
       id: "coke-zero-zero",
       title: "Coke Zero Zero",
-      name: { at: [2.7, 54.45, 8, 1], phone: [0.3, 75.45, 7.9, 1] },
       pieces: [
-        campaign("coke", "A black and gold can of Coca-Cola in a splash of cola", [1, 55, 5, 9], [0, 76, 5, 9], {
-          title: "Coke Zero Zero",
-          length: "0:25",
-          spoken: "25 seconds",
-          tall: true,
-        }),
+        {
+          ...campaign("coke", "A black and gold can of Coca-Cola in a splash of cola", [1, 6, 5, 9], [0, 7, 5, 9], {
+            title: "Coke Zero Zero",
+            length: "0:25",
+            spoken: "25 seconds",
+            tall: true,
+          }),
+          logo: logos.cocaCola,
+        },
       ],
       words: [
         {
-          at: [6, 56, 7, 1],
-          phone: [0, 85, 8, 2],
+          at: [6, 6, 7, 1],
+          phone: [0, 16, 8, 2],
           tags: ["3D films", "AI video", "Stills"],
-          text: "We made the launch for social. One film passed *7.2 million views*, another 4.7 million.",
+          text: "We made the launch of Coke Zero Zero for social. One film passed *7.2 million views*.",
           tone: "yellow",
         },
       ],
     },
-    {
-      id: "peter-england",
-      title: "Peter England",
-      name: { at: [8.9, 66.4, 7.7, 1], phone: [0.3, 88.3, 7.7, 1] },
-      pieces: [
-        campaign("peter-england", "A man in a white T-shirt choosing between five colours of it, laid out on a bed", [6, 67, 9, 5], [0, 89, 8, 5], {
-          title: "Peter England",
-          length: "0:40",
-          spoken: "40 seconds",
-        }),
-      ],
-      words: [{ at: [6, 72, 7, 1], phone: [0, 94, 8, 2], tags: ["Launch films"], text: "Ten films to launch ARQ, their new brand, *delivered in 24 hours*.", tone: "green" }],
-    },
-  ] satisfies readonly Project[] as readonly Project[],
+  ],
 };
 
 /**
@@ -457,15 +449,16 @@ export const work = {
  */
 export const memory = {
   id: "your-brand",
+  /** The five in between have a name, and stand in a row that shows how far along it is. On a wide page a title takes one line, or two. */
   steps: [
-    { title: "Intelligence that *never starts from zero.*", text: "Every brief, every insight, every campaign, every learning. Brand Memory™ keeps it all, and the next brief starts with it." },
-    { title: "It learns who you are.", text: "Your fonts, your colours, your style, the way you talk and what you’d never say. It’s all in *one brand file*." },
-    { title: "It understands your brief.", text: "What you’re launching, who it’s for and what has to change, read against everything it already knows." },
-    { title: "It sees what’s growing.", text: "How your audience reacts to every piece, what works and what doesn’t. Then we run *A/B tests* on all of it." },
-    { title: "We run evals.", text: "Every piece is scored against your own rules before anyone outside sees it." },
-    { title: "It keeps every decision.", text: "What you said yes to, what you turned down, and the reason. Nobody has to ask twice." },
-    { title: "The next idea knows more.", text: "Your whole brand is in one place: every brief, every campaign, every decision, and what each one taught you." },
-  ],
+    { title: "Intelligence that *never starts from zero.*", text: "What if everything your brand knew made everything it did next a little smarter? That’s Brand Memory™." },
+    { name: "Brand", title: "It understands who you are.", lines: 2, text: "Your fonts, your colours, and *what you’d never say*." },
+    { name: "Brief", title: "It reads your brief.", text: "Against everything it already knows about you." },
+    { name: "Creatives", title: "It sees what’s growing.", lines: 2, text: "What works, what doesn’t, and *A/B tests* on all of it." },
+    { name: "Evals", title: "We run evals.", text: "Every piece is scored against your own rules." },
+    { name: "Memory", title: "It keeps every decision.", lines: 2, text: "What you said yes to, what you turned down, and why." },
+    { title: "The next idea knows more.", text: "Your whole brand in one place, and what every campaign taught you." },
+  ] as readonly { name?: string; title: string; lines?: number; text: string }[],
   /** Under the first of them, and the last. */
   more: { label: "Meet Brand Memory", href: `${home}/brand-memory` },
   brain: { print: `${IMG}/cluster/brain.webp`, ground: BLUE },
@@ -528,71 +521,38 @@ export const memory = {
   ],
 } as const;
 
-/** One of two ways to work with us: a sheet of paper, and a card under it that leads on (ways.tsx). */
-export interface Way {
-  title: string;
-  /** The pencil note at its top. */
-  drawn: string;
-  picture: { print: string; ground: string };
+const YELLOW = "#ffcf24";
+/** One of the two blocks that every page ends on (closing.tsx). */
+export interface Choice extends Onwards {
   text: string;
-  tone: Tone;
-  points: readonly string[];
-  link: { label: string; href: string };
+  colour: string;
 }
-/** For brands, and for agencies whether they join us or not: one page, with a switch between the two (work-with-us.tsx). */
-export const sides: readonly { id: "brands" | "agencies"; label: string; title: string; text: string; tone: Tone; ways: readonly [Way, Way] }[] = [
+
+const forSide = (id: "brands" | "agencies") => `${home}/work-with-us/${id}`;
+/** A page for brands, and one for agencies whether they join us or not, with a switch between the two on top (for-brands.tsx, for-agencies.tsx). Their parts are in brands-sections.ts and agencies-sections.ts. */
+export const sides: readonly { id: "brands" | "agencies"; label: string; href: string; title: string; text: string; tone: Tone; choice: readonly Choice[] }[] = [
   {
     id: "brands",
     label: "For brands",
+    href: forSide("brands"),
     title: "Your marketing could be doing more.",
     text: "Your brand doesn’t have to live five different lives across five different partners. We bring the specialists together, and *they share what they learn*.",
     tone: "green",
-    ways: [
-      {
-        title: "The whole brief",
-        drawn: "join",
-        picture: { print: print("bulb-head"), ground: "#4da3ff" },
-        text: "Bring us all of it, and *one connected team* takes it on.",
-        tone: "pink",
-        points: ["Specialists who know their craft", "Technology that does more", "Brand Memory™ across all of it"],
-        link: { label: "Tell us what you’re working on", href: `${contact.href}?about=brand` },
-      },
-      {
-        title: "Or just one part",
-        drawn: "best",
-        picture: { print: print("target"), ground: GREEN },
-        text: "*Start wherever you need us.* We’ll find the right people for it.",
-        tone: "yellow",
-        points: ["A campaign, or a year of content", "Better ads, and people to run them", "A store that’s easier to buy from"],
-        link: { label: "Meet the companies", href: `${home}#companies` },
-      },
+    choice: [
+      { label: "Send us your brief", text: "Tell us what you’re working on.", href: `${contact.href}?about=brand`, colour: "#7cbcff" },
+      { label: "I’m an agency", text: "Bring more possibilities to your clients.", href: forSide("agencies"), colour: YELLOW },
     ],
   },
   {
     id: "agencies",
     label: "For agencies",
+    href: forSide("agencies"),
     title: "What if your agency had an AI lab behind it?",
     text: "You’ve got the client relationships, the ideas and the people who make them happen. What if you had *more ways to make those ideas real*?",
     tone: "orange",
-    ways: [
-      {
-        title: "If we acquire you",
-        drawn: "join",
-        picture: { print: print("leaping"), ground: ORANGE },
-        text: "You bring the people and the ambition. We bring *an AI lab dedicated to marketing*.",
-        tone: "blue",
-        points: ["Keep your name and your leaders", "Get our technology and AI expertise", "Work with the rest of the group"],
-        link: { label: "Start a founder conversation", href: `${contact.href}?about=agency` },
-      },
-      {
-        title: "If we don’t",
-        drawn: "beside",
-        picture: { print: print("snap"), ground: PINK },
-        text: "*Your agency. Your identity.* We help you grow on your own.",
-        tone: "yellow",
-        points: ["Explore new formats together", "Bring in our specialists", "Find out where AI could help"],
-        link: { label: "Explore a collaboration", href: `${contact.href}?about=agency` },
-      },
+    choice: [
+      { label: "Send us a note", text: "Tell us about your agency.", href: `${contact.href}?about=agency`, colour: YELLOW },
+      { label: "I’m a brand", text: "Bring your marketing together.", href: forSide("brands"), colour: "#7cbcff" },
     ],
   },
 ];
@@ -602,26 +562,26 @@ export const about: { title: string; text: string; pieces: readonly Piece[]; lin
   title: "Marketing is still marketing. *Thank goodness.*",
   text: "People still need reasons to care. Brands still need to be remembered. Businesses still need to grow. AI doesn’t change any of that. *It changes how much we can do about it.*",
   pieces: [
-    { ...still("about/team", "The whole ShopOS team in the office"), at: [1, 0, 8, 6], phone: [0, 0, 8, 6] },
-    { ...still("about/lunch", "The team at lunch around the counter"), at: [10, 0, 5, 7], phone: [3, 8, 5, 6] },
+    { ...still("about/team", "The whole ShopOS team in the office"), at: [1, 0, 8, 6], phone: [0, 0, 8, 6], taped: true },
+    { ...still("about/lunch", "The team at lunch around the counter"), at: [10, 0, 5, 7], phone: [3, 8, 5, 6], taped: true },
   ],
   link: { label: "More about us", href: `${home}/about`, at: [1, 6, 8, 1], phone: [0, 6, 8, 1] },
 };
 
-/** The invitation, before the photograph everything ends on. */
+/** The invitation, on black after the photograph, and the foot of every page. */
 export const closing = {
-  title: "What could we *make possible* together?",
-  text: "For brands: bring your marketing together. For agencies: bring more possibilities to your clients.",
+  title: "What could we make possible together?",
   choice: [
-    { label: "I’m a brand", href: `${together.href}?for=brands` },
-    { label: "I’m an agency", href: `${together.href}?for=agencies` },
-  ],
+    { label: "I’m a brand", text: "Bring your marketing together.", href: sides[0].href, colour: "#7cbcff" },
+    { label: "I’m an agency", text: "Bring more possibilities to your clients.", href: sides[1].href, colour: YELLOW },
+  ] as readonly Choice[],
+  says: ["An AI lab dedicated to marketing.", "Built to accelerate the business of marketing."],
 };
 
 /** What we tried: Katalog's mannequins, and pieces from Content Factory's own page (/v2). The brands in those are made up, and the text says so. */
 export const experiments: { title: string; text: string; pieces: readonly Piece[]; link: { label: string; href: string; at: Place; phone: Place } } = {
-  title: "*We run a bunch of experiments.*",
-  text: "Content Factory is our lab bench: always at the edge of AI for marketing, always trying things nobody asked for yet. The mannequins are Katalog’s. The brands are made up.",
+  title: "Interesting things are *happening to marketing.*",
+  text: "We’re building some of them in Content Factory. Not everything starts with a brief. Some things start with “What if?” The brands here are made up.",
   pieces: [
     { ...still("plays/mannequin", "A mannequin in a blue jacket, then a bomber, then a suit"), film: `${IMG}/plays/mannequin.mp4`, at: [0, 0, 4, 7], phone: [0, 0, 4, 7] },
     { src: "/v2/blipo-powder.jpg", alt: "A purple speaker in a tray of pink powder", at: [5, 0, 7, 4], phone: [0, 7, 8, 4] },
@@ -629,8 +589,8 @@ export const experiments: { title: string; text: string; pieces: readonly Piece[
     { src: "/v2/blipo-loud.jpg", alt: "A small purple speaker on a clay court: How is it this loud?", at: [5, 5, 5, 3] },
     { ...still("plays/jacket", "A cream puffer jacket with an orange lining, turning with nobody in it"), film: `${IMG}/plays/jacket.mp4`, at: [12, 4, 4, 4], phone: [4, 0, 4, 4] },
   ],
-  /** Until the experiments have a page of their own, Content Factory's. */
-  link: { label: "See all the experiments", href: "/v2", at: [5, 4, 7, 1], phone: [0, 11, 8, 1] },
+  /** To the page with more of them. */
+  link: { label: "See all the experiments", href: `${home}/experiments`, at: [5, 4, 7, 1], phone: [0, 11, 8, 1] },
 };
 
 export const ending = {
@@ -649,11 +609,14 @@ export const ending = {
 /** In the order of the content master, for as much of it as the page has; the postcard comes last. */
 export const menu = {
   links: [
-    { label: "Home", id: "top" },
-    { label: "Companies", id: "companies" },
-    { label: "Brand Memory", id: "your-brand" },
-    { label: "Work", id: "work" },
-    { label: "Experiments", id: "experiments" },
+    { label: "Home", href: home },
+    { label: "Companies", href: `${home}#companies` },
+    { label: "Brand Memory", href: `${home}/brand-memory` },
+    { label: "Work", href: work.all.href },
+    { label: "Experiments", href: experiments.link.href },
+    { label: "About", href: `${home}/about` },
+    ...sides.map(({ label, href }) => ({ label, href })),
+    { label: contact.title, href: contact.href },
   ],
   social: [
     { label: "Instagram", href: "https://www.instagram.com/shop.os.ai/" },

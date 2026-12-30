@@ -1,19 +1,52 @@
-import { Bar } from "./bar";
-import { closing } from "./content";
-import { Marked } from "./marked";
-import css from "./squares.module.css";
+import Link from "next/link";
 
-/** Two ways on, one for each of the two we write to. */
-export const Closing = () => (
-  <section className={css.closing} aria-label="Work with us">
-    <h2 className={`${css.workIntro} ${css.room}`} data-long="">
-      <Marked text={closing.title} tone="blue" />
-    </h2>
-    <p className={`${css.workText} ${css.room}`}>{closing.text}</p>
-    <div className={css.bars}>
-      {closing.choice.map((link) => (
-        <Bar key={link.href} link={link} wide={4} />
-      ))}
+import { closing, contact, ending, menu, type Choice } from "./content";
+import { Onward } from "./onward";
+import css from "./squares.module.css";
+import { Torn } from "./torn";
+
+/** What every page ends on, on black: the question, a block for each of the two we write to, and the foot. `over`: it comes up over a photograph, and not under paper. Without any `choice` it is the foot alone. */
+export const Closing = ({ choice = closing.choice, over, inert }: { choice?: readonly Choice[]; over?: boolean; inert?: boolean }) => (
+  <footer className={`${css.black} ${css.last}`} data-over={over ? "" : undefined} data-short={choice.length ? undefined : ""} inert={inert}>
+    <Torn up={over} black={over} />
+    {choice.length > 0 && (
+      <>
+        <h2 className={css.room}>{closing.title}</h2>
+        <div className={`${css.sheet} ${css.choices}`}>
+          {choice.map(({ label, text, href, colour }) => (
+            <Link key={href} className={css.choice} style={{ background: colour }} href={href}>
+              <b>{label}</b>
+              <span>
+                {text}
+                <Onward />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </>
+    )}
+    <div className={`${css.sheet} ${css.foot}`}>
+      <p>
+        {closing.says.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </p>
+      <nav aria-label="Foot of the page">
+        {menu.links.slice(1).map(({ label, href }) => (
+          <Link key={href} href={href}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <small>
+        <span>{ending.copyright}</span>
+        <a href={`mailto:${contact.mail}`}>{contact.mail}</a>
+        {menu.social.map(({ label, href }) => (
+          <a key={label} href={href} target="_blank" rel="noreferrer">
+            {label}
+          </a>
+        ))}
+      </small>
     </div>
-  </section>
+  </footer>
 );

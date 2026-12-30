@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/shopos-ai-labs", destination: "/shopos-ai-labs/index.html" }];
   },
+  // The page for brands and the one for agencies were one page with a switch (?for=agencies).
+  async redirects() {
+    const from = "/shopos-squares/work-with-us";
+    return [
+      { source: from, has: [{ type: "query", key: "for", value: "agencies" }], destination: `${from}/agencies`, permanent: false },
+      { source: from, destination: `${from}/brands`, permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

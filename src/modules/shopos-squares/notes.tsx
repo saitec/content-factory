@@ -16,7 +16,7 @@ export const NotePicture = ({ name }: { name: string }) => (
   </span>
 );
 
-/** Pencil and sticky notes on the wall. Each is written, or stuck on, once it is in view. */
+/** Notes on the wall, in pencil and on masking tape. Each is written, or stuck on, once it is in view. */
 export function Notes({ notes, moving }: { notes: readonly Note[]; moving: boolean }) {
   const root = useRef<HTMLDivElement>(null);
 

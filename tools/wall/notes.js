@@ -156,6 +156,17 @@ const NOTES = {
   steps: [2, 2, (c) => { say(c, "look", 0.1, 0.5, { size: 0.42 }); arrow(c, [[0.62, 0.55], [0.8, 0.62], [0.88, 0.76]], { w: 0.036, head: 0.14 }); say(c, "think", 0.58, 1.12, { size: 0.42 }); arrow(c, [[1.2, 1.18], [1.36, 1.26], [1.43, 1.4]], { w: 0.036, head: 0.14 }); say(c, "do", 1.28, 1.8, { size: 0.5, colour: RED }); line(c, [[1.24, 1.9], [1.7, 1.86]], { colour: RED, w: 0.042 }); }],
 };
 
+// Beside a company's logo on the opening, on either side of it: its sector, and an arrow to the logo
+const SECTORS = { crafeed: ["performance", "marketing"], katalog: ["commerce &", "conversion"], "voice-agents": ["consumer", "intelligence"], sloosh: ["creative", "generation"] };
+for (const [id, words] of Object.entries(SECTORS))
+  for (const side of ["right", "left"]) {
+    const x = (at) => (side === "right" ? at : 3 - at);
+    NOTES[`sector-${id}-${side}`] = [3, 2, (c) => {
+      words.forEach((word, i) => { const size = 0.44; const wide = (hand.at[word][2] * size) / 118; say(c, word, side === "right" ? 0.72 : 2.28 - wide, 0.72 + i * 0.52, { size, turn: -2 }); });
+      arrow(c, [[x(1.5), 1.48], [x(0.98), 1.62], [x(0.5), 1.52], [x(0.14), 1.2]], { colour: RED, w: 0.034, head: 0.19 });
+    }];
+  }
+
 /** The tooth of the paper: the pencil only reaches the top of it. */
 function grain(c, w, h) {
   const image = c.getImageData(0, 0, w, h);

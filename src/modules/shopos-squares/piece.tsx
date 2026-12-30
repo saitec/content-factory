@@ -6,6 +6,7 @@ import type { Piece as PieceContent, Place, Play } from "./content";
 import { Film } from "./film";
 import { PlayButton } from "./player";
 import css from "./squares.module.css";
+import { Tapes } from "./torn";
 
 /** Puts something with the style `spot` on its squares of the page, wide and narrow. */
 export const placed = ({ at, mid = at, phone = [0, 0, 0, 0] }: { at: Place; mid?: Place; phone?: Place }) =>
@@ -13,7 +14,7 @@ export const placed = ({ at, mid = at, phone = [0, 0, 0, 0] }: { at: Place; mid?
 
 /** A picture or a silent film on whole squares; if there is a film to it, that opens on a click, and if not it can lead somewhere. `read`: the button on it that leads there too. */
 export function Piece({ piece, href, read, moving, onPlay }: { piece: PieceContent; href?: string; read?: string; moving: boolean; onPlay?: (play: Play) => void }) {
-  const { play } = piece;
+  const { play, logo } = piece;
   const picture = piece.film ? (
     <Film picture={piece} playing={moving} className={css.media} />
   ) : (
@@ -36,6 +37,11 @@ export function Piece({ piece, href, read, moving, onPlay }: { piece: PieceConte
           {picture}
         </div>
       )}
+      {logo && (
+        // eslint-disable-next-line @next/next/no-img-element -- already sized and compressed
+        <img className={css.brand} style={{ "--wide": logo.wide } as CSSProperties} data-corner={logo.corner} data-ink={logo.ink ? "" : undefined} src={logo.src} width={logo.width} height={logo.height} alt={`${logo.name} logo`} loading="lazy" decoding="async" />
+      )}
+      {piece.taped && <Tapes />}
       {read && href && <Bar link={{ label: read, href }} />}
     </div>
   );

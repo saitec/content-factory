@@ -1,0 +1,447 @@
+/* The page for agencies, and the part under it for founders. Everything is measured in the wall's squares, --square */
+.switch {
+  height: calc(3 * var(--square));
+  padding-top: 28px;
+}
+/* Headlines over what they are about */
+.title {
+  --cols: 16;
+  height: auto;
+  margin: 0 auto;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.board {
+  height: calc(var(--high) * var(--square));
+  margin-top: var(--square);
+}
+.board img {
+  display: block;
+}
+.drawing img,
+.shop img {
+  max-width: none;
+}
+
+/* The agency's yellow sheet, on the black one of the lab */
+.lab {
+  display: flex;
+  align-items: end;
+  background: #0c0c0c;
+  color: #fff;
+}
+.lab p {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(0.4 * var(--square));
+  height: calc(2 * var(--square));
+  padding: 0 calc(1 * var(--square));
+  font: 500 calc(0.36 * var(--square)) / 1.2 var(--text);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.lab img {
+  flex: none;
+  width: calc(2.4 * var(--square));
+  height: auto;
+  filter: invert(1);
+}
+.agency {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(0.7 * var(--square)) calc(0.4 * var(--square))
+    calc(0.4 * var(--square));
+  background: #ffcf24;
+}
+.agency h2 {
+  font: 500 calc(0.8 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.045em;
+}
+.agency p {
+  width: calc(2.6 * var(--square));
+  font: 400 var(--copy) / 1.32 var(--text);
+  text-wrap: pretty;
+}
+.agency > img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(3 * var(--square));
+  height: calc(3 * var(--square));
+}
+/* Paper, stuck on with a strip of tape */
+.specialist {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(0.42 * var(--square)) calc(0.26 * var(--square))
+    calc(0.2 * var(--square));
+  background: #fff;
+  box-shadow: 0 calc(0.06 * var(--square)) calc(0.3 * var(--square))
+    rgb(60 50 30 / 0.12);
+  font: 400 clamp(13px, 0.215 * var(--square), 20px) / 1.25 var(--text);
+  text-wrap: balance;
+}
+.tape {
+  position: absolute;
+  top: calc(-0.36 * var(--square));
+  left: calc(50% - 0.55 * var(--square));
+  width: calc(1.1 * var(--square));
+  rotate: calc((var(--nth) - 2) * 3deg);
+}
+.name {
+  display: flex;
+  gap: 0.35em;
+  align-items: center;
+  font: 500 calc(0.36 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.name img {
+  width: auto;
+  max-width: calc(1.8 * var(--square));
+  height: calc(0.44 * var(--square));
+  object-fit: contain;
+  object-position: 0 50%;
+}
+
+/* Four things to do together */
+.told {
+  text-wrap: balance;
+}
+.told h3 {
+  font: 400 var(--title) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.told p {
+  font: 400 var(--copy) / var(--lead) var(--text);
+}
+.brief {
+  display: flex;
+  flex-direction: column;
+  padding: calc(0.4 * var(--square)) calc(0.5 * var(--square));
+  background: #fff;
+  box-shadow: 0 calc(0.08 * var(--square)) calc(0.6 * var(--square))
+    rgb(60 50 30 / 0.1);
+}
+.brief h4 {
+  font: 500 calc(0.62 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.04em;
+}
+.brief ul {
+  margin-top: auto;
+}
+.brief li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(0.84 * var(--square));
+  border-top: 1px solid rgb(0 0 0 / 0.14);
+  font: 400 calc(0.31 * var(--square)) / 1 var(--text);
+}
+.brief b {
+  padding: 0.42em 0.7em 0.46em;
+  background: #ffcf24;
+  font-weight: 500;
+}
+
+/* A sheet torn in two: the agency's half yellow, ours black, as further up */
+.over {
+  padding-top: calc(3 * var(--square));
+}
+.half {
+  --sheet: #ffcf24;
+  width: calc(var(--cols) * var(--square) - 7px);
+  height: calc(var(--rows) * var(--square) - 7px);
+  margin: 4px 0 0 4px;
+  padding: calc(0.7 * var(--square)) calc(0.7 * var(--square));
+}
+.half::before,
+.tear,
+.tear::before,
+.tear::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.half {
+  isolation: isolate;
+}
+.half::before {
+  right: calc(var(--square) - 1px);
+  background: var(--sheet);
+}
+.tear {
+  left: auto;
+  width: var(--square);
+}
+.tear::before {
+  background: var(--sheet);
+  mask: url("/images/shopos-squares/agencies/tear-a-paper.webp") 0 0 / 100%
+    100%;
+}
+.tear::after {
+  background: url("/images/shopos-squares/agencies/tear-a-lip.webp") 0 0 / 100%
+    100%;
+}
+.half[data-ours] {
+  --sheet: #0c0c0c;
+  padding-left: calc(1.4 * var(--square));
+  color: #fff;
+}
+.half[data-ours]::before {
+  right: 0;
+  left: calc(var(--square) - 1px);
+}
+.half[data-ours] .tear {
+  right: auto;
+  left: 0;
+  scale: -1 1;
+}
+.half[data-ours] .tear::before {
+  mask-image: url("/images/shopos-squares/agencies/tear-b-paper.webp");
+}
+.half[data-ours] .tear::after {
+  background-image: url("/images/shopos-squares/agencies/tear-b-lip.webp");
+}
+.half h3 {
+  font: 500 calc(0.36 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.02em;
+}
+.half ul {
+  margin-top: calc(0.6 * var(--square));
+  font: 400 calc(0.62 * var(--square)) / calc(1.3 * var(--square)) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.join {
+  position: absolute;
+  z-index: 2;
+  top: calc(1.5 * var(--square));
+  left: calc(50% - 1.05 * var(--square));
+  width: calc(2.1 * var(--square));
+  rotate: -7deg;
+}
+.join + .join {
+  top: calc(4.4 * var(--square));
+  rotate: 9deg;
+}
+
+.enquiry {
+  padding: calc(2 * var(--square)) 0 var(--square);
+}
+.enquiry .board [data-squish] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ask {
+  width: calc(var(--cols) * var(--square));
+}
+.ask h2 {
+  height: auto;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ask p {
+  --rows: 1;
+  margin-bottom: var(--square);
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-wrap: balance;
+}
+
+/* Clear of the torn edge over it */
+.founders.founders {
+  padding-top: calc(3 * var(--square));
+}
+/* The same fish, and more room every time */
+.tank img,
+.brain img,
+.part img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.shop {
+  width: calc(var(--cols) * var(--square));
+  height: calc(var(--rows) * var(--square));
+}
+.sign {
+  position: absolute;
+  top: calc(var(--y) * var(--square));
+  left: calc(var(--x) * var(--square));
+  display: grid;
+  place-items: center;
+  width: calc(var(--w) * var(--square));
+  height: calc(var(--h) * var(--square));
+}
+.sign .name {
+  gap: 0.25em;
+  font-size: calc(0.28 * var(--square));
+}
+.sign img {
+  max-width: calc(1.6 * var(--square));
+  height: calc(0.34 * var(--square));
+}
+.sign b {
+  color: #f0430a;
+  font: 500 calc(0.52 * var(--square)) / 1 var(--text);
+  letter-spacing: -0.03em;
+}
+
+/* What it adds up to */
+.sum {
+  padding: var(--square) 0 calc(2 * var(--square));
+}
+.sum h3 {
+  font: 500 calc(0.36 * var(--square)) / var(--square) var(--text);
+  letter-spacing: -0.02em;
+}
+.part {
+  width: calc(var(--cols) * var(--square));
+  font: 400 var(--copy) / var(--square) var(--text);
+  text-align: center;
+  white-space: nowrap;
+}
+.part > span {
+  display: block;
+  height: calc(var(--cols) * var(--square) - 7px);
+  margin: 4px 3px 3px 4px;
+}
+.part i {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--square);
+  font: 400 calc(0.8 * var(--square)) / calc(var(--cols) * var(--square))
+    var(--text);
+}
+.sum .lab p {
+  flex-direction: column;
+  align-items: start;
+  height: 100%;
+  padding: calc(0.4 * var(--square));
+  white-space: normal;
+}
+
+/* They come from a little nearer, one after the other, and are pressed on */
+.agencies[data-moving="yes"] :is(.specialist, .tank, .theirs .name) {
+  transition:
+    opacity 0.2s ease-out calc(var(--nth, 0) * 0.12s),
+    scale 0.45s var(--land) calc(var(--nth, 0) * 0.12s),
+    rotate 0.45s var(--land) calc(var(--nth, 0) * 0.12s);
+}
+.agencies[data-moving="yes"]
+  :is(.specialist:not([data-on]), .tank:not([data-on]), .theirs:not([data-on]) .name) {
+  opacity: 0;
+  scale: 1.12;
+  rotate: 3deg;
+}
+
+@media (min-width: 769px) {
+  .drawing[data-narrow] {
+    display: none;
+  }
+}
+@media (max-width: 768px) {
+  .switch {
+    height: calc(4 * var(--square));
+    padding-top: 80px;
+  }
+  .board {
+    height: calc(var(--tall) * var(--square));
+  }
+  .title {
+    --cols: 8;
+  }
+  .specialist {
+    padding: calc(0.62 * var(--square)) calc(0.3 * var(--square))
+      calc(0.3 * var(--square));
+    font-size: clamp(14px, 0.36 * var(--square), 20px);
+  }
+  .specialist .name,
+  .brief .name {
+    font-size: calc(0.46 * var(--square));
+  }
+  .specialist .name img,
+  .brief .name img {
+    max-width: calc(2.4 * var(--square));
+    height: calc(0.56 * var(--square));
+  }
+  .tape {
+    top: calc(-0.42 * var(--square));
+    left: calc(50% - 0.75 * var(--square));
+    width: calc(1.5 * var(--square));
+  }
+  .brief li {
+    font-size: calc(0.38 * var(--square));
+  }
+  .half {
+    padding: calc(0.7 * var(--square));
+  }
+  .half::before {
+    inset: 0 0 calc(var(--square) - 1px);
+  }
+  .tear {
+    inset: auto 0 0;
+    width: auto;
+    height: var(--square);
+  }
+  .tear::before,
+  .half[data-ours] .tear::before {
+    mask: url("/images/shopos-squares/wall/torn-paper.webp") 0 0 / auto 100%;
+  }
+  .tear::after,
+  .half[data-ours] .tear::after {
+    background: url("/images/shopos-squares/wall/torn-lip.webp") 0 0 / auto
+      100%;
+  }
+  .half[data-ours] {
+    padding: calc(1.4 * var(--square)) calc(0.7 * var(--square)) 0;
+  }
+  .half[data-ours]::before {
+    inset: calc(var(--square) - 1px) 0 0;
+  }
+  .half[data-ours] .tear {
+    inset: 0 0 auto;
+    scale: 1 -1;
+  }
+  .half h3 {
+    font-size: calc(0.44 * var(--square));
+  }
+  .half ul {
+    font-size: calc(0.76 * var(--square));
+  }
+  .join,
+  .join + .join {
+    top: calc(6.3 * var(--square));
+    left: calc(1 * var(--square));
+    rotate: 82deg;
+  }
+  .join + .join {
+    left: calc(5 * var(--square));
+    rotate: 97deg;
+  }
+  .ask p {
+    --rows: 2;
+  }
+  .sum h3 {
+    font-size: calc(0.44 * var(--square));
+  }
+  /* The next one is under it, not beside it */
+  .part:nth-of-type(even) i {
+    display: none;
+  }
+}

@@ -11,10 +11,10 @@ import css from "./squares.module.css";
 
 const LAST = memory.steps.length - 1;
 /** Each step has this many screens of scroll: the view stands still for the first part of them, and flies on in the rest. */
-const SCREENS = 1.15;
-const STILL = 0.4;
+const SCREENS = 0.85;
+const STILL = 0.45;
 /** The last step stays on screen this much longer, for looking at. */
-const REST = 0.7;
+const REST = 0.45;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -67,8 +67,6 @@ const EYE = 24;
 interface View extends Pose {
   wide: number;
   high: number;
-  /** How wide it is on a phone, where the notes at its sides are left out. */
-  narrow?: number;
   /** The largest it is seen. */
   size: number;
   /** Right of the screen's middle, in squares, and down from it, in screens. Without them it fills what the words leave. */
@@ -80,25 +78,17 @@ interface View extends Pose {
 /** The first and the last look straight at the paper, so that its grid is the page's own there. */
 const VIEWS: readonly View[] = [
   { ...PLACES[0], turn: 0, tip: 0, roll: 0, wide: 13, high: 8.6, size: 0.86, without: [] },
-  { ...PLACES[1], turn: 24, tip: -8, roll: -4, wide: 7.6, high: 10.4, size: 1, side: 3.4, down: 0, without: [0] },
-  { ...PLACES[2], turn: 15, tip: 17, roll: 5, wide: 8.4, high: 6.8, size: 1, side: -3.2, down: -0.03, without: [5] },
-  { ...PLACES[3], turn: -20, tip: -7, roll: 3, wide: 16.8, narrow: 9.4, high: 8.6, size: 1.1, without: [0, 4] },
-  { ...PLACES[4], turn: -18, tip: 14, roll: -5, wide: 9.2, high: 7.2, size: 1, side: -3.4, down: 0.05, without: [0, 3] },
-  { ...PLACES[5], turn: 6, tip: 26, roll: -3, wide: 7.8, high: 6.8, size: 1, side: 3.2, down: -0.05, without: [] },
+  { ...PLACES[1], turn: 11, tip: -4, roll: -1.5, wide: 7.6, high: 10.4, size: 0.92, side: 3.7, down: 0, without: [0] },
+  { ...PLACES[2], turn: 9, tip: 6, roll: 1.5, wide: 8.4, high: 6.8, size: 1, side: 3.7, down: 0, without: [5] },
+  { ...PLACES[3], turn: -9, tip: -4, roll: 1.5, wide: 9.4, high: 9.6, size: 0.92, side: 3.7, down: 0, without: [0, 4] },
+  { ...PLACES[4], turn: -9, tip: 6, roll: -1.5, wide: 9.2, high: 7.2, size: 1, side: 3.7, down: 0, without: [0, 3] },
+  { ...PLACES[5], turn: 5, tip: 9, roll: -1, wide: 7.8, high: 6.8, size: 1, side: 3.7, down: 0, without: [] },
   { x: 0, y: 0, z: 0, turn: 0, tip: 0, roll: 0, wide: 31, high: 16.6, size: 0.62, without: [] },
 ];
 /** On a phone the view turns less: the words are as wide as it is. */
 const GENTLE = 0.6;
-/** Where the words of each step stand: from which square on, how many wide, and how far down the screen. */
-const WORDS = [
-  { from: 3, wide: 10, down: 11, phone: "top" },
-  { from: 0, wide: 6, down: 17, phone: "bottom" },
-  { from: 10, wide: 6, down: 58, phone: "top" },
-  { from: 3, wide: 10, down: 74, phone: "bottom" },
-  { from: 10, wide: 6, down: 17, phone: "top" },
-  { from: 0, wide: 6, down: 60, phone: "bottom" },
-  { from: 3, wide: 10, down: 11, phone: "top" },
-] as const;
+/** The words of the first step and the last stand over the middle; those in between all at one place, on the left. */
+const WORDS = memory.steps.map((_, i) => (i > 0 && i < LAST ? { from: 0, wide: 6, down: 36 } : { from: 1, wide: 14, down: 11 }));
 const POSE = ["x", "y", "z", "turn", "tip", "roll"] as const;
 
 /** Safari draws such a filter slowly, on a phone too slowly. */
@@ -231,9 +221,7 @@ const Running = () => (
     <Note name="cross" x={2.85} y={-1.75} wide={2.4} high={2.4} />
     <Note name="works" x={-2.7} y={-4.35} wide={4} high={1.5} />
     <Note name="doesnt" x={2.75} y={-4.35} wide={4} high={1.5} />
-    <Note name="friend" x={-6} y={-1.4} wide={3.4} high={2.4} out />
-    <Note name="past" x={6.2} y={-1.4} wide={3.6} high={2.4} out />
-    <Note name="best" x={6.1} y={2.3} wide={3.6} high={2} out />
+    <Note name="best" x={3.3} y={4.55} wide={3.6} high={2} />
   </>
 );
 
@@ -274,9 +262,8 @@ const CARDS = [Brain, Brand, Brief, Running, Evals, Decisions];
 
 /**
  * Brand Memory: a picture of the brain with everything it knows hung round it as cards, over the page's own grid, and a
- * camera that the scroll flies through it. It starts at the brain, straight on; goes to one card after another, each time
- * from another direction, so that paper, card and words all slant together and the words lie somewhere else on it; and in
- * the end pulls back, straight on again, while the cards come down into rows. What it is not looking at is out of
+ * camera that the scroll flies through it. It starts at the brain, straight on; goes to one card after another, each a
+ * little aslant and always on the right, with its words on the left and the names of all five under them; and in the end pulls back, straight on again, while the cards come down into rows. What it is not looking at is out of
  * focus, and in flight the cards are seen through a lens that parts their colours. The paper stays as it is.
  */
 export function Memory({ moving }: { moving: boolean }) {
@@ -309,6 +296,8 @@ export function Memory({ moving }: { moving: boolean }) {
     /** Where the words lie on the paper, in its squares, and where they would be on the flat page, in pixels. */
     let laid: { u: number; v: number; left: number; top: number }[] = [];
     let rest = ROWS;
+    const names = all("name");
+    let named = -1;
     let near = -1;
     let shown = -1;
     const lit = new Set<number>();
@@ -330,6 +319,13 @@ export function Memory({ moving }: { moving: boolean }) {
           for (const mark of word.querySelectorAll("mark")) mark.dataset.on = "yes";
         }
       });
+
+      const nearest = Math.round(p);
+      if (nearest !== named) {
+        named = nearest;
+        names.forEach((name, i) => (i + 1 === nearest ? name.setAttribute("aria-current", "step") : name.removeAttribute("aria-current")));
+        names[0].parentElement!.dataset.on = nearest > 0 && nearest < LAST ? "yes" : "no";
+      }
 
       const step = Math.min(LAST - 1, Math.floor(p));
       const t = p - step;
@@ -426,7 +422,7 @@ export function Memory({ moving }: { moving: boolean }) {
       pen.setTransform(ratio, 0, 0, ratio, ratio / 2, ratio / 2);
       fitted = VIEWS.map((wanted, i) => {
         const less = phone.matches ? GENTLE : 1;
-        const view = { ...wanted, turn: wanted.turn * less, tip: wanted.tip * less, roll: wanted.roll * less, ...(phone.matches && wanted.narrow ? { wide: wanted.narrow } : {}), ...(phone.matches && i === LAST ? { wide: 18, high: 31.6 } : {}) };
+        const view = { ...wanted, turn: wanted.turn * less, tip: wanted.tip * less, roll: wanted.roll * less, ...(phone.matches && i === LAST ? { wide: 18, high: 31.6 } : {}) };
         // Standing still: all of it, beside the words or on a phone under them
         if (!moving) return { ...view, size: phone.matches ? 0.38 : 0.29, side: phone.matches ? 0 : 3.6, down: 0, paper: { x: 0, y: 0, behind: 0 } };
         // On a phone, either way up, there is only room for what it looks at
@@ -489,6 +485,13 @@ export function Memory({ moving }: { moving: boolean }) {
     };
   }, [moving]);
 
+  /** To where the view stands still in that step. */
+  const goTo = (step: number) => {
+    const el = root.current!;
+    const { clientHeight } = el.querySelector("[data-memory=pin]")!;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + (step + 0.2) * SCREENS * clientHeight, behavior: "smooth" });
+  };
+
   return (
     <section ref={root} id={memory.id} tabIndex={-1} className={css.memory} aria-label="Brand Memory" style={{ "--steps": LAST * SCREENS + 1 + REST } as CSSProperties}>
       <div className={css.memoryPin} data-memory="pin">
@@ -510,10 +513,10 @@ export function Memory({ moving }: { moving: boolean }) {
           </div>
         </div>
         <div className={css.sheet}>
-          {memory.steps.map(({ title, text }, i) => {
-            const { from, wide, down, phone } = WORDS[i];
+          {memory.steps.map(({ title, text, lines = 1 }, i) => {
+            const { from, wide, down } = WORDS[i];
             return (
-              <div key={title} className={`${css.words} ${css.room}`} data-memory="words" data-middle={wide > 6 ? "" : undefined} data-phone={phone} data-first={i ? undefined : ""} data-last={i === LAST ? "" : undefined} style={{ "--from": from, "--cols": wide, "--down": down } as CSSProperties}>
+              <div key={title} className={`${css.words} ${css.room}`} data-memory="words" data-middle={wide > 6 ? "" : undefined} data-lines={lines} data-first={i ? undefined : ""} data-last={i === LAST ? "" : undefined} style={{ "--from": from, "--cols": wide, "--down": down } as CSSProperties}>
                 <h2>
                   <Marked text={title} tone="green" />
                 </h2>
@@ -524,6 +527,16 @@ export function Memory({ moving }: { moving: boolean }) {
               </div>
             );
           })}
+          <div className={css.names} data-on="no">
+            {memory.steps.map(
+              ({ name }, i) =>
+                name && (
+                  <button key={name} type="button" data-memory="name" onClick={() => goTo(i)}>
+                    {name}
+                  </button>
+                ),
+            )}
+          </div>
         </div>
         {/* Red a little one way, blue the other */}
         <svg className={css.spoken} aria-hidden>
