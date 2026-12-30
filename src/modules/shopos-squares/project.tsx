@@ -19,14 +19,12 @@ export const Said = ({ words: { at, phone, tags, text, tone, right } }: { words:
   </div>
 );
 
-/** One client: pictures and films on whole squares, its name as plain text over the first of them, and what came of it. Where all of it lies is in the content. */
+/** One client: pictures and films on whole squares, its logo on one of them, and what came of it. Where all of it lies is in the content. */
 export function Project({ project, moving, onPlay }: { project: ProjectContent; moving: boolean; onPlay: (play: Play) => void }) {
-  const { id, title, name, pieces, words, href } = project;
+  const { id, title, pieces, words, href } = project;
   return (
     <article data-project={id}>
-      <h3 className={name ? `${css.spot} ${css.title}` : css.spoken} style={name && placed(name)}>
-        {title}
-      </h3>
+      <h3 className={css.spoken}>{title}</h3>
       {pieces.map((piece) => (
         <Piece key={piece.src} piece={piece} href={href} read={piece.read ? work.read : undefined} moving={moving} onPlay={onPlay} />
       ))}

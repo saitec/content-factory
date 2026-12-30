@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-import { contact, ending, menu } from "./content";
+import { ending } from "./content";
 import css from "./squares.module.css";
+import { Torn } from "./torn";
 
 const NARROW = "(max-aspect-ratio: 4/5)";
 
@@ -17,7 +17,7 @@ const Photo = ({ of, alt = "" }: { of: { wide: string; tall: string }; alt?: str
 );
 
 /**
- * The page slides off a photograph that was lying behind it. The closing words stand in the scene itself, behind the cloud
+ * The paper is torn off a photograph that was lying behind it. The closing words stand in the scene itself, behind the cloud
  * and the escalator: over it lies the same photograph without them, which the scroll wipes away (use-story.ts). Once they
  * are all there, it moves.
  */
@@ -42,7 +42,7 @@ export function Ending({ moving }: { moving: boolean }) {
       },
       { rootMargin: "200% 0px" },
     );
-    soon.observe(el.closest("footer")!);
+    soon.observe(el.closest("section")!);
     return () => {
       narrow.removeEventListener("change", load);
       soon.disconnect();
@@ -50,7 +50,7 @@ export function Ending({ moving }: { moving: boolean }) {
     };
   }, [moving]);
   return (
-    <footer className={css.ending} data-part="ending">
+    <section className={css.ending} data-part="ending" aria-label="Ideas, art and technology">
       <div className={css.behind} data-part="behind">
         <div className={css.view} data-part="photo">
           <Photo of={ending.photo} alt={ending.photo.alt} />
@@ -59,16 +59,8 @@ export function Ending({ moving }: { moving: boolean }) {
             <Photo of={ending.empty} />
           </div>
         </div>
-        <div className={css.foot} data-part="foot">
-          <Link href={contact.href}>{contact.title}</Link>
-          {menu.social.map(({ label, href }) => (
-            <a key={label} href={href} target="_blank" rel="noreferrer">
-              {label}
-            </a>
-          ))}
-          <span>{ending.copyright}</span>
-        </div>
       </div>
-    </footer>
+      <Torn />
+    </section>
   );
 }

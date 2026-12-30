@@ -1,0 +1,172 @@
+/* The page with all of the work (work-page.tsx). All of it is on the squares of squares.module.css */
+
+/* Ten squares, whatever its words take: the first film stands beside them, eight squares up from the end */
+.opening {
+  height: calc(10 * var(--square));
+  padding: calc(3 * var(--square)) 0 0 calc(1 * var(--square));
+}
+.opening h1 {
+  /* Its handle hangs over the paper under it */
+  z-index: 1;
+  --cols: 9;
+  --rows: 2;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.opening h1 > span {
+  display: block;
+}
+.opening > p {
+  --cols: 9;
+  --rows: var(--high);
+  /* Clear of the handle of what is picked out over it */
+  padding-top: calc(0.24 * var(--square));
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-wrap: pretty;
+}
+.kinds {
+  --cols: 10;
+  --rows: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  gap: 0 calc(0.32 * var(--square));
+  margin-top: var(--square);
+}
+.kinds button {
+  position: relative;
+  height: 44px;
+  color: #76736c;
+  font: 400 clamp(16px, 0.27 * var(--square), 24px) / 1 var(--text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.kinds button::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  left: 0;
+  height: 3px;
+  background: var(--pick);
+  scale: 0 1;
+  transform-origin: 0 50%;
+  transition: scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.kinds button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.kinds button[aria-pressed="true"]::after {
+  scale: 1 1;
+}
+@media (hover: hover) {
+  .kinds button:hover {
+    color: var(--ink);
+  }
+}
+
+.work {
+  height: calc(var(--tall) * var(--square));
+  margin-top: calc(var(--gap) * var(--square));
+}
+/* One reaches over another, whose buttons still have to work */
+.work {
+  pointer-events: none;
+}
+.work :is(a, button, p, [data-squish]) {
+  pointer-events: auto;
+}
+/* Up beside the opening's words */
+.wall > [data-work="van-heusen"] {
+  margin-top: calc(-8 * var(--square));
+}
+/* The first white part ends, and the last begins, clear of the torn edges */
+.wall {
+  padding-bottom: calc(2 * var(--square));
+}
+.films + .wall {
+  padding-top: calc(2 * var(--square));
+}
+.films[hidden] + .wall {
+  padding-top: 0;
+}
+.wall[hidden] + .ask {
+  padding-top: calc(2 * var(--square));
+}
+
+/* A last word, and not another ending */
+.ask {
+  display: flex;
+  align-items: start;
+  padding: 0 0 calc(2 * var(--square)) calc(1 * var(--square));
+}
+.ask h2 {
+  --cols: 10;
+  height: auto;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+
+/* A film from one side of the window to the other; what lies on it keeps to the sheet */
+@media (min-width: 1001px) {
+  .work[data-across] > div:first-of-type {
+    --margin: calc(50vw - 7 * var(--square));
+    left: calc(8 * var(--square) - 50vw);
+    width: 100vw;
+    margin-left: 0;
+  }
+  .work[data-across] > div:first-of-type > img {
+    left: calc(var(--margin) + 4px);
+  }
+  .work[data-across] button > span {
+    left: calc(var(--margin) + 4px);
+  }
+}
+/* No room for the words in a row beside the film */
+@media (max-width: 1240px) {
+  .kinds {
+    --rows: 2;
+    margin-top: 0;
+  }
+}
+@media (max-width: 768px) {
+  .opening {
+    height: auto;
+    padding: calc(3 * var(--square)) 0 var(--square);
+  }
+  .opening h1,
+  .opening > p,
+  .kinds {
+    --cols: 8;
+  }
+  .kinds {
+    --rows: 3;
+    margin-top: var(--square);
+    gap: 0 calc(0.5 * var(--square));
+  }
+  .kinds button {
+    height: var(--square);
+  }
+  .work {
+    height: calc(var(--narrow) * var(--square));
+    margin-top: calc(2 * var(--square));
+  }
+  .wall > [data-work="van-heusen"] {
+    margin-top: 0;
+  }
+  .films:not([hidden]) + .wall {
+    padding-top: 0;
+  }
+  .ask {
+    display: block;
+    padding-left: 0;
+  }
+  .ask h2 {
+    --cols: 8;
+  }
+}

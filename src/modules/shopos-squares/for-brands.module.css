@@ -1,0 +1,442 @@
+/* The page for brands (for-brands.tsx), on the squares of squares.module.css */
+
+/* The switch, in whole squares, or the grid would not go on under it */
+.top {
+  height: round(up, 80px, var(--square));
+  margin-bottom: var(--square);
+  padding-top: 28px;
+}
+.title {
+  --cols: 16;
+  height: auto;
+  margin: 0 auto;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.title[data-two] {
+  --cols: 14;
+}
+.lead {
+  --cols: 10;
+  --rows: var(--high);
+  margin: 0 auto;
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-align: center;
+  text-wrap: balance;
+}
+.section {
+  padding: calc(2 * var(--square)) 0;
+}
+
+/* No break before it */
+.section + .section {
+  padding-top: var(--square);
+}
+
+/* One face out of five */
+.faces {
+  height: calc(11 * var(--square));
+}
+.strips {
+  position: absolute;
+  top: var(--square);
+  left: calc(3 * var(--square));
+  width: calc(10 * var(--square));
+  height: calc(8 * var(--square));
+}
+.strip {
+  --x: calc(2 * var(--nth));
+  --y: 0;
+  --go: 0 calc(var(--off) * var(--square));
+  position: absolute;
+  top: calc(var(--y) * var(--square) + 4px);
+  left: calc(var(--x) * var(--square) + 4px);
+  width: calc(2 * var(--square) - 7px);
+  height: calc(8 * var(--square) - 7px);
+  overflow: hidden;
+}
+.strip img {
+  position: absolute;
+  top: calc(var(--y) * var(--square) * -1);
+  left: calc(var(--x) * var(--square) * -1);
+  display: block;
+  max-width: none;
+  width: calc(var(--wide, 10) * var(--square));
+  height: calc(8 * var(--square));
+  object-fit: cover;
+}
+.strip [data-other] {
+  opacity: 0;
+}
+[data-moving="yes"] .strip {
+  --wait: calc(1.5s + var(--nth) * 0.16s);
+  transition: translate 0.7s cubic-bezier(0.7, 0, 0.15, 1) var(--wait);
+}
+/* The other face is gone at once, halfway */
+[data-moving="yes"] .strip img {
+  transition: opacity 0s linear calc(var(--wait) + 0.35s);
+}
+[data-moving="yes"] .strips:not([data-on]) .strip {
+  translate: var(--go);
+}
+[data-moving="yes"] .strips:not([data-on]) .strip img {
+  opacity: 0;
+}
+[data-moving="yes"] .strips:not([data-on]) .strip [data-other] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-moving="yes"] .strips[data-on] .strip:hover img {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+  [data-moving="yes"] .strips[data-on] .strip:hover [data-other] {
+    opacity: 1;
+  }
+}
+
+/* What they come with, and the picture of one of them */
+.needs {
+  height: calc(5 * var(--square));
+  margin-top: var(--square);
+}
+.needs a {
+  --cols: 8;
+  --rows: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-left: var(--square);
+  font: 400 var(--title) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.needs a::after {
+  content: "";
+  position: absolute;
+  inset: auto calc(0.16 * var(--square)) 0;
+  height: 1px;
+  background: rgb(0 0 0 / 0.16);
+}
+.needs a span {
+  padding: 0 0.14em;
+  line-height: 1.2;
+}
+.needs a svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+.needs [data-on] a span {
+  background: var(--colour);
+}
+.needs [data-on] a svg {
+  translate: 0.2em 0;
+}
+.needs img {
+  position: absolute;
+  top: 4px;
+  left: calc(10 * var(--square) + 4px);
+  display: block;
+  width: calc(5 * var(--square) - 7px);
+  height: calc(5 * var(--square) - 7px);
+  background: var(--colour);
+  object-fit: contain;
+  visibility: hidden;
+}
+.needs [data-on] img {
+  visibility: visible;
+}
+
+/* The five things we do */
+.disciplines {
+  height: calc(28 * var(--square));
+  margin-top: var(--square);
+}
+.disciplines .words {
+  --rows: calc(2 + var(--high));
+  z-index: 1;
+  padding: 0 calc(0.24 * var(--square));
+  font: 400 var(--copy) / var(--lead) var(--text);
+  text-wrap: balance;
+}
+.words[data-right] {
+  text-align: right;
+}
+.words h3 {
+  font: 400 var(--title) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.words b {
+  display: block;
+  font: 500 calc(0.32 * var(--square)) / var(--square) var(--text);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+/* Clear of the top of the screen when a link leads there */
+.anchor {
+  scroll-margin-top: calc(2 * var(--square));
+}
+
+/* What came of it */
+.proof {
+  padding-top: calc(3 * var(--square));
+}
+.results {
+  height: calc(17 * var(--square));
+  margin-top: var(--square);
+}
+
+/* What makes the difference: four blocks that fit together */
+.blocks {
+  height: calc(8 * var(--square));
+  margin-top: var(--square);
+}
+.block > * {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(0.32 * var(--square));
+  overflow: hidden;
+  font: 400 calc(0.3 * var(--square)) / 1.25 var(--text);
+}
+.block h3 {
+  font: 500 calc(0.56 * var(--square)) / 1.1 var(--text);
+  letter-spacing: -0.035em;
+}
+.block p {
+  position: relative;
+  margin-top: calc(0.12 * var(--square));
+  text-wrap: balance;
+}
+.block img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: calc(3 * var(--square));
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.block[data-large] {
+  color: #fff;
+}
+.block[data-large] h3 {
+  margin-top: auto;
+}
+.block[data-large] img {
+  inset: calc(0.3 * var(--square)) 0 auto;
+  width: 100%;
+  height: calc(5.4 * var(--square));
+  aspect-ratio: auto;
+}
+.block[data-large] p {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(0.4 * var(--square));
+}
+
+/* How it begins */
+.beginning {
+  height: calc((14 + var(--high)) * var(--square));
+  margin-top: var(--square);
+}
+.way {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #b9b5aa;
+  stroke-width: 0.075;
+  stroke-linecap: round;
+  stroke-dasharray: 0 0.24;
+  pointer-events: none;
+}
+.letter,
+.next {
+  padding: calc(0.4 * var(--square)) calc(0.5 * var(--square));
+  background: #fff;
+  box-shadow: 0 calc(0.08 * var(--square)) calc(0.6 * var(--square))
+    rgb(60 50 30 / 0.09);
+}
+.letter > span,
+.next > span {
+  display: block;
+  font: 400 calc(0.5 * var(--square)) / var(--square) var(--serif);
+  letter-spacing: -0.02em;
+}
+/* Nothing on it yet */
+.letter::after {
+  content: "";
+  position: absolute;
+  inset: calc(1.5 * var(--square)) calc(0.5 * var(--square))
+    calc(0.5 * var(--square));
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--square) / 2 - 1px),
+    rgb(0 0 0 / 0.16) calc(var(--square) / 2 - 1px) calc(var(--square) / 2)
+  );
+}
+.letter i {
+  position: absolute;
+  top: calc(0.4 * var(--square));
+  right: calc(0.4 * var(--square));
+  z-index: 1;
+  width: calc(1.3 * var(--square));
+  height: calc(1.5 * var(--square));
+  outline: calc(0.09 * var(--square)) solid #f1efe9;
+}
+.letter i img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.team li {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--square) - 7px);
+  height: calc(2 * var(--square) - 7px);
+  margin: 4px 0 0 4px;
+  padding: calc(0.24 * var(--square));
+  font: 500 calc(0.34 * var(--square)) / 1.05 var(--text);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.team li:nth-child(2) {
+  left: calc(2 * var(--square));
+}
+.team li:nth-child(3) {
+  top: calc(2 * var(--square));
+}
+.team li:nth-child(4) {
+  top: calc(2 * var(--square));
+  left: calc(2 * var(--square));
+}
+.team li:nth-child(5) {
+  left: calc(4 * var(--square));
+}
+.team img {
+  max-width: 100%;
+  max-height: calc(0.9 * var(--square));
+}
+/* On its own colour a logo is black. Sloosh's has eyes */
+.team li:not([data-of="sloosh"]) img {
+  filter: brightness(0);
+}
+.next ul {
+  margin-top: calc(0.2 * var(--square));
+  font: 400 calc(0.27 * var(--square)) / 1.2 var(--text);
+}
+.next li {
+  display: flex;
+  align-items: center;
+  height: calc(0.9 * var(--square));
+  padding-left: 1.7em;
+  border-top: 1px solid rgb(0 0 0 / 0.14);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ff5a00' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.6 10.9C4.2 12.4 5.7 14.3 7 16.7 9.3 11.6 13 6.4 18.4 2.4'/%3E%3C/svg%3E")
+    0 50% / 1.1em 1.1em no-repeat;
+}
+.beginning .step {
+  --rows: calc(1 + var(--high));
+  font: 400 var(--copy) / var(--lead) var(--text);
+}
+.step h3 {
+  font: 500 calc(0.36 * var(--square)) / var(--square) var(--text);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .top {
+    height: round(up, 132px, var(--square));
+    padding-top: 80px;
+  }
+  .title,
+  .title[data-two] {
+    --cols: 8;
+  }
+  .lead {
+    --cols: 8;
+    --rows: calc(var(--high) + 1);
+  }
+  .faces {
+    height: calc(10 * var(--square));
+  }
+  /* Across, instead of down */
+  .strips {
+    left: 0;
+    width: calc(8 * var(--square));
+  }
+  .strip {
+    --x: 0;
+    --y: var(--down);
+    --wide: 8;
+    --go: calc((var(--off) * 2 - 1) * var(--square)) 0;
+    width: calc(8 * var(--square) - 7px);
+    height: calc(var(--deep) * var(--square) - 7px);
+  }
+  .needs {
+    height: calc(10 * var(--square));
+  }
+  .needs li {
+    position: relative;
+  }
+  .needs a {
+    --rows: 2;
+    margin: 0;
+    padding-right: calc(2.3 * var(--square));
+  }
+  .needs a svg {
+    display: none;
+  }
+  .needs img {
+    top: 4px;
+    left: calc(6 * var(--square) + 4px);
+    width: calc(2 * var(--square) - 7px);
+    height: calc(2 * var(--square) - 7px);
+    visibility: visible;
+    pointer-events: none;
+  }
+  .needs [data-on] a span {
+    background: none;
+  }
+  .disciplines {
+    height: calc(50 * var(--square));
+  }
+  .words[data-right] {
+    text-align: left;
+  }
+  .disciplines .words {
+    padding: 0 calc(0.16 * var(--square));
+  }
+  .words b {
+    font-size: calc(0.41 * var(--square));
+  }
+  .results {
+    height: calc(31 * var(--square));
+  }
+  .blocks {
+    height: calc(18 * var(--square));
+  }
+  .block > * {
+    font-size: calc(0.38 * var(--square));
+  }
+  .beginning {
+    height: calc(30 * var(--square));
+  }
+  .way {
+    display: none;
+  }
+  .step h3 {
+    font-size: calc(0.46 * var(--square));
+  }
+  .next ul {
+    font-size: calc(0.4 * var(--square));
+  }
+}

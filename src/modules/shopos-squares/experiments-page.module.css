@@ -1,0 +1,789 @@
+/* The page with the experiments. Everything is measured in the wall's squares (squares.module.css) */
+
+/* The words in the same two columns as what comes under them */
+.opening.opening {
+  grid-template-columns: calc(10 * var(--square)) calc(6 * var(--square));
+  padding-left: 0;
+}
+
+/* What an experiment asks: its title, and under it what there is to do */
+.asks {
+  z-index: 1;
+}
+.title {
+  height: auto;
+  font: 400 var(--big) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.title > span,
+.text > span {
+  display: block;
+  text-wrap: balance;
+}
+.title > span {
+  white-space: pre-line;
+}
+.text {
+  --rows: var(--h);
+  font: 400 var(--copy) / var(--lead) var(--text);
+}
+.text > span {
+  text-wrap: pretty;
+}
+.asks[data-middle] {
+  text-align: center;
+}
+.asks[data-middle] .text > span {
+  text-wrap: balance;
+}
+.count,
+.caption {
+  font: 400 var(--copy) / var(--lead) var(--text);
+}
+.count {
+  display: flex;
+  gap: 0.28em;
+  align-items: center;
+  font-size: calc(0.33 * var(--square));
+}
+.count b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.caption b {
+  font-weight: 600;
+}
+.push {
+  width: auto;
+  cursor: pointer;
+  padding: 0 calc(0.28 * var(--square));
+}
+.push:active:not(:disabled) {
+  translate: 0 2px;
+}
+.push:disabled {
+  background: none;
+  color: color-mix(in srgb, var(--ink) 55%, var(--ground));
+  cursor: default;
+}
+
+/* A line, and the handle that text is picked out with, to pull along it */
+.slider {
+  --cols: inherit;
+  --ball: calc(0.36 * var(--square));
+  display: flex;
+  gap: calc(0.24 * var(--square));
+  align-items: center;
+  width: 100%;
+  height: var(--square);
+  font: 400 var(--copy) / 1 var(--text);
+  white-space: nowrap;
+}
+.slider input {
+  flex: 1;
+  min-width: 0;
+  height: var(--square);
+  margin: 0;
+  appearance: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--pick) 62%, var(--ground)) 0 0) 0
+      58% / calc(var(--ball) / 2 + var(--at) * (100% - var(--ball)))
+      calc(0.4 * var(--square)) no-repeat,
+    linear-gradient(currentColor 0 0) 0 58% / 100% 2px no-repeat;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.slider input:active {
+  cursor: grabbing;
+}
+.slider input::-webkit-slider-thumb {
+  width: var(--ball);
+  height: var(--square);
+  appearance: none;
+  border: 0;
+  background:
+    radial-gradient(closest-side, var(--pick) 94%, transparent) 50%
+      calc(0.08 * var(--square)) / var(--ball) var(--ball) no-repeat,
+    linear-gradient(var(--pick) 0 0) 50% calc(0.76 * var(--square)) / 3px
+      calc(0.6 * var(--square)) no-repeat;
+}
+.slider input::-moz-range-thumb {
+  width: var(--ball);
+  height: var(--square);
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(closest-side, var(--pick) 94%, transparent) 50%
+      calc(0.08 * var(--square)) / var(--ball) var(--ball) no-repeat,
+    linear-gradient(var(--pick) 0 0) 50% calc(0.76 * var(--square)) / 3px
+      calc(0.6 * var(--square)) no-repeat;
+}
+
+/* A picture in fewer and fewer dots */
+.dots {
+  height: calc(9 * var(--square));
+  margin-top: var(--square);
+}
+.printed img,
+.printed canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.printed canvas {
+  touch-action: pan-y;
+}
+.long {
+  width: calc(var(--cols) * var(--square));
+}
+.prints {
+  display: flex;
+  padding-left: calc(0.16 * var(--square));
+  gap: 7px;
+}
+.prints button {
+  width: calc(var(--square) - 7px);
+  height: calc(var(--square) - 7px);
+  margin-top: 4px;
+  cursor: pointer;
+}
+.prints button[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.prints img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The brands that do not exist */
+.dark {
+  padding-top: calc(3 * var(--square));
+}
+.filmsAsk {
+  height: calc(4 * var(--square));
+}
+.films {
+  height: calc(12 * var(--square));
+}
+
+/* One idea: a frame that becomes a poster, a phone, a shelf, a bus stop, a switch */
+.lives {
+  height: calc(10 * var(--square));
+  margin-top: calc(2 * var(--square));
+}
+.places {
+  position: absolute;
+  top: calc(5 * var(--square));
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.places button {
+  height: var(--square);
+  padding: 0 calc(0.16 * var(--square));
+  color: #a5a29b;
+  font: 400 calc(0.46 * var(--square)) / var(--square) var(--text);
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  background: linear-gradient(var(--pick) 0 0) calc(0.16 * var(--square)) 86% /
+    0 3px no-repeat;
+  transition:
+    color 0.25s,
+    background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.places button[aria-pressed="true"] {
+  color: #fff;
+  background-size: calc(100% - 0.32 * var(--square)) 3px;
+}
+@media (hover: hover) {
+  .places button:hover {
+    color: #fff;
+  }
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* The big light, on: all of this stretch of the wall is white */
+.lives[data-lit] {
+  --ground: #fff;
+  --grain: linear-gradient(#fff, #fff);
+  isolation: isolate;
+  color: #000;
+}
+.lives[data-lit]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--square)) calc(50% - 50vw);
+  z-index: -1;
+  background: #fff;
+}
+.lives[data-lit] .places button {
+  color: #6f6c65;
+}
+.lives[data-lit] .places button[aria-pressed="true"] {
+  color: #000;
+}
+.lives[data-lit] .face:nth-child(5) {
+  background: #dcd8ce;
+}
+.life {
+  container-type: size;
+  background: #161616;
+  pointer-events: auto;
+}
+:global([data-moving="yes"]) .life {
+  transition:
+    top 0.5s cubic-bezier(0.3, 1.15, 0.4, 1),
+    left 0.5s cubic-bezier(0.3, 1.15, 0.4, 1),
+    width 0.5s cubic-bezier(0.3, 1.15, 0.4, 1),
+    height 0.5s cubic-bezier(0.3, 1.15, 0.4, 1),
+    border-radius 0.4s;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.face[data-on] {
+  opacity: 1;
+}
+.face p {
+  font-family: var(--text);
+  text-wrap: balance;
+}
+.life[data-life="phone"] {
+  border-radius: calc(0.55 * var(--square));
+  box-shadow:
+    0 0 0 6px #000,
+    0 0 0 8px #6d6a64;
+}
+.face:nth-child(2) p {
+  position: absolute;
+  top: 9cqh;
+  left: 9cqw;
+  right: 9cqw;
+  color: #fff;
+  font-size: 13.5cqw;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+/* The lamps on the shelf, and its edge */
+.face:nth-child(3) img {
+  height: 74%;
+  object-position: 50% 78%;
+}
+.face:nth-child(3) p {
+  display: flex;
+  align-items: center;
+  height: 26%;
+  padding: 0 4cqw;
+  background: #ff5a00;
+  color: #000;
+  font-size: 4.7cqw;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+/* A lit case on two legs */
+.life[data-life="stop"] {
+  box-shadow: inset 0 0 0 calc(0.18 * var(--square)) #77746d;
+}
+.life::before,
+.life::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: calc(0.18 * var(--square));
+  height: 0;
+  background: #77746d;
+}
+.life::before {
+  left: 0;
+}
+.life::after {
+  right: 0;
+}
+.life[data-life="stop"]::before,
+.life[data-life="stop"]::after {
+  height: calc(2 * var(--square));
+  transition: height 0.3s 0.3s;
+}
+.face:nth-child(4) {
+  inset: calc(0.18 * var(--square));
+  background: #fff;
+  color: #000;
+}
+.face:nth-child(4) p {
+  padding: 7cqw 7cqw 0;
+  font-size: 12cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.face:nth-child(4) span:last-child {
+  display: block;
+  margin-top: 0.7em;
+  font-size: 5cqw;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.face:nth-child(4) img {
+  position: absolute;
+  right: 7cqw;
+  bottom: 5cqw;
+  width: 44cqw;
+  height: auto;
+}
+/* On the wall, by the door */
+.face:nth-child(5) {
+  background: #2b2a28;
+}
+.face:nth-child(5) button {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 36cqw;
+  height: 50cqw;
+  translate: -50% 0;
+  border-radius: 3cqw;
+  background: #f4f2ec;
+  box-shadow: 0 1cqw 0 #bdb9af;
+  cursor: pointer;
+}
+.face:nth-child(5) i {
+  position: absolute;
+  inset: 22% 30%;
+  border-radius: 1cqw;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 2px #cfcbc1,
+    inset 0 -2.4cqw 0 #dcd8ce;
+}
+.face:nth-child(5) button[aria-checked="true"] i {
+  box-shadow:
+    inset 0 0 0 2px #cfcbc1,
+    inset 0 2.4cqw 0 #dcd8ce;
+}
+.face:nth-child(5) p {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  padding: 0.35em 0.6em 0.4em;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: #ff5a00;
+  color: #000;
+  font-size: 9cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* An ad with a volume */
+.volume {
+  height: calc(11 * var(--square));
+}
+.ad {
+  --one: 1cqh;
+  container-type: size;
+  overflow: hidden;
+  color: #000;
+  transition: background-color 0.3s;
+}
+.ad p {
+  position: absolute;
+  inset: 0 48% 0 5cqh;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  font: 500 calc(var(--size) * var(--more) * var(--one)) / 1 var(--text);
+  letter-spacing: -0.035em;
+}
+.ad[data-level="0"] p {
+  --size: 5;
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ad[data-level="1"] p {
+  --size: 11;
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.ad[data-level="2"] p {
+  --size: 15.5;
+  right: 40%;
+  white-space: pre-line;
+}
+.ad[data-level="3"] p {
+  --size: 22;
+  right: 40%;
+  font-weight: 800;
+}
+.ad[data-level="4"] p {
+  --size: 25;
+  right: 30%;
+  font-weight: 900;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+.ad img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  visibility: hidden;
+}
+.ad img[data-on] {
+  visibility: visible;
+}
+/* What was left beside these two when they were cut out */
+.ad:is([data-level="0"], [data-level="1"]) img {
+  clip-path: inset(0 0 0 6%);
+}
+.ad b {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  place-items: center;
+  width: calc(23 * var(--one));
+  aspect-ratio: 1;
+  background: #ffcf24;
+  clip-path: polygon(
+    50% 0,
+    59% 17%,
+    75% 7%,
+    77% 25%,
+    96% 25%,
+    86% 42%,
+    100% 54%,
+    83% 62%,
+    88% 80%,
+    70% 78%,
+    64% 97%,
+    50% 84%,
+    36% 98%,
+    30% 79%,
+    11% 81%,
+    17% 63%,
+    0 53%,
+    15% 42%,
+    5% 25%,
+    24% 25%,
+    26% 6%,
+    41% 17%
+  );
+  font: 900 calc(5.4 * var(--one)) / 1 var(--text);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+.ad[data-level="4"] b {
+  display: grid;
+}
+.ad b:nth-of-type(1) {
+  top: 4%;
+  right: 2%;
+  rotate: 12deg;
+}
+.ad b:nth-of-type(2) {
+  right: 36%;
+  bottom: 3%;
+  rotate: -14deg;
+  background: #fff;
+}
+.ad b:nth-of-type(3) {
+  right: 1%;
+  bottom: 6%;
+  rotate: 9deg;
+  background: #ff86bb;
+}
+:global([data-moving="yes"]) .ad[data-level="4"] p,
+:global([data-moving="yes"]) .ad[data-level="4"] img[data-on] {
+  animation: shake 0.4s linear;
+}
+@keyframes shake {
+  20% {
+    translate: -1.2% 0.8%;
+  }
+  40% {
+    translate: 1% -1%;
+  }
+  60% {
+    translate: -0.8% -0.6%;
+  }
+  80% {
+    translate: 0.6% 0.8%;
+  }
+}
+
+/* A line to cut down, and the poster it makes */
+.words {
+  height: calc(9 * var(--square));
+  margin-top: calc(3 * var(--square));
+}
+.line {
+  font: 400 calc(0.74 * var(--square)) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+}
+.line button {
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  background: linear-gradient(var(--pick) 0 0) 0 58% / 0 0.09em no-repeat;
+  transition:
+    color 0.2s,
+    background-size 0.25s cubic-bezier(0.45, 0.05, 0.35, 1);
+}
+.line button[aria-pressed="true"] {
+  background-size: 100% 0.09em;
+  color: color-mix(in srgb, var(--ink) 42%, var(--ground));
+}
+@media (hover: hover) {
+  .line button:not([aria-pressed="true"]):hover {
+    background-size: 100% 0.09em;
+  }
+}
+.pushes {
+  display: flex;
+}
+.poster {
+  container-type: size;
+  overflow: hidden;
+  background: #b83a66;
+}
+.poster p {
+  position: absolute;
+  inset: 4cqh 6cqw auto;
+  display: grid;
+  place-items: center;
+  height: 31cqh;
+  color: #fff;
+  font: 900 calc(var(--size) * 1cqw) / 0.98 var(--text);
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Two halves of a mannequin */
+.dresser {
+  height: calc(11 * var(--square));
+  margin-top: var(--square);
+}
+.dressing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dressing > * {
+  pointer-events: auto;
+}
+.mannequin {
+  overflow: hidden;
+  background: #dedbdd;
+}
+.mannequin > div {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 640 / 1118;
+  translate: -50% 0;
+}
+.mannequin img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  visibility: hidden;
+}
+.mannequin img[data-on] {
+  visibility: visible;
+}
+
+/* Questions with nothing to them yet */
+.openSays {
+  margin-top: calc(2 * var(--square));
+}
+.open {
+  height: calc(8 * var(--square));
+}
+.open li {
+  position: absolute;
+  top: var(--square);
+  left: var(--square);
+  display: flex;
+}
+.open li:last-child {
+  top: calc(5 * var(--square));
+  left: calc(5 * var(--square));
+}
+.open h3 {
+  --cols: 7;
+  --rows: 3;
+  font: 400 var(--title) / var(--square) var(--serif);
+  font-variation-settings: "opsz" 20;
+  letter-spacing: -0.02em;
+  padding-left: calc(0.36 * var(--square));
+}
+.open h3 span {
+  text-wrap: balance;
+}
+.print {
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(3 * var(--square) - 7px);
+  height: calc(3 * var(--square) - 7px);
+  margin: 4px 3px 0 4px;
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tell {
+  display: grid;
+  justify-items: center;
+  margin-top: calc(3 * var(--square));
+}
+.tell > div:first-child {
+  position: relative;
+  height: calc(4 * var(--square));
+}
+.tell h2 {
+  --cols: 10;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .text {
+    --rows: var(--ph);
+  }
+  .asks[data-middle] {
+    text-align: left;
+  }
+  .asks[data-middle] .text > span {
+    text-wrap: pretty;
+  }
+  .count {
+    font-size: calc(0.41 * var(--square));
+  }
+  .dots {
+    height: calc(17 * var(--square));
+  }
+  .prints button {
+    width: calc(1.5 * var(--square) - 7px);
+    height: calc(1.5 * var(--square) - 7px);
+  }
+  .filmsAsk {
+    height: calc(5 * var(--square));
+  }
+  .films {
+    height: calc(22 * var(--square));
+  }
+  .lives {
+    height: calc(15 * var(--square));
+    margin-top: calc(2 * var(--square));
+  }
+  .places {
+    top: calc(4 * var(--square));
+    right: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 calc(0.16 * var(--square));
+  }
+  .places button {
+    padding: 0;
+    background-position: 0 80%;
+    font-size: calc(0.41 * var(--square));
+  }
+  .places button[aria-pressed="true"] {
+    background-size: 100% 3px;
+  }
+  .stage {
+    top: calc(6 * var(--square));
+  }
+  .volume {
+    height: calc(14 * var(--square));
+  }
+  .ad {
+    --one: 0.88cqw;
+  }
+  .ad p,
+  .ad[data-level] p {
+    inset: 5cqw 5cqw auto;
+    display: block;
+  }
+  .ad[data-level="4"] p {
+    --size: 19.5;
+  }
+  .ad img {
+    height: 60%;
+  }
+  .ad[data-level="4"] img {
+    height: 52%;
+  }
+  .ad b:nth-of-type(1) {
+    top: auto;
+    right: auto;
+    bottom: 34%;
+    left: 4%;
+  }
+  .ad b:nth-of-type(2) {
+    right: auto;
+    left: 12%;
+  }
+  .words {
+    height: calc(20 * var(--square));
+    margin-top: calc(2 * var(--square));
+  }
+  .dresser {
+    height: calc(22 * var(--square));
+  }
+  .dressing {
+    top: calc(4 * var(--square));
+  }
+  .openSays {
+    margin-top: calc(2 * var(--square));
+  }
+  .open {
+    height: calc(9 * var(--square));
+  }
+  .open li,
+  .open li:last-child {
+    left: 0;
+  }
+  .open h3 {
+    --cols: 5;
+    --rows: 4;
+    font-size: calc(0.5 * var(--square));
+    line-height: calc(0.75 * var(--square));
+  }
+  .tell {
+    justify-items: start;
+    margin-top: calc(2 * var(--square));
+  }
+  .tell h2 {
+    --cols: 8;
+    text-align: left;
+  }
+}

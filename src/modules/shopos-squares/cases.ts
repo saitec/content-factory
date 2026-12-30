@@ -1,4 +1,4 @@
-import { film, home, still, type Piece, type Place } from "./content";
+import { film, home, logos, still, type Piece, type Place } from "./content";
 import { COLOURS, type Sheet } from "./pages";
 
 const { ORANGE, PINK, BLUE, GREEN, YELLOW } = COLOURS;
@@ -7,7 +7,7 @@ const shot = (name: string, alt: string, at: Place, phone?: Place, focus?: strin
 /** The case studies on shopos.ai, told again in the order of the content master. Every number is from there, or from Crafeed's own. */
 const ALL = {
   "van-heusen": {
-    name: { text: "Van Heusen", at: [0.4, 0.45, 7, 1], phone: [0.2, 0.45, 7, 1] },
+    client: "Van Heusen",
     title: "Ten thousand shops. *Each with its own ad.*",
     text: "Van Heusen Innerwear sells through thousands of small shops that can’t make ads of their own. So we made one for every shop, in its own name, for three festivals.",
     tone: "pink",
@@ -15,7 +15,7 @@ const ALL = {
       high: 8,
       tall: 12,
       pieces: [
-        shot("van-heusen", "Underwear made of film, pegged on a line against a blue sky over flowers", [1, 1, 9, 6], [0, 1, 8, 5]),
+        { ...shot("van-heusen", "Underwear made of film, pegged on a line against a blue sky over flowers", [1, 1, 9, 6], [0, 1, 8, 5]), logo: logos.vanHeusen },
         {
           ...film("plays/pujo-loop", "A family at Durga Puja, among lights and flowers"),
           src: "/images/shopos-squares/plays/pujo.webp",
@@ -28,6 +28,7 @@ const ALL = {
     parts: [
       { middle: true, title: "It isn’t an ad. *It’s a recommendation.*", text: "That’s what a festive greeting is when it comes from a shop you know. These shopkeepers know their customers by name. So the shop goes first, and the brand second.", tone: "yellow" },
       {
+        torn: true,
         title: "What we made.",
         text: "Five things for every shop: a film, a WhatsApp status, a digital ad, a phone call and a poster for the counter. For Onam in Malayalam, Durga Puja in Bengali and Diwali in Hindi.",
         board: {
@@ -59,7 +60,7 @@ const ALL = {
     ],
   },
   shein: {
-    name: { text: "SHEIN", at: [0.4, 0.45, 4, 1], phone: [0.2, 0.45, 5, 1] },
+    client: "SHEIN",
     title: "Five thousand products a month. *No templates.*",
     text: "SHEIN adds new clothes all the time, not once a season. Every one of them needs pictures of its own before it can sell.",
     tone: "green",
@@ -67,7 +68,7 @@ const ALL = {
       high: 8,
       tall: 7,
       pieces: [
-        shot("shein-mannequin", "Cream trousers on a mannequin in a plain studio", [1, 1, 4, 5], [0, 1, 4, 5]),
+        { ...shot("shein-mannequin", "Cream trousers on a mannequin in a plain studio", [1, 1, 4, 5], [0, 1, 4, 5]), logo: { ...logos.shein, ink: true } },
         shot("shein-walk", "A woman walking past a stone wall in the same trousers", [6, 1, 4, 5], [4, 1, 4, 5]),
         shot("shein-terrace", "The same woman and trousers on a sunny terrace", [11, 2, 4, 5]),
       ],
@@ -75,6 +76,7 @@ const ALL = {
     parts: [
       { middle: true, title: "Better pictures *help people decide.*", text: "When you can see clothes on someone, somewhere real, it’s easier to picture them on yourself.", tone: "yellow" },
       {
+        torn: true,
         title: "What we made.",
         text: "One plain studio photo goes in. Five new pictures come out, for every product, and no two products share a shot. The clothes stay exactly as they are.",
         board: {
@@ -94,8 +96,8 @@ const ALL = {
       {
         title: "What happened.",
         figures: [
-          { big: "5,000+", text: "products photographed every month", colour: GREEN },
-          { big: "5", text: "new pictures for each one", colour: YELLOW },
+          { big: "5,000+", text: "products photographed every month", colour: YELLOW },
+          { big: "5", text: "new pictures for each one", colour: GREEN },
           { big: "50%", text: "less time before new clothes go on sale", colour: PINK },
         ],
       },
@@ -103,7 +105,7 @@ const ALL = {
     ],
   },
   celio: {
-    name: { text: "Celio", at: [0.4, 0.45, 4, 1], phone: [0.2, 0.45, 4, 1] },
+    client: "Celio",
     title: "The shop, the posts, Diwali. *All one team.*",
     text: "Celio is a French menswear brand that’s big in India. Its shoots went to several vendors, took weeks and cost a lot.",
     tone: "yellow",
@@ -111,13 +113,14 @@ const ALL = {
       high: 8,
       tall: 10,
       pieces: [
-        shot("celio", "A man in a black shirt standing still under the Eiffel Tower while people rush past", [1, 1, 10, 6], [0, 1, 8, 4]),
+        { ...still("work/celio", "A man in a black shirt standing still under the Eiffel Tower while people rush past"), at: [1, 1, 10, 6], phone: [0, 1, 8, 4], logo: logos.celio },
         shot("celio-beach", "Two friends in Celio shirts laughing by the sea", [12, 3, 3, 4], [5, 5, 3, 4]),
       ],
     },
     parts: [
       { middle: true, title: "It had to feel French. *And at home in India.*", text: "The same shirt had to work in Celio’s own shop, on Amazon, on Instagram and in a Diwali greeting.", tone: "pink" },
       {
+        torn: true,
         title: "What we made.",
         text: "Pictures for the shop, for Amazon and Flipkart and for social. 3D films. And festive greetings that people could make their own.",
         board: {
@@ -140,7 +143,7 @@ const ALL = {
     ],
   },
   derby: {
-    name: { text: "Derby", at: [0.4, 0.45, 4, 1], phone: [0.2, 0.45, 4, 1] },
+    client: "Derby",
     title: "No more waiting. *114% more back from ads.*",
     text: "Derby Jeans Community was running two shoots a month with two vendors, and still falling behind. By the time an ad was ready, it was already old.",
     tone: "blue",
@@ -148,13 +151,14 @@ const ALL = {
       high: 8,
       tall: 10,
       pieces: [
-        shot("derby", "Three men in Derby shirts laughing on the steps of a house", [1, 1, 9, 6], [0, 1, 8, 5]),
+        { ...shot("derby", "Three men in Derby shirts laughing on the steps of a house", [1, 1, 9, 6], [0, 1, 8, 5]), logo: logos.derby },
         { ...film("plays/derby-loop", "Two friends driving an open cream car past fields"), at: [11, 0, 4, 7], phone: [4, 6, 3, 3] },
       ],
     },
     parts: [
       { middle: true, title: "Good clothes. *Not enough to show.*", text: "Every idea had to wait for the next shoot. One that came a day too late waited two more weeks.", tone: "yellow" },
       {
+        torn: true,
         title: "What we made.",
         text: "Over 2,000 pictures and 30 films, without a studio. The website changes every month, and there are two new posts a day.",
         board: {
@@ -172,7 +176,7 @@ const ALL = {
       { title: "What AI made possible.", text: "Booking and shooting used to be two of the six steps, and the two Derby couldn’t control. *Now there are four.* From the brief to live went from 14 days to 10.", tone: "pink" },
       {
         title: "What happened.",
-        text: "And when people ask AI where to buy jeans, Derby came up more than any of the nine brands we compared it with, in July 2026.",
+        text: "When people ask AI where to buy jeans, Derby came up more than any of the nine brands we compared it with, in July 2026.",
         figures: [
           { big: "+114%", text: "back for every rupee spent on ads", colour: BLUE },
           { big: "−53%", text: "cost of each sale", colour: YELLOW },
@@ -183,7 +187,7 @@ const ALL = {
     ],
   },
   cosmix: {
-    name: { text: "Cosmix", at: [0.4, 0.45, 4, 1], phone: [0.2, 0.45, 4, 1] },
+    client: "Cosmix",
     title: "Seven times the sales. *43% less per customer.*",
     text: "Cosmix makes plant protein that people like. But its ads had stopped growing. Crafeed, one of our companies, took them on.",
     tone: "yellow",
@@ -191,16 +195,16 @@ const ALL = {
       high: 8,
       tall: 13,
       pieces: [
-        shot("cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", [1, 1, 8, 6], [0, 1, 8, 6], "50% 86%"),
+        { ...shot("cosmix", "A green Cosmix pouch of plant protein between a wooden scoop and a glass of chocolate shake", [1, 1, 8, 6], [0, 1, 8, 6], "50% 86%"), logo: logos.cosmix },
         shot("cosmix-woman", "A smiling woman holding up a green pouch of Cosmix protein", [10, 1, 5, 5], [3, 7, 5, 5]),
       ],
     },
     parts: [
       { middle: true, title: "Let people meet you first. *Then make them an offer.*", text: "When we looked, there was a gap between hearing about Cosmix and trusting it. That’s what we worked on.", tone: "pink" },
-      { title: "What we made.", text: "First, films and posts by real customers that explain the product to as many new people as possible. Then an offer, *only for the ones who came to look.*", tone: "blue" },
+      { torn: true, title: "What we made.", text: "First, films and posts by real customers that explain the product to as many new people as possible. Then an offer, *only for the ones who came to look.*", tone: "blue" },
       {
         title: "What happened.",
-        text: "Seven times the sales on Shopify, within months.",
+        text: "All of it within months.",
         figures: [
           { big: "7×", text: "sales on Shopify", colour: GREEN },
           { big: "−43%", text: "cost of each new customer", colour: ORANGE },
@@ -208,12 +212,13 @@ const ALL = {
       },
       { middle: true, title: "What we learnt: *trust first, and the sale costs less.*", tone: "green" },
       {
+        torn: true,
         title: "More from Crafeed.",
         text: "Crafeed has worked with over 120 brands. Here’s what happened for three more of them.",
         cards: [
-          { name: "Perfora", title: "37% more back from ads.", text: "The new flosser was shown first to people who already had the toothbrush.", picture: still("cases/perfora", "An ad for the Perfora flosser: You’re right. Flossing is not necessary.", "50% 22%") },
-          { name: "Sleepy Owl", title: "41% bigger orders.", text: "And 23% more of them, with a kit that’s easy to give.", picture: still("cases/sleepy-owl", "A purple box with a Sleepy Owl instant coffee kit") },
-          { name: "Dekor", title: "Twice the business.", text: "In wall décor, with 26% more orders.", picture: still("cases/dekor", "Metal flowers on the wall over a grey sofa") },
+          { title: "37% more back for Perfora.", text: "From its ads. The new flosser was shown first to people who already had the toothbrush.", picture: still("cases/perfora", "An ad for the Perfora flosser: You’re right. Flossing is not necessary.", "50% 22%") },
+          { title: "41% bigger orders for Sleepy Owl.", text: "And 23% more of them, with a kit that’s easy to give.", picture: still("cases/sleepy-owl", "A purple box with a Sleepy Owl instant coffee kit") },
+          { title: "Twice the business for Dekor.", text: "In wall décor, with 26% more orders.", picture: still("cases/dekor", "Metal flowers on the wall over a grey sofa") },
         ],
       },
     ],

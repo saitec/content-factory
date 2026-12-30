@@ -13,8 +13,8 @@ export function useStory(root: RefObject<HTMLElement | null>, moving: boolean) {
     const page = root.current;
     if (!page || !moving) return;
     const all = (name: string) => [...page.querySelectorAll<HTMLElement>(`[data-part="${name}"]`)];
-    const [[screen], [burst], [vignette], [ending], [behind], [photo], [empty], [film], [foot]] = [
-      "screen", "burst", "vignette", "ending", "behind", "photo", "empty", "ending-film", "foot",
+    const [[screen], [burst], [vignette], [ending], [behind], [photo], [empty], [film]] = [
+      "screen", "burst", "vignette", "ending", "behind", "photo", "empty", "ending-film",
     ].map(all);
     let raf = 0;
     let last = performance.now();
@@ -42,7 +42,7 @@ export function useStory(root: RefObject<HTMLElement | null>, moving: boolean) {
         }
     };
 
-    /** The photograph settles as it is uncovered; then the words come up in it, from left to right, and the rest comes last. */
+    /** The photograph settles as it is uncovered; then the words come up in it, from left to right. */
     const end = (height: number) => {
       const { top, height: tall } = ending.getBoundingClientRect();
       const on = top < height;
@@ -73,8 +73,6 @@ export function useStory(root: RefObject<HTMLElement | null>, moving: boolean) {
         player.pause();
         player.dataset.on = "no";
       }
-      foot.style.opacity = `${clamp(3 * (t - 0.5))}`;
-      foot.style.visibility = t > 0.5 ? "visible" : "hidden";
     };
 
     const frame = (now: number) => {
@@ -91,7 +89,7 @@ export function useStory(root: RefObject<HTMLElement | null>, moving: boolean) {
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
-      for (const el of [burst, behind, photo, empty, foot]) el.removeAttribute("style");
+      for (const el of [burst, behind, photo, empty]) el.removeAttribute("style");
     };
   }, [root, moving]);
 }

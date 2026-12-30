@@ -22,7 +22,7 @@ export const Large = ({ text, tone, className = "" }: { text: string; tone?: Par
 );
 
 /** Pictures and films on whole squares. */
-export const Board = ({ board, moving, onPlay }: { board: NonNullable<Sheet["board"]>; moving: boolean; onPlay: (play: Play) => void }) => (
+export const Board = ({ board, moving, onPlay }: { board: NonNullable<Sheet["board"]>; moving: boolean; onPlay?: (play: Play) => void }) => (
   <div className={`${css.sheet} ${css.board}`} style={{ "--tall": board.high, "--narrow": board.tall } as CSSProperties}>
     {board.pieces.map((piece) => (
       <Piece key={piece.src} piece={piece} moving={moving} onPlay={onPlay} />
@@ -31,8 +31,9 @@ export const Board = ({ board, moving, onPlay }: { board: NonNullable<Sheet["boa
   </div>
 );
 
-export const Links = ({ links }: { links: NonNullable<Sheet["links"]> }) => (
-  <div className={css.onwards}>
+/** The ways on from here, side by side. `middle`: in the middle of the page, also on a phone. */
+export const Links = ({ links, middle }: { links: NonNullable<Sheet["links"]>; middle?: boolean }) => (
+  <div className={css.onwards} data-middle={middle ? "" : undefined}>
     {links.map((link) => (
       <Bar key={link.href} link={link} />
     ))}
@@ -40,13 +41,13 @@ export const Links = ({ links }: { links: NonNullable<Sheet["links"]> }) => (
 );
 
 /** One stretch of a page. */
-export function Part({ part, moving, onPlay }: { part: PartContent; moving: boolean; onPlay: (play: Play) => void }) {
+export function Part({ part, moving, onPlay }: { part: PartContent; moving: boolean; onPlay?: (play: Play) => void }) {
   const { id, title, text, tone, middle, board, figures, cards, steps, notes, links } = part;
   return (
     <section id={id} className={css.part} data-middle={middle ? "" : undefined}>
       {/* What it says is as high as it needs, and at least as high as the notes beside it */}
       <div className={`${css.sheet} ${css.says}`} data-noted={notes ? "" : undefined}>
-        <h2 className={`${css.room} ${css.heading}`} style={long(title)}>
+        <h2 className={`${css.room} ${css.heading}`}>
           <span>
             <Marked text={title} tone={tone} />
           </span>
@@ -57,7 +58,7 @@ export function Part({ part, moving, onPlay }: { part: PartContent; moving: bool
       {figures && (
         <ul className={`${css.sheet} ${css.figures}`} data-count={figures.length}>
           {figures.map(({ big, text: counted, colour }) => (
-            <li key={counted} style={{ background: colour }}>
+            <li key={counted} className={css.figure} style={{ background: colour }}>
               <b>{big}</b>
               <span>{counted}</span>
             </li>

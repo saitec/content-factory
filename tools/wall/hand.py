@@ -1,5 +1,5 @@
 """
-The handwriting and the sticky notes, cut out of the sheets they were made on (Sloosh: brush-1.png to brush-4.png, sticky-1.png and sticky-2.png):
+The handwriting and the sticky notes, cut out of the sheets they were made on (Sloosh: brush-1.png to brush-5.png, sticky-1.png and sticky-2.png):
 python3 tools/wall/hand.py <folder with the sheets> tools/wall public/images/shopos-squares/wall
 Writes hand.webp and hand.json, which notes.js writes with, and the sticky notes, each with a red pin in it (pins/), ready for the page.
 room.json is how wide and high each phrase may be, for the notes to hold it.
@@ -23,6 +23,7 @@ SHEETS = {
     "brush-2": "even colder|colder\ncold|who are we?\nthis doesn't|too loud?\nfinal FINAL|final 2\nfinal|1st idea: no\n2nd idea: no|9th idea: yes\neven shorter.|shorter.",
     "brush-3": "take 1|take 2\ntake 3|take 4\nmake them|laugh\nfirst|no,\nhmm|how\nwhat|look\nthink|7x",
     "brush-4": "do not touch|24 h. go!\nthis one!|this works\ntoo shouty|why though?\nyour voice|why\nhi.|no.\ndo|5",
+    "brush-5": "commerce &|conversion\nperformance|marketing\nconsumer|intelligence\ncreative|generation",
 }
 
 

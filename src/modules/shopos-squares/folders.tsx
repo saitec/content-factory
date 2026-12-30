@@ -1,18 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { useMediaQuery } from "@/lib/motion";
 
 import { companies, type Studio } from "./content";
 import { Film } from "./film";
+import { Onward } from "./onward";
 import css from "./squares.module.css";
 
 function Folder({ studio, open, playing, onOpen, onLeave }: { studio: Studio; open: boolean; playing: boolean; onOpen: () => void; onLeave: () => void }) {
-  const { id, title, logo, mark, kind, does, tab, colour, film, note, services, picture } = studio;
+  const { id, href, title, logo, mark, kind, does, tab, colour, film, note, services, picture } = studio;
   return (
     <li className={css.folder} data-folder={id} data-open={open ? "yes" : "no"} style={{ "--colour": colour } as CSSProperties}>
-      <button type="button" className={css.cover} aria-expanded={open} onPointerEnter={(e) => e.pointerType === "mouse" && onOpen()} onPointerLeave={(e) => e.pointerType === "mouse" && onLeave()} onFocus={(e) => e.target.matches(":focus-visible") && onOpen()} onClick={onOpen}>
+      <Link className={css.cover} href={href} onPointerEnter={(e) => e.pointerType === "mouse" && onOpen()} onPointerLeave={(e) => e.pointerType === "mouse" && onLeave()} onFocus={(e) => e.target.matches(":focus-visible") && onOpen()}>
         <span className={css.sheets} aria-hidden>
           <i />
           <i />
@@ -29,9 +31,10 @@ function Folder({ studio, open, playing, onOpen, onLeave }: { studio: Studio; op
             </span>
             <span className={css.kind}>{kind}</span>
             <span className={css.does}>{does}</span>
+            <Onward />
           </span>
         </span>
-      </button>
+      </Link>
       <div className={css.contents} aria-hidden={!open}>
         <Film picture={film} playing={playing} className={css.film} />
         <p className={css.note}>
@@ -49,7 +52,7 @@ function Folder({ studio, open, playing, onOpen, onLeave }: { studio: Studio; op
  * The studios, as folders: two and two, and one more under them, none quite level with the next. Under the pointer the others go pale, and a
  * film, a note and a picture come out from behind the folder and close up beside it. They are never taller than the
  * folder and always go towards the middle, so nothing is cut off. On a phone they lie under each other, and each comes
- * together as it is scrolled to.
+ * together as it is scrolled to. A click leads to the page about it.
  */
 export function Folders({ moving }: { moving: boolean }) {
   const list = useRef<HTMLUListElement>(null);
