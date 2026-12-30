@@ -310,6 +310,7 @@ export function Memory({ moving }: { moving: boolean }) {
     let rest = ROWS;
     let near = -1;
     let shown = -1;
+    const lit = new Set<number>();
     let raf = 0;
     let last = 0;
 
@@ -322,6 +323,11 @@ export function Memory({ moving }: { moving: boolean }) {
         word.style.opacity = `${here}`;
         word.style.visibility = here > 0 ? "visible" : "hidden";
         said[i] = here > 0;
+        // What is picked out in it waits until the view has come to rest there; the first is in home.tsx, with the page's own
+        if (i && d > -0.05 && !lit.has(i)) {
+          lit.add(i);
+          for (const mark of word.querySelectorAll("mark")) mark.dataset.on = "yes";
+        }
       });
 
       const step = Math.min(LAST - 1, Math.floor(p));
@@ -508,10 +514,10 @@ export function Memory({ moving }: { moving: boolean }) {
             return (
               <div key={title} className={`${css.words} ${css.room}`} data-memory="words" data-middle={wide > 6 ? "" : undefined} data-phone={phone} data-first={i ? undefined : ""} data-last={i === LAST ? "" : undefined} style={{ "--from": from, "--cols": wide, "--down": down } as CSSProperties}>
                 <h2>
-                  <Marked text={title} />
+                  <Marked text={title} tone="green" />
                 </h2>
                 <p>
-                  <Marked text={text} />
+                  <Marked text={text} tone={i === 1 ? "yellow" : "pink"} />
                 </p>
               </div>
             );

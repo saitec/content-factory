@@ -53,6 +53,9 @@ function Arrow() {
   );
 }
 
+/** All that is picked out, but for what Brand Memory says on its way: it lights that itself. */
+const PICKED = 'mark:not([data-memory="words"]:not([data-first]) *)';
+
 export function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -60,7 +63,7 @@ export function Home() {
   const moving = !useReducedMotion();
   useStory(root, moving);
   usePops(root, moving);
-  useSeen(root, `.${css.marker}`, moving, "-6%");
+  useSeen(root, PICKED, moving, "-40%");
   useSquish();
   // Next keeps this page's state when the visitor goes elsewhere: coming back should not land on an open menu.
   useLayoutEffect(() => () => setMenuOpen(false), []);

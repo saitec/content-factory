@@ -10,7 +10,7 @@ export function Experiments({ moving }: { moving: boolean }) {
   return (
     <section id="experiments" tabIndex={-1} className={css.experiments} aria-label="Experiments">
       <h2 className={`${css.workIntro} ${css.room}`}>
-        <Marked text={experiments.title} />
+        <Marked text={experiments.title} tone="green" />
       </h2>
       <p className={`${css.workText} ${css.room}`}>{experiments.text}</p>
       <div className={`${css.sheet} ${css.trials}`}>

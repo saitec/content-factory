@@ -14,7 +14,7 @@ export function Project({ project, moving, onPlay }: { project: ProjectContent; 
       {pieces.map((piece) => (
         <Piece key={piece.src} piece={piece} moving={moving} onPlay={onPlay} />
       ))}
-      {words.map(({ at, phone, tags, text, right }) => (
+      {words.map(({ at, phone, tags, text, tone, right }) => (
         <div key={text} className={`${css.spot} ${css.about} ${css.room}`} style={placed({ at, phone })} data-right={right ? "" : undefined}>
           {tags && (
             <ul>
@@ -24,7 +24,7 @@ export function Project({ project, moving, onPlay }: { project: ProjectContent; 
             </ul>
           )}
           <p>
-            <Marked text={text} />
+            <Marked text={text} tone={tone} />
           </p>
         </div>
       ))}
