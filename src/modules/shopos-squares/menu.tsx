@@ -90,11 +90,8 @@ export function Menu({ open, onOpenChange }: { open: boolean; onOpenChange: (ope
                 {label}
               </a>
             ))}
-            <a href={menu.contact.href} style={nth(menu.links.length)}>
-              {menu.contact.label}
-            </a>
           </nav>
-          <div className={css.menuFoot} style={nth(menu.links.length + 1)}>
+          <div className={css.menuFoot} style={nth(menu.links.length)}>
             {menu.social.map(({ label, href }) => (
               <a key={href} href={href} target="_blank" rel="noreferrer">
                 {label}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { ending, menu } from "./content";
+import { contact, ending, menu } from "./content";
 import css from "./squares.module.css";
 
 const NARROW = "(max-aspect-ratio: 4/5)";
@@ -59,7 +59,7 @@ export function Ending({ moving }: { moving: boolean }) {
           </div>
         </div>
         <div className={css.foot} data-part="foot">
-          <a href={menu.contact.href}>{menu.contact.label}</a>
+          <a href="#contact">{contact.title}</a>
           {menu.social.map(({ label, href }) => (
             <a key={label} href={href} target="_blank" rel="noreferrer">
               {label}

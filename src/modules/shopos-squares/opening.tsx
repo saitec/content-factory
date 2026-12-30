@@ -13,7 +13,7 @@ const SPOTS: readonly Spot[] = [
   { at: [[5, -4], [7, -5]], phone: [[1, -5], [-1, -4]] },
   { at: [[-9, -1], [-6, 0], [-9, 0]] },
   { at: [[7, 0], [5, -1], [8, -2]] },
-  { at: [[2, 3], [6, 3], [-1, 3]], phone: [[1, 3], [2, 3]] },
+  { at: [[0, 3], [-1, 3], [1, 3]] },
 ];
 
 /** Small and in pencil, in squares no picture ever lies on: [x, y, how large], counted as the pictures are. `side`: only there on a tablet. */
@@ -53,9 +53,15 @@ export function Opening({ moving }: { moving: boolean }) {
           <p className={`${css.name} ${css.room}`}>
             {/* eslint-disable @next/next/no-img-element -- already sized and compressed */}
             <img src={opening.logo.src} width={opening.logo.width} height={opening.logo.height} alt={opening.logo.alt} fetchPriority="high" />
-            <img className={css.label} src={opening.lab.src} width={opening.lab.width} height={opening.lab.height} alt={opening.lab.alt} fetchPriority="high" />
+            <span className={`${css.lab} ${css.drawn}`}>
+              <img src={opening.lab.src} width={opening.lab.width} height={opening.lab.height} alt={opening.lab.alt} fetchPriority="high" />
+            </span>
             {/* eslint-enable @next/next/no-img-element */}
           </p>
+          <div className={css.billboard}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
+            <img src={opening.billboard.src} width={opening.billboard.width} height={opening.billboard.height} alt={opening.billboard.alt} />
+          </div>
           <p className={`${css.aside} ${css.room}`}>
             <span>
               <Marked text={opening.text} />

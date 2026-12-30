@@ -110,9 +110,11 @@ export const meta = { title: "ShopOS · The business of marketing. Accelerated."
 
 /** The burst the page opens with, its colours before the black, and the name on the paper that opens out of it. */
 export const opening = {
-  logo: { src: `${IMG}/logos/shopos.svg`, width: 1116, height: 261, alt: "ShopOS" },
-  /** Printed, on cut papers (Sloosh; cut out by tools/wall/hand.py). */
-  lab: { src: `${IMG}/wall/label.webp`, width: 1000, height: 521, alt: "AI Lab" },
+  logo: { src: `${IMG}/logos/shopos.svg`, width: 1093, height: 261, alt: "ShopOS" },
+  /** Scribbled by hand, three times side by side (Sloosh; cut out by tools/name/doodle.py). */
+  lab: { src: `${IMG}/wall/ai-lab.webp`, width: 2673, height: 304, alt: "AI Lab" },
+  /** It walks, but only its board shows until the page is scrolled (tools/name/billboard.py). */
+  billboard: { src: `${IMG}/wall/billboard.webp`, width: 708, height: 906, alt: "A billboard that says: We roll up taste." },
   text: "We are an AI lab dedicated to marketing. We *acquire and accelerate specialist marketing companies through AI, technology and Brand Memory™*.",
   arrive: ["#ff5a00", "#ff86bb", "#2a4bff", "#ffffff", "#0fae62"],
 } as const;
@@ -128,7 +130,7 @@ const deck = (names: string) => names.split(" ").map(print);
 export const prints = {
   opening: {
     prints: deck(
-      "shouting tv snap leaping bag tiger mouth megaphone laughing parcel-legs disco running camera-eye palm trolley crow surprised mic tag-hug banana finger headphones magnet flower-head skate clapping target horse whispering phone bulb-head goldfish photographer lipstick billboard-legs dice eye thinking record",
+      "shouting tv snap leaping bag tiger mouth megaphone laughing parcel-legs disco running camera-eye palm trolley crow surprised mic tag-hug banana finger headphones magnet flower-head skate clapping target horse whispering phone bulb-head goldfish photographer lipstick dice eye thinking record",
     ),
     grounds: [ORANGE, BLUE, PINK, GREEN, WHITE],
   },
@@ -439,7 +441,7 @@ export const agencies = {
       text: "You bring the people and the ambition. We bring *an AI lab dedicated to marketing*.",
       tone: "blue",
       points: ["Keep your name and your leaders", "Get our technology and AI expertise", "Work with the rest of the group"],
-      link: { label: "Start a founder conversation", href: "mailto:hi@shopos.ai?subject=Founder%20conversation" },
+      link: { label: "Start a founder conversation", href: "#contact" },
     },
     {
       title: "If we don’t",
@@ -448,7 +450,7 @@ export const agencies = {
       text: "*Your agency. Your identity.* We help you grow on your own.",
       tone: "yellow",
       points: ["Explore new formats together", "Bring in our specialists", "Find out where AI could help"],
-      link: { label: "Explore a collaboration", href: "mailto:hi@shopos.ai?subject=Agency%20collaboration" },
+      link: { label: "Explore a collaboration", href: "#contact" },
     },
   ],
 } as const;
@@ -467,6 +469,28 @@ export const experiments: { title: string; text: string; pieces: readonly Piece[
   /** Until the experiments have a page of their own, Content Factory's. */
   link: { label: "See all the experiments", href: "/v2", at: [5, 4, 7, 1], phone: [0, 11, 8, 1] },
 };
+
+/** The postcard. The fields and most of the words are the current ShopOS contact page's. */
+export const contact = {
+  title: "Get in touch",
+  text: "Whether you run an agency or you’re a brand looking for one of our studios, tell us a little and *we’ll write back*.",
+  mail: "hi@shopos.ai",
+  about: "Pick your stamp",
+  stamps: [
+    { id: "brand", label: "I’m a brand", print: print("shopping"), ground: ORANGE },
+    { id: "agency", label: "I run an agency", print: print("megaphone"), ground: PINK },
+    { id: "other", label: "Something else", print: print("dice"), ground: GREEN },
+  ],
+  fields: {
+    note: { label: "Dear ShopOS,", hint: "What you make, who you make it for, and what you’d like from us…" },
+    name: { label: "Your name", hint: "Alex Rivera" },
+    email: { label: "Work email", hint: "alex@studio.com" },
+    company: { label: "Company or website", hint: "studio.com" },
+  },
+  send: "Send message",
+  sent: "It’s in your mail app. Just hit send.",
+} as const;
+export type Topic = (typeof contact.stamps)[number]["id"];
 
 export const ending = {
   /** The one from /shopos-ai-labs, with more sky, and the words standing in it (tools/ending). */
@@ -490,8 +514,8 @@ export const menu = {
     { label: "Work", id: "work" },
     { label: "For agencies", id: "agencies" },
     { label: "Experiments", id: "experiments" },
+    { label: "Get in touch", id: "contact" },
   ],
-  contact: { label: "Get in touch", href: "mailto:hi@shopos.ai" },
   social: [
     { label: "Instagram", href: "https://www.instagram.com/shop.os.ai/" },
     { label: "X", href: "https://x.com/shoposai" },
