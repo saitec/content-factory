@@ -4,7 +4,7 @@ import { win, calm as reduced, updaters } from './stage.js';
 const gsap = window.gsap, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (p) => 1 - (1 - p) ** 3;
 const root = document.querySelector('#story'), first = root.querySelector('.load-in');
 const sections = [...root.querySelectorAll('[data-section]')], targets = [...root.querySelectorAll('[data-rise],[data-depth]')];
-export const story = { root, y: 0, on: true, gliding: false, onSection: null, onScroll: null };
+export const story = { root, y: 0, on: true, gliding: false, onSection: null, onScroll: null, sideways: null }; // sideways: set by sideways.js, for the stretch of the scroll that moves things sideways
 let items = [], tops = [], current = null, tween = null;
 
 export function measure() {
@@ -50,9 +50,9 @@ function snapTo(y) {
   snap = gsap.to(v, { y, duration: Math.min(1.5, .62 + far * .34), ease: far > 1.3 ? 'power2.inOut' : 'power3.out', onUpdate: () => { root.scrollTop = v.y; }, onComplete: () => { snap = null; tick(); } });
 }
 // The next stop in a direction, counted from `from`; a stop only just passed on the way still counts.
-function nudge(dir, from = snap ? goal : root.scrollTop) {
+function nudge(dir, from = snap ? goal : root.scrollTop, only = null) { // only: a sideways push stays within the row
   const y = root.scrollTop, near = win.h * .15, to = dir > 0 ? stops.find((s) => s > from + 4 && s > y - near) : stops.findLast((s) => s < from - 4 && s < y + near);
-  if (to !== undefined) snapTo(to);
+  if (to !== undefined && (!only || (to > only.from - 4 && to < only.to + 4))) snapTo(to);
 }
 const mine = (e) => story.on && !root.inert && !e.target.closest?.('.menu,#shade,dialog'); // anywhere on the page counts, the header too
 addEventListener('keydown', (e) => {
@@ -61,35 +61,35 @@ addEventListener('keydown', (e) => {
 });
 
 // The wheel is applied here, not by the browser, so the pictures (canvas) and the words (page) move in the same frame.
-let push = 0, felt = 0, last = 0, count = 0, fresh = true, past = []; // push: travel not yet spent | fresh: this push began after a pause or a turn, so it is surely the hand | past: the last moments, [time, size]
+let push = 0, felt = 0, last = 0, count = 0, fresh = true, flat = null, past = []; // push: travel not yet spent | fresh: this push began after a pause or a turn, so it is surely the hand | past: the last moments, [time, size]
 // Hand or glide? A glide only gets weaker. A hand keeps its pace or speeds up. So: the travel of the last 150 ms against the 150 ms before it.
 const HALF = 150, sum = (l) => l.reduce((a, p) => a + p[1], 0);
 function hand(t) { if (fresh) return true; if (!past.length || t - past[0][0] < HALF * 1.8) return false; const now = past.filter((p) => t - p[0] < HALF); return sum(now) >= sum(past.slice(0, past.length - now.length)) * .86; }
 addEventListener('wheel', (e) => {
-  if (e.ctrlKey || !mine(e)) return; let d = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? win.h : 1); if (!d) return;
+  if (e.ctrlKey || !mine(e)) return; const side = Math.abs(e.deltaX) > Math.abs(e.deltaY) && story.sideways?.(); let d = (side ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? win.h : 1); if (!d) return; flat = side || null; // flat: a sideways push, where things go sideways
   if (reduced) { if (!root.contains(e.target)) root.scrollTop += d; return; } e.preventDefault();
   const t = e.timeStamp, dir = Math.sign(d), pause = t - felt > 120, turned = dir !== last; if (turned && !pause && Math.abs(d) < 2) return; // a tremble
   if (pause || turned) { fresh = true; push = 0; count = 0; past = []; } felt = t; last = dir; count++; past = past.filter((p) => t - p[0] < HALF * 2); past.push([t, Math.abs(d)]);
-  const w = Math.abs(e.wheelDeltaY || 0), click = w >= 120 && w % 120 === 0 && Math.abs(w - 3 * Math.abs(d)) > 1; if (click) d = dir * GIVE; // one click of a mouse wheel (a trackpad reports exactly 3 to 1) is a whole push, however small the browser says it is
+  const w = Math.abs((flat ? e.wheelDeltaX : e.wheelDeltaY) || 0), click = w >= 120 && w % 120 === 0 && Math.abs(w - 3 * Math.abs(d)) > 1; if (click) d = dir * GIVE; // one click of a mouse wheel (a trackpad reports exactly 3 to 1) is a whole push, however small the browser says it is
   if (!click && !hand(t)) { push = 0; return; } if (tween) stop(); if (snap && !fresh && dir === way && snap.progress() < BUSY) return;
-  push += d; if (Math.abs(push) >= GIVE) { push = 0; fresh = false; nudge(dir); } else if (!snap) root.scrollTop += d;
+  push += d; if (Math.abs(push) >= GIVE) { push = 0; fresh = false; nudge(dir, undefined, flat); } else if (!snap) root.scrollTop = flat ? Math.min(flat.to, Math.max(flat.from, root.scrollTop + d)) : root.scrollTop + d;
 }, { passive: false });
 
 // A finger: the page follows it, and goes on to the next stop when it lets go. Never back, unless it hardly moved.
 let touch = null;
-addEventListener('touchstart', (e) => { touch = null; if (reduced || !mine(e) || e.touches.length > 1) return; const p = e.touches[0]; touch = { x: p.clientX, y: p.clientY, top: 0, lead: 0, from: 0, d: 0, on: false }; }, { passive: true });
+addEventListener('touchstart', (e) => { touch = null; if (reduced || !mine(e) || e.touches.length > 1) return; const p = e.touches[0]; touch = { x: p.clientX, y: p.clientY, top: 0, lead: 0, from: 0, d: 0, on: false, flat: null }; }, { passive: true });
 addEventListener('touchmove', (e) => {
-  if (!touch) return; if (e.touches.length > 1) { touch = null; return; } const p = e.touches[0], d = touch.y - p.clientY;
-  if (!touch.on) { if (Math.hypot(d, touch.x - p.clientX) < 6) return; if (Math.abs(d) < Math.abs(touch.x - p.clientX)) { touch = null; return; } touch.on = true; touch.from = snap ? goal : root.scrollTop; stop(); snap?.kill(); snap = null; touch.top = root.scrollTop; touch.lead = d; }
-  if (e.cancelable) e.preventDefault(); touch.d = d; root.scrollTop = touch.top + d - touch.lead; // the page moves with the finger from where it was caught
+  if (!touch) return; if (e.touches.length > 1) { touch = null; return; } const p = e.touches[0]; let d = touch.flat ? (touch.x - p.clientX) * touch.flat.pace : touch.y - p.clientY;
+  if (!touch.on) { if (Math.hypot(d, touch.x - p.clientX) < 6) return; if (Math.abs(d) < Math.abs(touch.x - p.clientX)) { touch.flat = story.sideways?.() || null; if (!touch.flat) { touch = null; return; } d = (touch.x - p.clientX) * touch.flat.pace; } touch.on = true; touch.from = snap ? goal : root.scrollTop; stop(); snap?.kill(); snap = null; touch.top = root.scrollTop; touch.lead = d; }
+  if (e.cancelable) e.preventDefault(); touch.d = d; const to = touch.top + d - touch.lead; root.scrollTop = touch.flat ? Math.min(touch.flat.to, Math.max(touch.flat.from, to)) : to; // the page moves with the finger from where it was caught
 }, { passive: false });
-['touchend', 'touchcancel'].forEach((n) => addEventListener(n, () => { const t = touch; touch = null; if (!t?.on) return; if (Math.abs(t.d) > 14) nudge(Math.sign(t.d), t.from); else snapTo(closest(root.scrollTop)); }));
+['touchend', 'touchcancel'].forEach((n) => addEventListener(n, () => { const t = touch; touch = null; if (!t?.on) return; if (Math.abs(t.d) > 14) nudge(Math.sign(t.d), t.from, t.flat); else snapTo(closest(root.scrollTop)); }));
 
 // Left between two stops by anything else (the scrollbar, a new window size), the page settles into the nearer one.
 let down = false, rest = 0, rested = 0; addEventListener('pointerdown', () => { down = true; }, true); ['pointerup', 'pointercancel', 'blur'].forEach((e) => addEventListener(e, () => { down = false; }, true));
 updaters.add((dt) => {
   if (!story.on || reduced || !stops.length) return; const y = root.scrollTop;
-  if (push && performance.now() - felt > 130) { const p = push; push = 0; if (fresh && (Math.abs(p) >= 8 || (count === 1 && Math.abs(p) >= 3))) { fresh = false; nudge(Math.sign(p)); } } // a gentle push still goes on
+  if (push && performance.now() - felt > 130) { const p = push; push = 0; if (fresh && (Math.abs(p) >= 8 || (count === 1 && Math.abs(p) >= 3))) { fresh = false; nudge(Math.sign(p), undefined, flat); } } // a gentle push still goes on
   if (snap || tween || down || push || touch || Math.abs(closest(y) - y) < 1 || Math.abs(y - rested) > 1) { rest = 0; rested = y; return; } if ((rest += dt) > .22) { rest = 0; snapTo(closest(y)); }
 });
 

@@ -16,7 +16,7 @@ export const who = {
     { for: 'performance', image: 'img/who/performance.jpg', moving: 'img/who/performance.mp4', side: 'right', at: [5, 63, 18], phone: [6, 78, 42], deep: .2, shape: 1.6 },
     { for: 'commerce', image: 'img/who/shirt-0.jpg', takes: ['img/who/shirt-1.jpg', 'img/who/shirt-2.jpg', 'img/who/shirt-3.jpg', 'img/who/shirt-4.jpg', 'img/who/shirt-5.jpg', 'img/who/shirt-0.jpg'], side: 'left', at: [11.5, 58, 10.5], phone: [10, 75, 24], deep: .28, shape: .8 },
   ],
-  go: [['I’m a brand', '#for-brands'], ['I’m an agency', '#agencies-and-us']],
+  go: [['I’m a brand', '#for-brands'], ['I’m an agency', '#for-agencies']],
 };
 // The words are from "ShopOS Website Content Master V4" (30 December 2026), cut to about half as the user asked: keep them short. The inner pages are in texts.js.
 // Headings on the one long scroll, two lines each; sub: the text under it; go: its button, [words, address].
@@ -25,33 +25,25 @@ export const home = {
   memory: { title: ['Intelligence that never', 'starts from zero.'], sub: 'What if everything your brand knew made everything it did next a little smarter? That’s Brand Memory™.', go: ['Discover Brand Memory™', '#brand-memory'] },
   work: { title: ['Interesting is good.', 'Effective is better.'], sub: 'Some of the brands we’ve helped.' },
   experiments: { title: ['Interesting things are happening to marketing.', 'We’re building some of them.'], sub: 'Not everything starts with a brief. Some things start with “What if?”', go: ['Enter Content Factory', '#content-factory'] },
-  partners: { title: ['What if your agency had', 'an AI lab behind it?'], sub: 'You’ve got the ideas and the people. We can offer more ways to make those ideas real.' },
 };
-// For agencies, whether they join us or not.
-export const ways = [
-  { title: 'If we acquire you', drawn: 'join', text: 'You bring the business, the people and the ambition. We bring *an AI lab dedicated to marketing*.',
-    points: ['You keep your name and your leaders', 'You get our technology and AI expertise', 'You work with the other companies in the group'], go: ['Start a founder conversation', '#build-with-us'] },
-  { title: 'If we don’t', drawn: 'beside', text: '*Your agency. Your identity.* We help you grow on your own.',
-    points: ['Explore new formats together', 'Bring our specialists into a client brief', 'Find out where AI could improve how you work'], go: ['Explore a collaboration', '#for-agencies'] },
-];
 // The end. ways: two clear routes, [words, address].
 export const close = {
   picture: 'img/end/escalator.jpg', title: ['What could we make', 'possible together?'],
   ways: [['I’m a brand', '#for-brands'], ['I’m an agency', '#for-agencies']],
 };
 
-// The companies. kind: the line under its name. Links come from the ShopOS site (glass-home.json).
+// The companies. logo: img/logos/<slug>.webp, how wide in rem (set so they look equally big), and the name to write beside it if the logo is only a mark. kind: the line under its name. Links come from the ShopOS site (glass-home.json).
 // Card picture: img/companies/<slug>.jpg. moving: a film that plays on the card instead (Crafeed's is drawn by tools/crafeed-film). Company page: the same film, then img/agencies/<slug>.webp and .mp4
 export const projects = [
-  { slug: "herdunherd", doodle: "bulb", kind: "Creative & content", title: "Herd Unherd", tags: ["Creative & content", "Campaigns", "Design"], moving: "img/films/herdunherd-walk.mp4", url: "https://content-factory-liard.vercel.app/herdunherd", bg: "#f3e6ec",
+  { slug: "herdunherd", logo: [15], doodle: "bulb", kind: "Creative & content", title: "Herd Unherd", tags: ["Creative & content", "Campaigns", "Design"], moving: "img/films/herdunherd-walk.mp4", url: "https://content-factory-liard.vercel.app/herdunherd", bg: "#f3e6ec",
     does: "Finds the idea, then makes the campaign, the films and the design." },
-  { slug: "crafeed", doodle: "chart", kind: "Performance marketing", title: "Crafeed", tags: ["Performance marketing", "Media", "Creative testing"], moving: "img/films/crafeed-desk.mp4", url: "https://content-factory-liard.vercel.app/crafeed", bg: "#dfe6f1",
+  { slug: "crafeed", logo: [11.5], doodle: "chart", kind: "Performance marketing", title: "Crafeed", tags: ["Performance marketing", "Media", "Creative testing"], moving: "img/films/crafeed-desk.mp4", url: "https://content-factory-liard.vercel.app/crafeed", bg: "#dfe6f1",
     does: "Makes your ads, runs them, and moves money to the ones that sell." },
-  { slug: "ktlg", doodle: "hanger", kind: "Commerce & CRO", title: "Katalog", tags: ["Commerce & CRO", "Websites", "Conversion"], moving: "img/films/ktlg-spiral.mp4", url: "https://katalog-virid.vercel.app/", bg: "#f0dfd8",
+  { slug: "ktlg", logo: [2.3, 'Katalog'], doodle: "hanger", kind: "Commerce & CRO", title: "Katalog", tags: ["Commerce & CRO", "Websites", "Conversion"], moving: "img/films/ktlg-spiral.mp4", url: "https://katalog-virid.vercel.app/", bg: "#f0dfd8",
     does: "Builds your store and product pages, and makes them easier to buy from." },
-  { slug: "4lunches", doodle: "voice", kind: "Voice agents", title: "4Lunches", tags: ["Consumer intelligence", "AI voice"], moving: "img/films/4lunches-wave.mp4", url: "", bg: "#f1e6d8",
+  { slug: "4lunches", logo: [8.8], doodle: "voice", kind: "Voice agents", title: "4Lunches", tags: ["Consumer intelligence", "AI voice"], moving: "img/films/4lunches-wave.mp4", url: "", bg: "#f1e6d8",
     does: "AI voices that call your customers, listen, and tell you what they said." },
-  { slug: "sloosh", doodle: "stars", kind: "AI studio", title: "Sloosh", tags: ["AI studio"], moving: "img/films/sloosh-armchair.mp4", url: "https://sloosh.ai", bg: "#dde4ea",
+  { slug: "sloosh", logo: [7.2], doodle: "stars", kind: "AI studio", title: "Sloosh", tags: ["AI studio"], moving: "img/films/sloosh-armchair.mp4", url: "https://sloosh.ai", bg: "#dde4ea",
     does: "Puts every image and video model in one place, so each job gets the best one." },
 ].map((a) => ({ ...a, at: `#companies-${a.slug}`, visual: `img/companies/${a.slug}.jpg`, image: `img/agencies/${a.slug}.webp`, video: `img/agencies/${a.slug}.mp4` }));
 // The experiment: its film is on the home scroll and on its own page (texts.js).
