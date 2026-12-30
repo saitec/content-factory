@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { renderer, win, reduced, isTouch } from './stage.js';
 import { screenFluid } from './fluid.js';
-import { projects, work, factory } from './content.js';
+import { projects, work, tries } from './content.js';
 import { story } from './story.js';
 const gsap = window.gsap, FAR = 1600;
 export const CLOTH = { still: 7, moving: 34, rollAt: .24, rollSize: .17 }; // ripple in px at rest and at speed | where the roll starts and how round it is, in screen heights
@@ -35,8 +35,7 @@ export class Cloth {
     const geo = new THREE.PlaneGeometry(1, 1, 36, 36);
     const load = new THREE.TextureLoader(); let n = 0; const next = () => n++;
     [...this.grid.children].forEach((card, i) => { const o = { i: next(), card, fig: card.querySelector('figure'), moving: projects[i].moving, grid: this.grid }; projects[i].visual ? load.load(projects[i].visual, (map) => this.add(scene, geo, map, o)) : this.add(scene, geo, plain(i), o); });
-    document.querySelectorAll('.work-cards article').forEach((card, i) => { const at = (work[i].position || '50% 50%').split(' ').map((v) => parseFloat(v) / 100), o = { i: next(), card, fig: card.querySelector('figure'), at: [at[0], 1 - at[1]], glow: 1.08 }; load.load(work[i].image, (map) => this.add(scene, geo, map, o)); });
-    { const card = document.querySelector('.trial .card'), o = { i: next(), card, fig: card.querySelector('figure'), moving: factory.moving, glow: 1.08 }; load.load(factory.visual, (map) => this.add(scene, geo, map, o)); }
+    document.querySelectorAll('[data-cloth]').forEach((fig) => { const [set, k] = fig.dataset.cloth.split('-'), it = (set === 'work' ? work : tries)[k], at = (it.position || '50% 50%').split(' ').map((v) => parseFloat(v) / 100), o = { i: next(), card: fig.closest('[data-card]'), fig, moving: it.moving, at: [at[0], 1 - at[1]], glow: 1.08 }; load.load(it.image, (map) => this.add(scene, geo, map, o)); });
     const frame = document.querySelector('#dial-frame'), live = frame.querySelector('canvas'); this.add(scene, geo, Object.assign(new THREE.CanvasTexture(live), { generateMipmaps: false, premultiplyAlpha: true, minFilter: THREE.LinearFilter }), { i: next(), card: frame, fig: frame, live, calm: .45, wave: 0, glow: 1.04, flat: true }); // the chip, drawn afresh by recall.js with a clear background. It is a solid thing: it neither rolls nor ripples, it only gives under the pointer
   }
   add(scene, geo, map, { i, card, fig, moving, grid, at = [.5, .5], live, calm = 1, glow = 1.35, flat, wave = 1 }) {
