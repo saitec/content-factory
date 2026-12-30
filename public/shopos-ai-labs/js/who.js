@@ -1,4 +1,12 @@
 // Who we are: one sentence on the black, right after the opening. Its words light up one after another as it comes into view.
-import { who } from './content.js'; import { button } from './heading.js';
-let n = 0; const words = who.text.split('*').map((part, k) => part.split(/( )/).map((w) => (w.trim() ? `<span class="${k % 2 ? 'key' : ''}" style="--n:${n++}">${w}</span>` : w)).join('')).join('');
-document.querySelector('#who').innerHTML = `<div class="who-in" data-rise="50"><h2 data-see>${words}</h2><nav aria-label="Who are you?">${who.go.map((g, i) => button(g, i ? 'line' : '')).join('')}</nav></div>`;
+// At the sides, a small moving picture for each thing in it (cloth.js draws them), rising at different speeds; beside each, chalk doodles take turns.
+import { who } from './content.js'; import { button } from './heading.js'; import { doodle } from './doodles.js'; import { plain, films, calm } from './stage.js';
+let n = 0; const root = document.querySelector('#who'), words = who.text.split('*').map((part, k) => part.split(/( )/).map((w) => (w.trim() ? `<span class="${k % 2 ? 'key' : ''}" style="--n:${n++}">${w}</span>` : w)).join('')).join('');
+// two doodles for each picture, and where they stand beside it: across and down, in % of the picture
+const marks = { creative: ['bulb', 'pencil', 104, 52], content: ['clapper', 'play', -48, 34], performance: ['chart', 'target', -50, -34], commerce: ['hanger', 'tag', 122, 34] };
+root.innerHTML = `<div class="aside" aria-hidden="true">${who.pics.map((p, i) => { const [a, b, x, y] = marks[p.for], at = `left:${x}%;top:${y}%`; return `<div class="pic ${p.side} ${p.for}" style="--x:${p.at[0]};--y:${p.at[1]};--w:${p.at[2]};--px:${p.phone[0]};--py:${p.phone[1]};--pw:${p.phone[2]};--shape:${p.shape}" data-card data-depth="${p.deep}"><figure data-cloth="who-${i}">${plain && films && p.moving ? `<video src="${p.moving}" poster="${p.image}" muted autoplay loop playsinline></video>` : `<img src="${p.image}" alt="" decoding="async">`}</figure>${doodle(a, at)}${doodle(b, at)}</div>`; }).join('')}</div>
+  <div class="who-in" data-rise="50"><h2 data-see>${words}</h2><nav aria-label="Who are you?">${who.go.map((g, i) => button(g, i ? 'line' : '')).join('')}</nav></div>`;
+const pairs = [...root.querySelectorAll('.pic')].map((e) => [...e.querySelectorAll('.doodle')]), turn = pairs.map(() => 0); let on = false, k = 0;
+const draw = (i) => pairs[i].forEach((d, j) => d.classList.toggle('drawn', j === turn[i]));
+new IntersectionObserver(([e]) => { if (e.isIntersecting && !on) pairs.forEach((_, i) => setTimeout(draw, calm ? 0 : 500 + i * 450, i)); on = e.isIntersecting; }, { threshold: .55 }).observe(root);
+if (!calm) setInterval(() => { if (!on || document.hidden) return; const i = [0, 2, 1, 3][k++ % 4]; pairs[i].forEach((d) => d.classList.remove('drawn')); turn[i] ^= 1; setTimeout(draw, 650, i); }, 2600); // one at a time: it wipes away, and the other one is drawn

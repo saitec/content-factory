@@ -7,6 +7,6 @@ export const pencil = (name, { x = 0, y = 0, w = 4, only = '' } = {}) => `<span 
 export const tick = '<svg class="sign yes" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.6 10.9C4.2 12.4 5.7 14.3 7 16.7 9.3 11.6 13 6.4 18.4 2.4"/></svg>';
 // seen: once it has come into view (it is written, stuck on or marked then) | live: only while it is in view (so nothing trembles off screen)
 export function watch(root) {
-  const see = new IntersectionObserver((l) => l.forEach(({ target: e, isIntersecting: on }) => { e.classList.toggle('live', on && !calm); if (on) e.classList.add('seen'); }), { rootMargin: '0px 0px -14% 0px', threshold: .15 });
-  root.querySelectorAll('[data-see]').forEach((e) => see.observe(e));
+  const see = new IntersectionObserver((l) => l.forEach(({ target: e, isIntersecting: on }) => { e.classList.toggle('live', on && !calm); if (on) e.classList.add('seen'); if (e.dataset.doodle !== undefined) e.classList.toggle('drawn', on); }), { rootMargin: '0px 0px -14% 0px', threshold: .15 });
+  root.querySelectorAll('[data-see],.beside').forEach((e) => see.observe(e));
 }
