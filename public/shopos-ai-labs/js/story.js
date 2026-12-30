@@ -54,7 +54,7 @@ function nudge(dir, from = snap ? goal : root.scrollTop) {
   const y = root.scrollTop, near = win.h * .15, to = dir > 0 ? stops.find((s) => s > from + 4 && s > y - near) : stops.findLast((s) => s < from - 4 && s < y + near);
   if (to !== undefined) snapTo(to);
 }
-const mine = (e) => story.on && !root.inert && !e.target.closest?.('.menu,#shade'); // anywhere on the page counts, the header too
+const mine = (e) => story.on && !root.inert && !e.target.closest?.('.menu,#shade,dialog'); // anywhere on the page counts, the header too
 addEventListener('keydown', (e) => {
   const dir = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': e.shiftKey ? -1 : 1 }[e.key]; if (!dir || reduced || !mine(e) || e.metaKey || e.altKey || e.ctrlKey || (e.key === ' ' && e.target.closest?.('a,button'))) return;
   e.preventDefault(); if (!e.repeat || !snap || snap.progress() > BUSY) nudge(dir);
