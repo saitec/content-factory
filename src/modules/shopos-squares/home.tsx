@@ -24,6 +24,7 @@ import { Project } from "./project";
 import css from "./squares.module.css";
 import { useSquish } from "./squish";
 import { Break, Torn } from "./torn";
+import { useReturn } from "./use-return";
 import { useSeen } from "./use-seen";
 import { useStory } from "./use-story";
 
@@ -35,6 +36,7 @@ export function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [play, setPlay] = useState<Play>();
   const moving = !useReducedMotion();
+  useReturn(root);
   useStory(root, moving);
   usePops(root, moving);
   useSeen(root, PICKED, moving, "-28%");

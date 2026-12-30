@@ -1,4 +1,4 @@
-import { film, home, logos, still, type Piece, type Place } from "./content";
+import { film, home, logos, still, told, type Piece, type Place } from "./content";
 import { COLOURS, type Sheet } from "./pages";
 
 const { ORANGE, PINK, BLUE, GREEN, YELLOW } = COLOURS;
@@ -8,8 +8,7 @@ const shot = (name: string, alt: string, at: Place, phone?: Place, focus?: strin
 const ALL = {
   "van-heusen": {
     client: "Van Heusen",
-    title: "Ten thousand shops. *Each with its own ad.*",
-    text: "Van Heusen Innerwear sells through thousands of small shops that can’t make ads of their own. So we made one for every shop, in its own name, for three festivals.",
+    ...told["van-heusen"],
     tone: "pink",
     board: {
       high: 8,
@@ -61,8 +60,7 @@ const ALL = {
   },
   shein: {
     client: "SHEIN",
-    title: "Five thousand products a month. *No templates.*",
-    text: "SHEIN adds new clothes all the time, not once a season. Every one of them needs pictures of its own before it can sell.",
+    ...told.shein,
     tone: "green",
     board: {
       high: 8,
@@ -144,8 +142,7 @@ const ALL = {
   },
   derby: {
     client: "Derby",
-    title: "No more waiting. *114% more back from ads.*",
-    text: "Derby Jeans Community was running two shoots a month with two vendors, and still falling behind. By the time an ad was ready, it was already old.",
+    ...told.derby,
     tone: "blue",
     board: {
       high: 8,
@@ -188,8 +185,7 @@ const ALL = {
   },
   cosmix: {
     client: "Cosmix",
-    title: "Seven times the sales. *43% less per customer.*",
-    text: "Cosmix makes plant protein that people like. But its ads had stopped growing. Crafeed, one of our companies, took them on.",
+    ...told.cosmix,
     tone: "yellow",
     board: {
       high: 8,

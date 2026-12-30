@@ -12,6 +12,7 @@ import { Menu } from "./menu";
 import { Player } from "./player";
 import css from "./squares.module.css";
 import { useSquish } from "./squish";
+import { useReturn } from "./use-return";
 import { useSeen } from "./use-seen";
 
 /**
@@ -26,6 +27,7 @@ export function Shell({ children, choice }: { children: (page: { moving: boolean
   const moving = !useReducedMotion();
   useSeen(root, "mark", moving, "-22%");
   useSquish();
+  useReturn();
   // Next keeps this page's state when the visitor goes elsewhere
   useLayoutEffect(
     () => () => {

@@ -43,8 +43,7 @@ const print = (name: string, alt: string, ground: string): Picture => ({ src: `$
 const food = (name: string, alt: string, ground: string): Picture => ({ src: `/4lunches/${name}.webp`, alt, ground });
 const own = (name: string) => `companies/${name}`;
 const lie = (picture: Picture, at: Place, phone?: Place, more?: Partial<Piece> & { href?: string }) => ({ ...picture, at, phone, ...more });
-const slugOf = (studio: Studio) => studio.href.slice(studio.href.lastIndexOf("/") + 1);
-const named = Object.fromEntries(companies.map((studio) => [slugOf(studio), studio]));
+const named = Object.fromEntries(companies.map((studio) => [studio.slug, studio]));
 
 const { ORANGE, PINK, BLUE, GREEN, YELLOW } = COLOURS;
 const LIGHT_PINK = "#ffb3d1";
@@ -386,19 +385,18 @@ const ALL: Record<string, CompanyPage> = {
   },
 };
 
-export const companySlugs = companies.map(slugOf);
+export const companySlugs = companies.map(({ slug }) => slug);
 export const everyCompany: Onwards = { label: "See all the companies", href: `${home}#companies` };
 /** Its logo as large as the page has it: the one in the folder is too small for that. */
 const LARGE: Record<string, string> = { crafeed: `${IMG}/companies/crafeed.webp` };
 
-export type Company = Studio & { slug: string; large?: string };
-const company = (slug: string): Company => ({ ...named[slug], slug, large: LARGE[slug] });
+export type Company = Studio & { large?: string };
+const company = (slug: string): Company => ({ ...named[slug], large: LARGE[slug] });
 
-/** One of them: its page, the two it works with there, and which comes after it. */
+/** One of them: its page, and the two it works with there. */
 export function companyPage(slug: string) {
-  const i = companySlugs.indexOf(slug);
-  if (i < 0) return;
+  if (!companySlugs.includes(slug)) return;
   const page = ALL[slug];
-  return { ...page, company: company(slug), others: page.effect.others.map((other) => ({ ...other, company: company(other.slug) })), next: company(companySlugs[(i + 1) % companySlugs.length]) };
+  return { ...page, company: company(slug), others: page.effect.others.map((other) => ({ ...other, company: company(other.slug) })) };
 }
 export type Found = NonNullable<ReturnType<typeof companyPage>>;

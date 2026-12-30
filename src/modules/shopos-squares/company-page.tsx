@@ -8,7 +8,6 @@ import css from "./squares.module.css";
 import { work as allWork, home, IMG } from "./content";
 import { everyCompany, type Company, type Found } from "./company-pages";
 import own from "./company-page.module.css";
-import { Film } from "./film";
 import { Marked, type Tone } from "./marked";
 import { Notes } from "./notes";
 import { Onward } from "./onward";
@@ -40,19 +39,16 @@ const Heading = ({ title, text, tone }: { title: string; text?: string; tone?: T
   </>
 );
 
-/** A flat block in a company's colour that leads to its page. */
+/** A flat block in a company's colour. */
 const Block = ({ company, text }: { company: Company; text: string }) => (
-  <Link className={own.block} style={{ background: company.colour }} href={company.href}>
+  <div className={own.block} style={{ background: company.colour }}>
     <Logo company={company} quiet />
-    <span>
-      {text}
-      <Onward />
-    </span>
-  </Link>
+    <span>{text}</span>
+  </div>
 );
 
-/** All about one of the companies: who it is, what it does, what it made, what it does with the others, and the next of them. */
-export const CompanyPage = ({ page: { company, title, text, tone, opening, does, work, effect, others, next } }: { page: Found }) => (
+/** All about one of the companies: who it is, what it does, what it made, and what it does with the others. */
+export const CompanyPage = ({ page: { company, title, text, tone, opening, does, work, effect, others } }: { page: Found }) => (
   <Shell>
     {({ moving, onPlay }) => (
       <div className={own.company}>
@@ -142,21 +138,9 @@ export const CompanyPage = ({ page: { company, title, text, tone, opening, does,
           <Torn up />
         </div>
 
-        <nav className={own.next} aria-label="The next company">
-          <Link className={`${css.sheet} ${own.nextOne}`} href={next.href}>
-            <span className={own.block} style={{ background: next.colour }}>
-              <Logo company={next} quiet />
-              <span>
-                {next.does}
-                <Onward />
-              </span>
-            </span>
-            <span className={own.nextFilm} data-squish="">
-              <Film picture={next.film} playing={moving} className={css.media} />
-            </span>
-          </Link>
+        <div className={own.next}>
           <Links links={[everyCompany]} middle />
-        </nav>
+        </div>
       </div>
     )}
   </Shell>
