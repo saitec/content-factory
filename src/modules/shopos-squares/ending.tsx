@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import { contact, ending, menu } from "./content";
@@ -59,7 +60,7 @@ export function Ending({ moving }: { moving: boolean }) {
           </div>
         </div>
         <div className={css.foot} data-part="foot">
-          <a href="#contact">{contact.title}</a>
+          <Link href={contact.href}>{contact.title}</Link>
           {menu.social.map(({ label, href }) => (
             <a key={label} href={href} target="_blank" rel="noreferrer">
               {label}

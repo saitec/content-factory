@@ -53,8 +53,14 @@ export function Opening({ moving }: { moving: boolean }) {
           <p className={`${css.name} ${css.room}`}>
             {/* eslint-disable @next/next/no-img-element -- already sized and compressed */}
             <img src={opening.logo.src} width={opening.logo.width} height={opening.logo.height} alt={opening.logo.alt} fetchPriority="high" />
-            <span className={`${css.lab} ${css.drawn}`}>
-              <img src={opening.lab.src} width={opening.lab.width} height={opening.lab.height} alt={opening.lab.alt} fetchPriority="high" />
+            <span className={css.lab} role="img" aria-label={opening.lab.says}>
+              {opening.lab.letters.map(({ src, width, paper, wide, turn, down, light }, i) => (
+                <span key={src} className={css.cut} style={{ "--w": wide, "--turn": `${turn}deg`, "--down": down, "--n": i, "--paper-colour": paper } as CSSProperties}>
+                  <span>
+                    <img src={src} width={width} height={200} alt="" data-light={light ? "" : undefined} fetchPriority="high" />
+                  </span>
+                </span>
+              ))}
             </span>
             {/* eslint-enable @next/next/no-img-element */}
           </p>

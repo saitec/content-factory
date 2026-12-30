@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
+import { Bar } from "./bar";
 import { memory } from "./content";
 import { drawGround, paperAt, type Look } from "./ground";
 import { Marked } from "./marked";
@@ -519,6 +520,7 @@ export function Memory({ moving }: { moving: boolean }) {
                 <p>
                   <Marked text={text} tone={i === 1 ? "yellow" : "pink"} />
                 </p>
+                {(i === 0 || i === LAST) && <Bar link={memory.more} wide={4} phone={5} />}
               </div>
             );
           })}

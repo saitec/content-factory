@@ -1,37 +1,71 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 
-import { contact, type Topic } from "./content";
+import { useReducedMotion } from "@/lib/motion";
+
+import { contact, home, opening, type Topic } from "./content";
 import { Marked } from "./marked";
+import { Menu } from "./menu";
+import { NotePicture } from "./notes";
 import css from "./squares.module.css";
+import { useSeen } from "./use-seen";
 
 const { fields } = contact;
 
+const still = () => () => {};
+/** The stamp the link here asked for (?about=agency). */
+const asked = () => new URLSearchParams(window.location.search).get("about");
+
 /**
- * Get in touch, on a postcard: the message on the left, who it is from on the right, under a stamp that says what it is
- * about. Nothing is sent from here: it opens the visitor's own mail with everything filled in, and the stamp is cancelled.
+ * Get in touch, a page of its own: a postcard with the message on the left, and who it is from on the right, under a stamp
+ * that says what it is about. Nothing is sent from here: it opens the visitor's own mail with everything filled in, and
+ * the stamp is cancelled.
  */
-export function Contact({ topic, onTopic }: { topic: Topic; onTopic: (topic: Topic) => void }) {
+export function Contact() {
+  const root = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  const about = useSyncExternalStore(still, asked, () => null);
+  const [picked, setPicked] = useState<{ about: string | null; topic: Topic }>();
+  const wanted = contact.stamps.find(({ id }) => id === about)?.id ?? "brand";
+  // Next keeps this page's state when the visitor goes elsewhere: another link here has its say again.
+  const topic = picked?.about === about ? picked.topic : wanted;
+  const moving = !useReducedMotion();
+  useSeen(root, "mark", moving);
+  useLayoutEffect(() => () => setMenuOpen(false), []);
 
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const said = (name: string) => String(form.get(name) ?? "").trim();
-    const about = contact.stamps.find(({ id }) => id === topic)!.label;
-    const lines = [said("note"), "", `${fields.name.label}: ${said("name")}`, `${fields.email.label}: ${said("email")}`, `${fields.company.label}: ${said("company")}`, about];
-    window.location.href = `mailto:${contact.mail}?subject=${encodeURIComponent(`${about}: ${said("company")}`)}&body=${encodeURIComponent(lines.join("\r\n").trim())}`;
+    const stamp = contact.stamps.find(({ id }) => id === topic)!.label;
+    const lines = [said("note"), "", `${fields.name.label}: ${said("name")}`, `${fields.email.label}: ${said("email")}`, `${fields.company.label}: ${said("company")}`, stamp];
+    window.location.href = `mailto:${contact.mail}?subject=${encodeURIComponent(`${stamp}: ${said("company")}`)}&body=${encodeURIComponent(lines.join("\r\n").trim())}`;
     setSent(true);
   };
 
   return (
-    <section id="contact" tabIndex={-1} className={css.experiments} aria-label={contact.title}>
-      <h2 className={`${css.workIntro} ${css.room}`}>{contact.title}</h2>
-      <p className={`${css.workText} ${css.room}`}>
-        <Marked text={contact.text} tone="pink" />
-      </p>
-      <div className={css.sheet}>
+    <div ref={root} className={css.root} data-moving={moving ? "yes" : "no"} data-opened="yes" data-menu={menuOpen ? "open" : "shut"}>
+      <Menu away open={menuOpen} onOpenChange={setMenuOpen} />
+      <main className={css.desk} inert={menuOpen}>
+        <Link className={css.homeward} href={home}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a drawing */}
+          <img src={opening.logo.src} width={opening.logo.width} height={opening.logo.height} alt={opening.logo.alt} />
+        </Link>
+        <div className={css.greeting}>
+          <h1 className={css.room}>{contact.title}</h1>
+          <div className={css.room}>
+            <p>
+              <Marked text={contact.text} tone="pink" />
+            </p>
+            <a href={`mailto:${contact.mail}`}>{contact.mail}</a>
+          </div>
+          <span className={css.hello} aria-hidden>
+            <NotePicture name="hi" />
+          </span>
+        </div>
         <form className={css.postcard} onSubmit={send} onChange={() => setSent(false)}>
           <label className={css.letterTo}>
             <span>{fields.note.label}</span>
@@ -42,10 +76,10 @@ export function Contact({ topic, onTopic }: { topic: Topic; onTopic: (topic: Top
               <legend>{contact.about}</legend>
               {contact.stamps.map(({ id, label, print, ground }) => (
                 <label key={id} className={css.stamp}>
-                  <input type="radio" name="about" value={id} checked={topic === id} onChange={() => onTopic(id)} />
+                  <input type="radio" name="about" value={id} checked={topic === id} onChange={() => setPicked({ about, topic: id })} />
                   <span style={{ background: ground }}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
-                    <img src={print} alt="" loading="lazy" decoding="async" />
+                    <img src={print} alt="" />
                   </span>
                   {sent && topic === id && (
                     <svg className={css.postmark} viewBox="0 0 150 80" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
@@ -78,7 +112,8 @@ export function Contact({ topic, onTopic }: { topic: Topic; onTopic: (topic: Top
             </div>
           </div>
         </form>
-      </div>
-    </section>
+      </main>
+      <div className={css.vignette} aria-hidden />
+    </div>
   );
 }

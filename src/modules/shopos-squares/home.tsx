@@ -4,16 +4,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useReducedMotion } from "@/lib/motion";
 
-import { Agencies } from "./agencies";
-import { Contact } from "./contact";
-import { notes, work, type Play, type Topic } from "./content";
+import { About } from "./about";
+import { Closing } from "./closing";
+import { notes, work, type Play } from "./content";
 import { Ending } from "./ending";
 import { Experiments } from "./experiments";
 import { Hero } from "./folds";
+import { Marked } from "./marked";
 import { Memory } from "./memory";
 import { Menu } from "./menu";
 import { Notes } from "./notes";
 import { Opening } from "./opening";
+import { placed } from "./piece";
 import { Player } from "./player";
 import { usePops } from "./pops";
 import { Project } from "./project";
@@ -61,11 +63,10 @@ export function Home() {
   const root = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [play, setPlay] = useState<Play>();
-  const [topic, setTopic] = useState<Topic>("brand");
   const moving = !useReducedMotion();
   useStory(root, moving);
   usePops(root, moving);
-  useSeen(root, PICKED, moving, "-40%");
+  useSeen(root, PICKED, moving, "-28%");
   useSquish();
   // Next keeps this page's state when the visitor goes elsewhere: coming back should not land on an open menu.
   useLayoutEffect(() => () => setMenuOpen(false), []);
@@ -81,18 +82,26 @@ export function Home() {
         <Memory moving={moving} />
 
         <section id="work" className={css.work} aria-label="Our work">
-          <h2 className={`${css.workIntro} ${css.room}`}>{work.intro}</h2>
+          <h2 className={`${css.workIntro} ${css.room}`} data-long="">
+            <Marked text={work.intro} />
+          </h2>
+          <p className={`${css.workText} ${css.room}`} data-short="">
+            {work.text}
+          </p>
           <div className={`${css.sheet} ${css.projects}`}>
             <Notes notes={notes.work} moving={moving} />
-            {work.projects.map((project) => (
+            <h3 className={`${css.spot} ${css.room} ${css.workMore}`} style={placed(work.more)}>
+              {work.more.title}
+            </h3>
+            {[...work.projects, ...work.films].map((project) => (
               <Project key={project.id} project={project} moving={moving && !play} onPlay={setPlay} />
             ))}
           </div>
         </section>
 
-        <Agencies onAsk={() => setTopic("agency")} />
         <Experiments moving={moving && !play} />
-        <Contact topic={topic} onTopic={setTopic} />
+        <About />
+        <Closing />
         <Ending moving={moving} />
       </main>
       <div className={css.vignette} data-part="vignette" aria-hidden />
