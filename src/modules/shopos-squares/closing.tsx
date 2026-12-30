@@ -1,5 +1,5 @@
 import { Bar } from "./bar";
-import { closing, hero } from "./content";
+import { closing } from "./content";
 import { Marked } from "./marked";
 import css from "./squares.module.css";
 
@@ -11,7 +11,7 @@ export const Closing = () => (
     </h2>
     <p className={`${css.workText} ${css.room}`}>{closing.text}</p>
     <div className={css.bars}>
-      {hero.choice.map((link) => (
+      {closing.choice.map((link) => (
         <Bar key={link.href} link={link} wide={4} />
       ))}
     </div>

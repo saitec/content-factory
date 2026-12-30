@@ -709,18 +709,6 @@
     color: #000;
   }
 }
-.choice {
-  position: relative;
-  /* Over the clean sheet of the headline */
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  grid-row: 2;
-  grid-column: 1;
-  justify-self: end;
-  height: calc(var(--high) * var(--square));
-}
 .hero .headline,
 .lead,
 .shelf {
@@ -3216,14 +3204,6 @@ h1.heading {
     --cols: 8;
     --rows: calc(var(--high) + 1);
     padding-top: calc(0.24 * var(--square));
-  }
-  .shelf {
-    grid-row: 4;
-  }
-  .choice {
-    grid-row: 3;
-    justify-self: start;
-    height: calc(1 * var(--square));
   }
   .fresh {
     position: static;
